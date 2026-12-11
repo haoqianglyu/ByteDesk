@@ -433,6 +433,27 @@
       "sha256": "047b218456065eea08a69498877a5332b67faedff96c3a250f471536d7810bc2",
       "height": 960,
       "width": 1600
+    },
+    {
+      "key": "make/2026/2026-12-10-xiaobu-12/00-cover.jpg",
+      "bytes": 272451,
+      "sha256": "3956a673ed9a61cef9d684ebf44e0214ac61087bbf6a74d09cbff0a94da6b469",
+      "height": 800,
+      "width": 1600
+    },
+    {
+      "key": "make/2026/2026-12-10-xiaobu-12/01-slot-clip.jpg",
+      "bytes": 182525,
+      "sha256": "834ba40ff906d0b1e97ac9539845047184018d1eb0232bf5ef9f3e216b28f8f8",
+      "height": 800,
+      "width": 1610
+    },
+    {
+      "key": "make/2026/2026-12-10-xiaobu-12/02-howto.jpg",
+      "bytes": 203069,
+      "sha256": "8988de72bd443132e5bd5da3d943eab699fdfc17996e55402f7593a9385442ba",
+      "height": 928,
+      "width": 1600
     }
   ],
   "publicBaseUrl": "https://img.haoqianglyu.com",
