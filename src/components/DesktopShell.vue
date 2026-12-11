@@ -211,7 +211,7 @@ const themes = ['light', 'dark', 'system'] as const;
 
  <dialog ref="searchDialog" class="search-dialog" @click="(e) => e.target === searchDialog && closeSearch()" @cancel="query = ''">
   <div class="search-dialog-head"><Icon name="search" :size="22"/><input ref="searchInput" v-model="query" :placeholder="t.search" :aria-label="t.searchTitle"/><button class="icon-button" @click="closeSearch" :aria-label="t.close"><kbd>Esc</kbd></button></div>
-  <div class="search-dialog-body"><p class="search-help">{{ query ? `${searchResults.length} ${locale === 'en' && searchResults.length === 1 ? 'result' : t.results}` : t.searchHint }}</p><a v-for="p in searchResults" :key="p.href" :href="p.href" class="search-result"><span :class="['result-icon', `color-${p.category}`]"><Icon :name="p.category"/></span><span><strong>{{ p.title }}</strong><small>{{ p.description }}</small></span><Icon name="arrow" :size="18"/></a><div v-if="!searchResults.length" class="search-empty">{{ t.empty }}<small>{{ t.emptyHint }}</small></div></div>
+  <div class="search-dialog-body"><p class="search-help">{{ query ? `${searchResults.length} ${locale === 'en' && searchResults.length === 1 ? 'result' : t.results}` : t.searchHint }}</p><a v-for="p in searchResults" :key="p.href" :href="p.href" :data-astro-reload="p.href.startsWith('/letterfold/') || undefined" class="search-result"><span :class="['result-icon', `color-${p.category}`]"><Icon :name="p.category"/></span><span><strong>{{ p.title }}</strong><small>{{ p.description }}</small></span><Icon name="arrow" :size="18"/></a><div v-if="!searchResults.length" class="search-empty">{{ t.empty }}<small>{{ t.emptyHint }}</small></div></div>
  </dialog>
  </div>
 </template>
