@@ -328,6 +328,34 @@
       "sha256": "014664b72f5d19352b6b7b83e1a1b807d99e493ac6d6f51a7439325c84529531",
       "height": 512,
       "width": 512
+    },
+    {
+      "key": "make/2026/2026-12-07-xiaobu-07/00-cover.jpg",
+      "bytes": 268357,
+      "sha256": "ff8d6b80ec9145e1cea9ccff0a40bfbaf65cb18f1ee1e447b0fe3cfde62af7ce",
+      "height": 800,
+      "width": 1600
+    },
+    {
+      "key": "make/2026/2026-12-07-xiaobu-07/01-wrong-parts.jpg",
+      "bytes": 185211,
+      "sha256": "05cbf62e4ce41eea4c04e829c3961dea5421ecd2caafef090ff1219883a22fe5",
+      "height": 800,
+      "width": 1610
+    },
+    {
+      "key": "make/2026/2026-12-07-xiaobu-07/02-motor-rpm.jpg",
+      "bytes": 126094,
+      "sha256": "2a4cdca2c72d985be503b6765e8df3cf920c9f3b2317b3d1a362180452bba423",
+      "height": 1255,
+      "width": 900
+    },
+    {
+      "key": "make/2026/2026-12-07-xiaobu-07/03-cart-qty.jpg",
+      "bytes": 118691,
+      "sha256": "c1ce358afc56a94fd0caae455a3f66763a026907e30ca19df95bd899437932fa",
+      "height": 886,
+      "width": 900
     }
   ],
   "publicBaseUrl": "https://img.haoqianglyu.com",
