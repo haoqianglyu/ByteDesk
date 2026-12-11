@@ -92,7 +92,7 @@ seriesChapter: "print"
 - `cover`、`coverWidth`、`coverHeight`、`coverAlt`：封面的 R2 对象键、像素尺寸和描述。例：`make/2026/xiaobu/series-cover.jpg`（1800 × 862）。
 - `progress.stage` / `progress.goal`：当前阶段与目标，进展变化时直接修改。
 - `chapters`：章节列表 `{ id, title }`，按显示顺序排列。新增章节在这里追加；章节 id 发布后不要改，否则引用它的文章会构建失败。
-- `placeholders`：还没写的篇目 `{ chapter, title }`，灰色显示、不可点击。对应文章发布后，删除这条占位，避免重复。
+- `placeholders`：还没写的篇目 `{ chapter, title, order? }`，灰色显示、不可点击。填了 `order`（计划的 `seriesOrder`）的占位按序号插在已发布文章之间，同一语言里有文章用了这个序号后自动隐藏，可以留着不删；没填 `order` 的排在章节末尾，对应文章发布后要手动删除。
 
 排序与分组逻辑在 `src/lib/series.ts`，文章末尾导航在 `src/components/SeriesNav.astro`，专题页在 `src/pages/[locale]/series/[id].astro`，样式在 `src/styles/series.css`，界面文案在 `src/lib/i18n.ts`。
 
@@ -136,6 +136,14 @@ PUBLIC_IMAGE_BASE_URL=https://img.haoqianglyu.com
 ```
 
 更新流程：先上传图片到 R2，确认图片链接可以打开，再在文章中引用。更换图片时使用新文件名，避免旧缓存。无需把照片复制进项目或提交到 Git。`R2_IMAGES.json` 中保存了示例图的大小与 SHA-256 校验记录。
+
+正文图片需要宽高，页面才能在图片加载前留好位置。上传 R2 后，用本地同一份文件登记到清单：
+
+```sh
+node scripts/r2-manifest-add.mjs make/2026/2026-12-05-xiaobu-01 ~/photos/01-toy.jpg ~/photos/02-wifi.jpg
+```
+
+对象键为「前缀/文件名」，脚本记录字节数、SHA-256 和像素宽高（支持 JPEG、PNG）。构建时 `src/lib/r2ImageSizes.mjs` 给指向图片域名的 Markdown 图片补上 `width`、`height`、`loading="lazy"`；清单里没有宽高的 R2 图片会让构建失败。上传前先压缩到网页尺寸（长边 1000–1600 像素）并去掉 EXIF 定位信息，截图里的地址、电话、订单号等先打码。
 
 新内容统一使用自定义图片域名。正文中直接写入的完整图片 URL 不会随 `PUBLIC_IMAGE_BASE_URL` 自动改变，更换图片域名时需要一并更新。R2 不会自动生成缩略图，自动处理流程尚未接入。
 

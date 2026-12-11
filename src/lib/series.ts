@@ -6,7 +6,8 @@ import type { Category, Locale } from './i18n';
 type Text = Record<Locale, string>;
 export type SeriesChapter = { id: string; title: Text };
 /** An announced post that is not written yet: shown greyed out and without a link. */
-export type SeriesPlaceholder = { chapter: string; title: Text };
+/** A planned post not yet published. With `order`, it is listed among the posts by `seriesOrder` and hidden once a post with that order is published. */
+export type SeriesPlaceholder = { chapter: string; title: Text; order?: number };
 export type SeriesDefinition = {
   id: string; category: Category;
   title: Text; shortTitle: Text; intro: Text;
@@ -41,6 +42,19 @@ export const seriesDefinitions: SeriesDefinition[] = [
       { id: 'next', title: { zh: '第四章 往后（还没写）', en: 'Chapter 4 · What comes next (not written yet)' } },
     ],
     placeholders: [
+      { chapter: 'origin', order: 2, title: { zh: '三个半小时，我把瓦力改没了', en: 'Three and a half hours, and WALL-E was gone' } },
+      { chapter: 'origin', order: 3, title: { zh: '刚画完，就被挑出 14 个毛病', en: 'Fourteen problems in a fresh model' } },
+      { chapter: 'origin', order: 4, title: { zh: '大脑放哪：Mac mini 还是它肚子里', en: 'Where the brain goes: the Mac mini or inside the robot' } },
+      { chapter: 'plan', order: 5, title: { zh: '我说一个月，结果排到明年三月', en: 'I said one month; the plan says next March' } },
+      { chapter: 'plan', order: 6, title: { zh: '它叫小布同学', en: 'Its name is Xiaobu' } },
+      { chapter: 'plan', order: 7, title: { zh: '3 小时，40 样东西，一张一张截图下单', en: 'Three hours, forty parts, one screenshot at a time' } },
+      { chapter: 'print', order: 8, title: { zh: '第一盘：82 克，2 小时 53 分', en: 'The first plate: 82 g, 2 h 53 min' } },
+      { chapter: 'print', order: 9, title: { zh: '卡尺到了：差 0.8 毫米，舵机就塞不进去', en: 'Calipers: 0.8 mm short and the servo will not fit' } },
+      { chapter: 'print', order: 10, title: { zh: '6 V 能不能用？两家客服答案相反', en: 'Is 6 V OK? Two vendors, two answers' } },
+      { chapter: 'print', order: 11, title: { zh: '一根 2 毫米的销子，插不进 2 毫米的孔', en: 'A 2 mm pin that will not go into a 2 mm hole' } },
+      { chapter: 'print', order: 12, title: { zh: '一块试片，七个尺寸', en: 'One test coupon, seven sizes' } },
+      { chapter: 'print', order: 13, title: { zh: '第一次用烙铁压铜螺母，和一晚上的拉丝', en: 'First heat-set inserts, and a night of stringing' } },
+      { chapter: 'print', order: 14, title: { zh: '番外：错题本，我和两个 AI 各错了几回', en: 'Extra: the mistake log (me and two AIs)' } },
       { chapter: 'next', title: { zh: '履带第一次转起来', en: 'The tracks turn for the first time' } },
       { chapter: 'next', title: { zh: '一只手把糖放进杯子', en: 'One hand drops a sweet into a cup' } },
       { chapter: 'next', title: { zh: '阶段 2：电源上桌、树莓派上线', en: 'Stage 2: power on the bench, Raspberry Pi online' } },
@@ -76,13 +90,16 @@ export function seriesOutline(series: SeriesDefinition, posts: SeriesSource[], l
   const members = seriesMembers(posts, series.id, memberLocale);
   const entries: SeriesPostEntry[] = members.map((post, index) => ({ kind: 'post', key: post.translationKey, title: post.title, description: post.description, minutes: post.minutes, href: href(post.translationKey), position: index + 1, current: post.translationKey === currentKey }));
   const chapterOf = new Map(members.map(post => [post.translationKey, post.seriesChapter]));
+  const orderOf = new Map(members.map(post => [post.translationKey, post.seriesOrder]));
+  const publishedOrders = new Set(members.map(post => post.seriesOrder));
   const known = new Set(series.chapters.map(chapter => chapter.id));
   const groups: SeriesGroup[] = series.chapters.map(chapter => ({
     id: chapter.id, title: chapter.title[locale],
     entries: [
-      ...entries.filter(entry => chapterOf.get(entry.key) === chapter.id),
-      ...series.placeholders.filter(item => item.chapter === chapter.id).map(item => ({ kind: 'placeholder' as const, title: item.title[locale] })),
-    ],
+      ...entries.filter(entry => chapterOf.get(entry.key) === chapter.id).map(entry => ({ entry, order: orderOf.get(entry.key) ?? Infinity })),
+      ...series.placeholders.filter(item => item.chapter === chapter.id && !(item.order && publishedOrders.has(item.order)))
+        .map((item, index) => ({ entry: { kind: 'placeholder' as const, title: item.title[locale] }, order: item.order ?? Infinity, index })),
+    ].sort((a, b) => a.order - b.order || ('index' in a ? 1 : 0) - ('index' in b ? 1 : 0)).map(item => item.entry),
   }));
   const loose = entries.filter(entry => !known.has(chapterOf.get(entry.key) ?? ''));
   if (loose.length) groups.push({ id: 'other', entries: loose });

@@ -60,10 +60,17 @@ test('series outline groups posts by chapter, keeps placeholders unlinked and co
  const posts = [post('a', 1), post('b', 2, { seriesChapter: 'print' }), post('c', 3, { seriesChapter: undefined })];
  const outline = seriesOutline(xiaobu, posts, 'zh', href, 'b');
  assert.deepEqual(outline.groups.map(g => g.id), ['origin', 'plan', 'print', 'next', 'other']);
- assert.deepEqual(outline.groups[0].entries.map(e => e.key), ['a']);
- assert.equal(outline.groups[1].entries.length, 0);
- assert.equal(outline.groups[2].entries[0].current, true);
- assert.equal(outline.groups[2].entries[0].position, 2);
+ const postsIn = group => group.entries.filter(e => e.kind === 'post');
+ assert.deepEqual(postsIn(outline.groups[0]).map(e => e.key), ['a']);
+ assert.equal(postsIn(outline.groups[1]).length, 0);
+ assert.equal(postsIn(outline.groups[2])[0].current, true);
+ assert.equal(postsIn(outline.groups[2])[0].position, 2);
+ // Ordered placeholders sit among the posts by seriesOrder and disappear once that order is published.
+ const origin = outline.groups[0].entries;
+ assert.equal(origin[0].key, 'a', 'published post 1 comes before planned post 3');
+ assert.ok(origin.slice(1).every(e => e.kind === 'placeholder'));
+ const planned = xiaobu.placeholders.filter(p => p.chapter === 'origin');
+ assert.deepEqual(origin.slice(1).map(e => e.title), planned.filter(p => ![2, 3].includes(p.order)).map(p => p.title.zh), 'orders 2 and 3 are published (posts b, c), so their placeholders are hidden');
  const upcoming = outline.groups[3].entries;
  assert.deepEqual(upcoming.map(e => e.kind), ['placeholder', 'placeholder', 'placeholder']);
  assert.deepEqual(upcoming.map(e => e.title), ['履带第一次转起来', '一只手把糖放进杯子', '阶段 2：电源上桌、树莓派上线']);
@@ -101,7 +108,8 @@ test('series pages are built in both languages, listed in the sitemap and linked
    assert.ok(html.includes(series.cover), 'series cover is shown');
    assert.ok(html.includes(seriesUrl(other, series.id)), 'language switch keeps the series');
    for (const chapter of series.chapters) assert.ok(html.includes(chapter.title[locale]), `chapter ${chapter.id}`);
-   for (const item of series.placeholders) assert.match(html, new RegExp(`<div class="series-entry upcoming"[^>]*>[\\s\\S]*?${item.title[locale].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
+   const publishedOrders = new Set(posts.filter(text => new RegExp(`^series:\\s*"?${series.id}"?\\s*$`, 'm').test(text) && new RegExp(`^locale:\\s*"?${locale}"?`, 'm').test(text) && !/^draft:\s*true/m.test(text)).map(text => Number(text.match(/^seriesOrder:\s*(\d+)/m)?.[1])));
+   for (const item of series.placeholders.filter(p => !(p.order && publishedOrders.has(p.order)))) assert.match(html, new RegExp(`<div class="series-entry upcoming"[^>]*>[\\s\\S]*?${item.title[locale].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
    const published = posts.filter(text => new RegExp(`^series:\\s*"?${series.id}"?\\s*$`, 'm').test(text) && new RegExp(`^locale:\\s*"?${locale}"?`, 'm').test(text) && !/^draft:\s*true/m.test(text)).length;
    assert.equal(html.includes('data-series-empty'), published === 0, 'an empty language shows a notice');
    assert.ok(sitemap.includes(url), `sitemap lists ${url}`);

@@ -111,6 +111,69 @@
       "key": "wallpapers/campfire/portrait.png",
       "bytes": 2698498,
       "sha256": "d2ffd830a4bcb9eb8eca4884d2e59acf4242ca792da9ba75ce87fc858832a230"
+    },
+    {
+      "key": "make/2026/2026-12-05-xiaobu-01/00-xiaobu-render.jpg",
+      "bytes": 81963,
+      "sha256": "d1be1f0c5db89920af580b4ea4f34f96bd87b294638c5fa3aad09b636ec9ecb1",
+      "height": 1313,
+      "width": 1400
+    },
+    {
+      "key": "make/2026/2026-12-05-xiaobu-01/01-toy.jpg",
+      "bytes": 145020,
+      "sha256": "3b095656c73a6fc1700a97e2ed4bf74146ec7721a2bfde30d9caeab0077c4e77",
+      "height": 1200,
+      "width": 953
+    },
+    {
+      "key": "make/2026/2026-12-05-xiaobu-01/02-wifi-hotspot.jpg",
+      "bytes": 46344,
+      "sha256": "0fb4d7dc95b171327f888e60a8941ddbfbf947c2e30f82e40909a526f916d980",
+      "height": 900,
+      "width": 825
+    },
+    {
+      "key": "make/2026/2026-12-05-xiaobu-01/03-cant-open.jpg",
+      "bytes": 26512,
+      "sha256": "6a6b475394c2f862649196b6002cc43f0f432c3d1eb3ea84d7eb4b4a42000928",
+      "height": 682,
+      "width": 900
+    },
+    {
+      "key": "make/2026/2026-12-05-xiaobu-01/04-config-page.jpg",
+      "bytes": 75423,
+      "sha256": "26d38ccfdffad50e46652cd8d384dc6f7237abac572b7de1173b4b047b143729",
+      "height": 1000,
+      "width": 693
+    },
+    {
+      "key": "make/2026/2026-12-05-xiaobu-01/05-xianyu.jpg",
+      "bytes": 48227,
+      "sha256": "0084a7c7df7ff8948223618d84ef0f07e9644cd25eea5df9e727daa7380d6dda",
+      "height": 1000,
+      "width": 516
+    },
+    {
+      "key": "make/2026/xiaobu/bubu.jpg",
+      "bytes": 105295,
+      "sha256": "85ae350be3bd4b2b39c51252d297332b530b0b7b55226794ba3f0e1d8224384a",
+      "height": 1400,
+      "width": 1050
+    },
+    {
+      "key": "make/2026/xiaobu/series-cover.jpg",
+      "bytes": 122577,
+      "sha256": "84850ab75443a2b1e474883cb256450d9e414699be2c211462a2023435e4a28f",
+      "height": 862,
+      "width": 1800
+    },
+    {
+      "key": "make/2026/2026-12-05-xiaobu-01/01-toy-cover.jpg",
+      "bytes": 93616,
+      "sha256": "8b90a3d6cc5795f08930caa1eb3f8c1d31a63fa8284f6af13a3d8e7aa45971a4",
+      "height": 720,
+      "width": 1080
     }
   ],
   "publicBaseUrl": "https://img.haoqianglyu.com",
