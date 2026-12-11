@@ -1,6 +1,8 @@
 import { defineConfig } from 'astro/config';
 import vue from '@astrojs/vue';
 import { existsSync } from 'node:fs';
+import { satteri } from '@astrojs/markdown-satteri';
+import { r2ImageSizes } from './src/lib/r2ImageSizes.mjs';
 
 // Astro's config is evaluated before application environment variables are loaded.
 // Node preserves explicitly provided environment variables when loading this file.
@@ -35,6 +37,6 @@ export default defineConfig({
     },
   }],
   trailingSlash: 'always',
-  markdown: { shikiConfig: { themes: { light: 'github-light', dark: 'github-dark' } } },
+  markdown: { processor: satteri({ hastPlugins: [r2ImageSizes()] }), shikiConfig: { themes: { light: 'github-light', dark: 'github-dark' } } },
   devToolbar: { enabled: false },
 });

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { isIndexableSite } from '../src/lib/site.ts';
+import { categoryIds, messages } from '../src/lib/i18n.ts';
 
 if (existsSync('.env')) process.loadEnvFile('.env');
 const site = new URL(process.env.SITE_URL || 'http://localhost:4321');
@@ -15,6 +16,12 @@ function walk(dir) { return readdirSync(dir, { withFileTypes: true }).flatMap(e 
 const fromPublic = p => existsSync(join(resolve('public'), p.slice(root.length)));
 const pages = walk(root).filter(p => p.endsWith('.html') && !fromPublic(p));
 const decode = s => s.replaceAll('&amp;', '&').replaceAll('&#39;', "'").replaceAll('&quot;', '"');
+// Source posts by locale, read from frontmatter, so counts follow real content.
+const sourcePosts = locale => readdirSync(resolve('src/content/posts', locale)).filter(f => f.endsWith('.md')).map(f => {
+ const fm = readFileSync(resolve('src/content/posts', locale, f), 'utf8').split('---')[1] || '';
+ const field = name => fm.match(new RegExp(`^${name}:\\s*"?([^"\\n]+)"?`, 'm'))?.[1]?.trim();
+ return { key: field('translationKey'), draft: field('draft') === 'true', sample: field('sample') === 'true' };
+}).filter(p => !p.draft);
 
 test('every desktop route supports client navigation and keeps its page content server rendered', () => {
  for (const file of pages.filter(file => file !== join(root, 'index.html'))) {
@@ -62,9 +69,28 @@ test('both languages have complete home, category, article and RSS pages', () =>
    }
   }
   const xml = read(`${locale}/rss.xml`);
-  assert.equal([...xml.matchAll(/<item>/g)].length, 6);
+  assert.equal([...xml.matchAll(/<item>/g)].length, sourcePosts(locale).length);
   assert.ok(xml.includes(`<language>${locale === 'zh' ? 'zh-CN' : 'en'}</language>`));
  }
+});
+
+test('every article category, including make, has bilingual pages, navigation and a sitemap entry', () => {
+ assert.deepEqual([...categoryIds], ['pets', 'daily', 'travel', 'code', 'make']);
+ const sitemap = read('sitemap.xml');
+ for (const locale of ['zh', 'en']) {
+  const other = locale === 'zh' ? 'en' : 'zh';
+  const t = messages[locale];
+  for (const category of categoryIds) {
+   const html = read(`${locale}/category/${category}/index.html`);
+   if (category !== 'travel') assert.ok(html.includes(`<h1>${t[category]}</h1>`), `${locale}/${category} heading`);
+   assert.ok(html.includes(t.categoryDescription[category]), `${locale}/${category} description`);
+   assert.ok(html.includes(`/${other}/category/${category}/`), `Language switch must preserve ${category}`);
+   assert.ok(sitemap.includes(`/${locale}/category/${category}/`), `sitemap must list ${locale}/${category}`);
+   assert.ok(read(`${locale}/index.html`).includes(`href="/${locale}/category/${category}/"`), `sidebar must link ${category}`);
+  }
+ }
+ assert.equal(messages.zh.make, '造物');
+ assert.equal(messages.en.make, 'Make');
 });
 
 test('article body and headings are rendered before client JavaScript runs', () => {
@@ -111,7 +137,11 @@ test('preview and production builds agree on robots, canonical URLs and sample i
   assert.ok(home.includes('name="robots" content="noindex'));
   assert.ok(!home.includes('rel="canonical"'));
  }
- assert.ok(!read('sitemap.xml').includes('/posts/'));
+ const sitemap = read('sitemap.xml');
+ for (const locale of ['zh', 'en']) for (const post of sourcePosts(locale)) {
+  const listed = sitemap.includes(`/${locale}/posts/${post.key}/`);
+  assert.equal(listed, !post.sample, `${locale}/${post.key}: sample posts stay out of the sitemap, real posts are listed`);
+ }
  assert.ok(read('404.html').includes('404'));
 });
 

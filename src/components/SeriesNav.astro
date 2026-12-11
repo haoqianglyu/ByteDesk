@@ -1,0 +1,37 @@
+---
+import { seriesPositionLabel, seriesUrl, type SeriesNavigation } from '../lib/series';
+import { ui, type Locale } from '../lib/i18n';
+interface Props { locale: Locale; nav: SeriesNavigation; lang?: string }
+const { locale, nav, lang } = Astro.props;
+const t = ui(locale);
+const title = nav.series.title[locale];
+const position = seriesPositionLabel(t.seriesPosition, nav.position, nav.total);
+---
+<nav class="series-nav" aria-label={`${t.series} · ${title}`} data-series-nav>
+ <header class="series-head">
+  <span class="series-eyebrow">{t.series}</span>
+  <a class="series-name" href={seriesUrl(locale, nav.series.id)}>{title}</a>
+  <span class="series-position" data-series-position>{position}</span>
+  <span class="series-progress" aria-hidden="true"><i style={`width:${(nav.position / nav.total) * 100}%`}></i></span>
+ </header>
+ {(nav.previous || nav.next) && <div class="series-steps">
+  {nav.previous && <a class="series-step series-prev" href={nav.previous.href} rel="prev"><small>← {t.seriesPrev}</small><span lang={lang}>{nav.previous.title}</span></a>}
+  {nav.next && <a class="series-step series-next" href={nav.next.href} rel="next"><small>{t.seriesNext} →</small><span lang={lang}>{nav.next.title}</span></a>}
+ </div>}
+ <details class="series-list">
+  <summary><svg class="series-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg><span>{t.seriesAll}</span><span class="series-count">{nav.total}</span></summary>
+  {nav.groups.filter(group => group.entries.length).map(group => <section class="series-group">
+   <h3>{group.title ?? t.seriesOther}</h3>
+   <ol>
+    {group.entries.map(entry => entry.kind === 'post'
+     ? <li class:list={[{ current: entry.current }]}>
+        <span class="series-index">{String(entry.position).padStart(2, '0')}</span>
+        {entry.current
+         ? <span class="series-item" aria-current="page" lang={lang}>{entry.title}<small>{t.seriesCurrent}</small></span>
+         : <a class="series-item" href={entry.href} lang={lang}>{entry.title}</a>}
+       </li>
+     : <li class="upcoming" aria-disabled="true"><span class="series-index">··</span><span class="series-item">{entry.title}<small>{t.seriesUpcoming}</small></span></li>)}
+   </ol>
+  </section>)}
+ </details>
+</nav>

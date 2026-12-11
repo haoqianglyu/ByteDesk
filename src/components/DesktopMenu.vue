@@ -28,7 +28,7 @@ const items = computed<Record<MenuId, Item[]>>(() => ({
  ],
  browse: [
   { label: t.value.all, href: `/${props.locale}/` },
-  ...(['pets', 'daily', 'travel', 'code', 'lab', 'projects'] as const).map((id, index) => ({ label: t.value[id], href: sectionHref(props.locale, id), separator: index === 0 || id === 'lab' })),
+  ...(['pets', 'daily', 'travel', 'code', 'make', 'lab', 'projects'] as const).map((id, index) => ({ label: t.value[id], href: sectionHref(props.locale, id), separator: index === 0 || id === 'lab' })),
   { label: zh.value ? '搜索…' : 'Search…', action: 'search', separator: true, shortcut: '⌘ K' },
  ],
  wallpaper: [
