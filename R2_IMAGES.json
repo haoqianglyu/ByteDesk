@@ -209,6 +209,34 @@
       "sha256": "b1b611504fa37ac5d23b10d36120ac58d8578a55b20f5d8f13d1f8fa5d17a3a8",
       "height": 622,
       "width": 833
+    },
+    {
+      "key": "make/2026/2026-12-06-xiaobu-03/01-v0-45.jpg",
+      "bytes": 66793,
+      "sha256": "984f31237a3ea241266de3a194b1ef596fabd277bc94a0d9e1990abe8db71967",
+      "height": 1313,
+      "width": 1400
+    },
+    {
+      "key": "make/2026/2026-12-06-xiaobu-03/02-v1-45.jpg",
+      "bytes": 75240,
+      "sha256": "bab95a57a34078706374f3ba58c5962510c891289fde34e3bea9215ccdf500dd",
+      "height": 1313,
+      "width": 1400
+    },
+    {
+      "key": "make/2026/2026-12-06-xiaobu-03/03-look-up.jpg",
+      "bytes": 75109,
+      "sha256": "67aa289489aabf49d00cf515a281efd8a3d3795bd51f3bd329f5966627d99d83",
+      "height": 1313,
+      "width": 1400
+    },
+    {
+      "key": "make/2026/2026-12-06-xiaobu-03/04-backpack.jpg",
+      "bytes": 90444,
+      "sha256": "ffea22dfcdd0318739932c71fb74d2bf7c425fd33ee7c8ff2144ca68d7a2e56e",
+      "height": 1313,
+      "width": 1400
     }
   ],
   "publicBaseUrl": "https://img.haoqianglyu.com",
