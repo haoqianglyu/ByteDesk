@@ -5,9 +5,9 @@ interface Props { locale: Locale; nav: SeriesNavigation; lang?: string }
 const { locale, nav, lang } = Astro.props;
 const t = ui(locale);
 const title = nav.series.title[locale];
-const position = seriesPositionLabel(t.seriesPosition, nav.position, nav.total);
+const position = seriesPositionLabel(t.seriesPosition, nav.position, nav.planned);
 const chapters = nav.groups.filter(group => group.entries.length).length;
-const size = `${seriesPositionLabel(nav.total === 1 ? t.seriesCountOne : t.seriesCount, nav.total)} · ${locale === 'zh' ? `${chapters} 章` : `${chapters} ${chapters === 1 ? 'chapter' : 'chapters'}`}`;
+const size = `${seriesPositionLabel(t.seriesNavCount, nav.total, nav.planned)} · ${locale === 'zh' ? `${chapters} 章` : `${chapters} ${chapters === 1 ? 'chapter' : 'chapters'}`}`;
 ---
 <nav class="series-nav" id="series-nav" aria-label={`${t.series} · ${title}`} data-series-nav>
  <header class="series-head">
@@ -15,10 +15,12 @@ const size = `${seriesPositionLabel(nav.total === 1 ? t.seriesCountOne : t.serie
   <a class="series-name" href={seriesUrl(locale, nav.series.id)}>{title}</a>
   <span class="series-position num" data-series-position>{position}</span>
  </header>
- <span class="progress" aria-hidden="true">{Array.from({ length: nav.total }, (_, i) => <i class={i + 1 < nav.position ? 'on' : i + 1 === nav.position ? 'now' : undefined}></i>)}</span>
- {(nav.previous || nav.next) && <div class="series-steps">
+ <span class="progress" aria-hidden="true">{Array.from({ length: nav.planned }, (_, i) => <i class={i + 1 < nav.position ? 'on' : i + 1 === nav.position ? 'now' : undefined}></i>)}</span>
+ {(nav.previous || nav.next || nav.upcoming) && <div class="series-steps" data-series-swipe>
   {nav.previous && <a class="series-step series-prev press" href={nav.previous.href} rel="prev"><small>← {t.seriesPrev}</small><span lang={lang}>{nav.previous.title}</span></a>}
-  {nav.next && <a class="series-step series-next press" href={nav.next.href} rel="next"><small>{t.seriesNext} →</small><span lang={lang}>{nav.next.title}</span></a>}
+  {nav.next
+   ? <a class="series-step series-next press" href={nav.next.href} rel="next"><small>{t.seriesNext} →</small><span lang={lang}>{nav.next.title}</span></a>
+   : nav.upcoming && <div class="series-step series-next soon" aria-disabled="true"><small>{t.seriesNext} · {t.seriesSoon}</small><span lang={lang}>{nav.upcoming}</span></div>}
  </div>}
  <details class="series-list">
   <summary><svg class="series-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg><span>{t.seriesAll}</span><span class="series-count num">{size}</span></summary>

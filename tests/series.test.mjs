@@ -33,6 +33,7 @@ test('series navigation orders posts by seriesOrder and links previous and next'
  assert.equal(middle.series.id, 'xiaobu');
  assert.equal(middle.position, 2);
  assert.equal(middle.total, 3);
+ assert.equal(middle.planned, seriesPlannedCount(xiaobu), 'the planned length covers the placeholders still to come');
  assert.deepEqual(middle.posts.map(item => item.key), ['a', 'b', 'c']);
  assert.deepEqual(middle.posts.map(item => item.current), [false, true, false]);
  assert.equal(middle.previous.href, '/zh/posts/a/');
@@ -80,8 +81,8 @@ test('series outline groups posts by chapter, keeps placeholders unlinked and co
 });
 
 test('planned length, progress and the fallback language', () => {
- const unnumbered = xiaobu.placeholders.filter(p => !p.order).length;
- assert.equal(seriesPlannedCount(xiaobu), Math.max(...xiaobu.placeholders.map(p => p.order ?? 0)) + unnumbered, 'unnumbered placeholders count too');
+ assert.equal(seriesPlannedCount(xiaobu), Math.max(...xiaobu.placeholders.map(p => p.order ?? 0)), 'only numbered slots count');
+ assert.equal(seriesPlannedCount(xiaobu, [99]), 99, 'a published order past the plan extends it');
  const { planned, cells } = seriesProgress(xiaobu, [1, 2, 4]);
  assert.equal(planned, seriesPlannedCount(xiaobu));
  assert.deepEqual(cells.slice(0, 5), ['on', 'on', undefined, 'now', undefined], 'cells follow the published orders, not the post count');

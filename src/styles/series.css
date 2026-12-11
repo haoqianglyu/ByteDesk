@@ -1,13 +1,20 @@
 /* Series (专题): article breadcrumbs and the end-of-article navigation. Category cards and the series page are in lists.css. */
 
 /* End-of-article series navigation: progress, previous / next and the expandable contents. */
-.series-nav{margin-top:2.4rem;padding:1.25rem;border-radius:var(--r-lg);background:var(--surface-raised);box-shadow:inset 0 0 0 1px var(--hairline);scroll-margin-top:5rem}
+.series-nav{overflow:clip;margin-top:2.4rem;padding:1.25rem;border-radius:var(--r-lg);background:var(--surface-raised);box-shadow:inset 0 0 0 1px var(--hairline);scroll-margin-top:5rem}
 .series-head{display:flex;align-items:baseline;gap:.7rem;margin-bottom:.9rem;min-width:0}
 .series-eyebrow{font-size:var(--fs-foot);color:var(--text-3);letter-spacing:.06em;flex:none}
 .series-name{font:650 1.0625rem/1.4 var(--font-display);color:var(--text-1);min-width:0}
 a.series-name:hover{color:var(--accent)}
 .series-position{margin-left:auto;font-size:var(--fs-foot);color:var(--text-3);white-space:nowrap}
-.series-steps{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-top:1.1rem}
+.series-steps{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-top:1.1rem;touch-action:pan-y}
+.series-steps .series-next{grid-column:2}
+.series-step.soon{cursor:default;background:transparent;box-shadow:inset 0 0 0 1px var(--hairline);opacity:.7}
+.series-step.soon:hover{background:transparent}
+.series-step.soon span{color:var(--text-2)}
+.series-step.soon small{color:var(--text-3)}
+/* Swipe feedback (ArticleEnhancements): the card being pulled in brightens. */
+.series-steps[data-dir=next] .series-next:not(.soon),.series-steps[data-dir=prev] .series-prev{background:var(--fill-2)}
 .series-step{display:flex;flex-direction:column;gap:.35rem;min-width:0;padding:.95rem 1.1rem;border-radius:var(--r-md);background:var(--fill-1);box-shadow:inset 0 0 0 1px var(--hairline)}
 .series-step:hover{background:var(--fill-2)}
 .series-step small{font-size:var(--fs-caption);color:var(--text-3);font-weight:600}
@@ -33,13 +40,7 @@ a.series-item:hover{color:var(--text-1)}
 .series-list li.current .series-index,.series-list li.current .series-item{color:var(--accent);font-weight:600}
 .series-list li.upcoming .series-item{color:var(--text-3)}
 .series-item small{display:inline-block;margin-left:.5rem;font-size:var(--fs-caption);font-weight:500;color:var(--text-3)}
-@media (max-width:760px){.series-nav{padding:1.1rem}.series-steps{grid-template-columns:minmax(0,1fr)}.series-next{grid-column:auto;text-align:left;align-items:flex-start}}
+@media (max-width:760px){.series-nav{padding:1.1rem}.series-steps{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.6rem}.series-step{padding:.85rem .9rem}.series-step span{-webkit-line-clamp:3;font-size:var(--fs-foot)}}
 @media (prefers-reduced-motion:reduce){.series-card,.series-entry,.series-step,.series-chevron{transition:none}}
 
 /* Auto "下一篇" line at the end of a series post body. */
-.prose .series-next-line{margin-top:1.6em;text-align:left;font-size:var(--fs-sub);color:var(--text-2)}
-.prose .series-next-line strong{color:var(--text-3);font-weight:600}
-.prose .series-next-line a{font-weight:600;text-decoration:none}
-.prose .series-next-line a:hover{text-decoration:underline}
-.series-next-upcoming{color:var(--text-3)}
-.series-next-upcoming small{margin-left:.5em;font-size:.8em;padding:.1em .5em;border-radius:999px;box-shadow:inset 0 0 0 1px currentColor}

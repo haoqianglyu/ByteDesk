@@ -83,6 +83,68 @@ function spy() {
  window.addEventListener('resize', schedule, { passive: true });
  cleanups.push(() => { cancelAnimationFrame(frame); document.removeEventListener('scroll', schedule, { capture: true }); window.removeEventListener('resize', schedule); });
 }
+// Phones scroll the document: once past the cover, the shell makes the band under the floating top buttons solid.
+function watchScrolled() {
+ const root = document.documentElement;
+ const update = () => { scrollY > 72 ? root.setAttribute('data-scrolled', '') : root.removeAttribute('data-scrolled'); };
+ update(); listen(window, 'scroll', update);
+ cleanups.push(() => root.removeAttribute('data-scrolled'));
+}
+// Swipe between the previous and next post on the series card (touch and pen only; the mouse clicks as usual).
+// The row follows the finger; on release it turns the page when pulled past ~28% of its width or flicked, and
+// springs back otherwise. Towards a side with no published post it resists (rubber band) and always returns.
+function swipeSeries(row: HTMLElement) {
+ const prev = row.querySelector<HTMLAnchorElement>('a.series-prev');
+ const next = row.querySelector<HTMLAnchorElement>('a.series-next');
+ const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+ let pointer: number | null = null, x0 = 0, y0 = 0, dx = 0, axis: '' | 'x' | 'y' = '', swiped = false;
+ let samples: { t: number; x: number }[] = [];
+ const place = (x: number, settle = false) => {
+  if (reduce.matches) { row.style.transform = ''; return; }
+  row.style.transition = settle ? 'transform .42s cubic-bezier(.22,1,.36,1)' : 'none';
+  row.style.transform = x ? `translate3d(${x}px,0,0)` : '';
+ };
+ const rubber = (d: number, width: number) => Math.sign(d) * (1 - 1 / (Math.abs(d) * .55 / width + 1)) * width;
+ listen(row, 'pointerdown', e => {
+  const p = e as PointerEvent;
+  if (p.pointerType === 'mouse' || pointer !== null) return;
+  pointer = p.pointerId; x0 = p.clientX; y0 = p.clientY; dx = 0; axis = ''; swiped = false; samples = [{ t: p.timeStamp, x: p.clientX }];
+ });
+ listen(row, 'pointermove', e => {
+  const p = e as PointerEvent;
+  if (p.pointerId !== pointer) return;
+  const mx = p.clientX - x0, my = p.clientY - y0;
+  if (!axis) {
+   if (Math.hypot(mx, my) < 8) return;
+   axis = Math.abs(mx) > Math.abs(my) * 1.2 ? 'x' : 'y';
+   if (axis === 'x') { row.setPointerCapture(pointer); swiped = true; }
+  }
+  if (axis !== 'x') return;
+  const target = mx < 0 ? next : prev;
+  dx = target ? mx : rubber(mx, row.offsetWidth);
+  row.dataset.dir = target ? (mx < 0 ? 'next' : 'prev') : '';
+  place(dx);
+  samples.push({ t: p.timeStamp, x: p.clientX }); samples = samples.filter(s => p.timeStamp - s.t < 100);
+ });
+ const release = (e: Event) => {
+  const p = e as PointerEvent;
+  if (p.pointerId !== pointer) return;
+  pointer = null;
+  if (axis !== 'x') return;
+  delete row.dataset.dir;
+  const first = samples[0], velocity = first && p.timeStamp > first.t ? (p.clientX - first.x) / (p.timeStamp - first.t) : 0;
+  const target = dx < 0 ? next : prev, width = row.offsetWidth;
+  const go = target && p.type === 'pointerup' && (Math.abs(dx) > width * .28 || (Math.abs(velocity) > .45 && Math.sign(velocity) === Math.sign(dx) && Math.abs(dx) > 24));
+  if (!go) { place(0, true); return; }
+  place(Math.sign(dx) * width, true);
+  setTimeout(() => { location.href = target.href; }, reduce.matches ? 0 : 160);
+ };
+ listen(row, 'pointerup', release); listen(row, 'pointercancel', release);
+ // A drag is not a tap: swallow the click that follows it.
+ listen(row, 'click', e => { if (swiped) { e.preventDefault(); e.stopPropagation(); swiped = false; } });
+ // Coming back from the next page (back/forward cache) shows the row in place again.
+ listen(window, 'pageshow', () => place(0));
+}
 onMounted(() => {
  document.querySelectorAll<HTMLButtonElement>('[data-lightbox]').forEach(button => listen(button, 'click', () => { const image = button.querySelector('img'); if (image) open(image); }));
  document.querySelectorAll<HTMLImageElement>('.prose img').forEach(image => {
@@ -104,6 +166,8 @@ onMounted(() => {
  listen(window, 'bytedesk:article', e => { const what = (e as CustomEvent<string>).detail; if (what === 'toc') tocSheet.value?.showModal(); else if (what === 'series') showSeriesContents(); else if (what === 'share') share(); });
  // Between phone and wide layouts the side contents are hidden; the toolbar button opens the same sheet.
  document.querySelectorAll('[data-toc-open]').forEach(button => listen(button, 'click', () => tocSheet.value?.showModal()));
+ document.querySelectorAll<HTMLElement>('[data-series-swipe]').forEach(swipeSeries);
+ watchScrolled();
  spy();
 });
 onUnmounted(() => { clearTimeout(toastTimer); cleanups.forEach(fn => fn()); });
