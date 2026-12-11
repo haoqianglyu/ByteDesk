@@ -237,6 +237,13 @@
       "sha256": "ffea22dfcdd0318739932c71fb74d2bf7c425fd33ee7c8ff2144ca68d7a2e56e",
       "height": 1313,
       "width": 1400
+    },
+    {
+      "key": "make/2026/2026-12-06-xiaobu-03/00-cover.jpg",
+      "bytes": 32909,
+      "sha256": "cc33286ad0f6e9dcf532e72aa21281e8b67322ac2b25cbdae9a2d828098b95b1",
+      "height": 660,
+      "width": 1600
     }
   ],
   "publicBaseUrl": "https://img.haoqianglyu.com",
