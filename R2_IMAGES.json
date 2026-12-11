@@ -356,6 +356,20 @@
       "sha256": "c1ce358afc56a94fd0caae455a3f66763a026907e30ca19df95bd899437932fa",
       "height": 886,
       "width": 900
+    },
+    {
+      "key": "make/2026/2026-12-08-xiaobu-08/00-cover.jpg",
+      "bytes": 89855,
+      "sha256": "bae8216d6e0b5bf3140fd08aaf2a86c002cf0467fa771779d5a3ba3dbe00a769",
+      "height": 800,
+      "width": 1600
+    },
+    {
+      "key": "make/2026/2026-12-08-xiaobu-08/01-infill.jpg",
+      "bytes": 58418,
+      "sha256": "b51dd04983eca06833260a5bfd8095adc2915fb10b1dcc63bf682b989d349756",
+      "height": 582,
+      "width": 800
     }
   ],
   "publicBaseUrl": "https://img.haoqianglyu.com",
