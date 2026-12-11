@@ -168,7 +168,7 @@ export function createSolarScene(host: HTMLElement, onState: (state: string) => 
    disposed = true; cancelAnimationFrame(frame); saveTime(); observer.disconnect();
    document.removeEventListener('visibilitychange', sync); reduced.removeEventListener('change', sync); window.removeEventListener('pagehide', saveTime);
    renderer.domElement.removeEventListener('webglcontextlost', contextLost);
-   resources.forEach(resource => resource.dispose()); renderer.dispose(); renderer.domElement.remove();
+   resources.forEach(resource => resource.dispose()); renderer.forceContextLoss(); renderer.dispose(); renderer.domElement.remove();
   },
  };
 }

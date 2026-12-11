@@ -192,6 +192,6 @@ export async function createEarthScene(host: HTMLElement, onState: (state: strin
  return {setState(p,o,f){paused=p;obscured=o;focused=f;sync();},dispose(){
   disposed=true;cancelAnimationFrame(frame);save();observer.disconnect();document.removeEventListener('visibilitychange',sync);reduced.removeEventListener('change',sync);window.removeEventListener('pagehide',save);
   renderer.domElement.removeEventListener('webglcontextlost',contextLost);
-  textures.forEach(map=>{map.dispose();(map.image as ImageBitmap).close();});[sphere,surfaceMaterial,cloudMaterial,atmosphereMaterial,starGeometry,starMaterial].forEach(resource=>resource?.dispose());renderer.dispose();renderer.domElement.remove();
+  textures.forEach(map=>{map.dispose();(map.image as ImageBitmap).close();});[sphere,surfaceMaterial,cloudMaterial,atmosphereMaterial,starGeometry,starMaterial].forEach(resource=>resource?.dispose());renderer.forceContextLoss();renderer.dispose();renderer.domElement.remove();
  }};
 }

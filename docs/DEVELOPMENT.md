@@ -1,5 +1,16 @@
 # ByteDesk 设计与开发记录
 
+## 液态玻璃外壳（2026-12-11）
+
+去掉仿 macOS 的菜单栏、红绿灯、可拖动/缩放窗口、状态栏、Dock 和桌面文件夹（连同 `windowGeometry.ts`、`DesktopMenu.vue`、`DockIcon.vue`、`MenuIcon.vue`、`GlassIcon.vue` 及对应样式）。设计令牌在 `src/styles/tokens.css`，玻璃基础件（`.glass`、`.tile`、`.btn`、`.ibtn`、`.chip`、`.progress` 及无 `backdrop-filter`、减少透明度、增强对比、减少动态效果的降级）在 `src/styles/glass.css`；旧的 `--surface`、`--text` 等变量映射到令牌，页面内部暂未改版。
+
+- 宽于 760px：左侧一整块悬浮玻璃侧栏（首页、全部内容、生活记录、创作空间、关于我；底部外观、语言、壁纸、RSS），`#main-content` 占满其余区域并在内部滚动，非首页为近乎不透明的阅读面。
+- 760px 及以下：底部玻璃 Tab 栏（首页 / 生活 / 创作 / 关于）加圆形搜索按钮，左上品牌胶囊（文章页为返回按钮），右上「⋯」打开底部面板（外观、语言、RSS、壁纸）。栏目页顶部用分段控件切换同组栏目。文档自然滚动。
+- 背景是一层 `.backdrop`：把所选壁纸化成几处渐变色（`lib/wallpapers.ts` 的 `ambient`），没有画布、没有运行时模糊；首屏前由内联脚本写入 `<html>` 的 `--amb-*`，客户端导航时保留。换背景方案只需改 `desktop.css` 开头这一段。
+- 动态壁纸只在「欣赏壁纸」模式中挂载（`WallpaperViewer.vue`），这时才动态加载 three.js；Esc 或「退出」返回。手机上该模式只显示静态氛围色。
+
+ClientRouter、`transition:persist` 外壳、正文插槽替换、侧栏滚动位置、搜索与 ⌘K、主题与壁纸的本地存储键均保持不变。
+
 ## PDF 缺失 API 的实际兼容处理（2026-09-15）
 
 线上预检进一步明确缺失 `Promise.withResolvers`、`structuredClone`、`AbortSignal.prototype.throwIfAborted`。上一轮只检测这些能力并提示升级，这一轮补齐前两项及 PDF 使用的数组访问、缓冲区传输能力；扫描、批处理与 ZIP 打包的取消检查统一改为读取 `signal.aborted`，保留取消原因，旧环境没有 `reason` 时使用 `AbortError`。

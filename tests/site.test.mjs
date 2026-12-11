@@ -33,6 +33,29 @@ test('every desktop route supports client navigation and keeps its page content 
  }
 });
 
+test('the shell is a glass sidebar plus a phone tab bar, with no fake desktop chrome', () => {
+ for (const locale of ['zh', 'en']) {
+  const t = messages[locale];
+  const home = read(`${locale}/index.html`);
+  const article = read(`${locale}/posts/a-desktop-in-vue/index.html`);
+  for (const html of [home, article]) {
+   for (const gone of ['menu-bar', 'traffic-lights', 'window-toolbar', 'window-status', 'class="dock', 'desktop-shortcuts', 'window-resize-handle']) assert.ok(!html.includes(gone), `${locale}: ${gone} removed`);
+   assert.match(html, /<aside class="side glass"/);
+   assert.equal((html.match(/<nav class="tabbar"[\s\S]*?<\/nav>/)?.[0].match(/<a /g) || []).length, 4, 'four tabs');
+   assert.ok(html.includes('class="tab-search glass"') && html.includes('class="m-btn m-more glass"'));
+   assert.ok(!html.includes('<canvas'), 'no wallpaper canvas on ordinary pages');
+  }
+  assert.ok(home.includes(`>${t.home}<`) && decode(home).includes(`>${t.projects}<`));
+  assert.match(home, /class="desktop-shell is-home"/);
+  assert.match(article, /class="desktop-shell is-reading is-article"/);
+  assert.match(read(`${locale}/category/make/index.html`), /<nav class="m-seg"[\s\S]*?aria-current="page"[^>]*>[^<]*<\/a>/);
+  assert.ok(!read(`${locale}/about/index.html`).includes('class="m-seg"'));
+ }
+ assert.equal(messages.zh.home, '首页');
+ assert.equal(messages.zh.projects, 'App 与项目');
+ assert.equal(messages.en.projects, 'Apps & Projects');
+});
+
 test('all internal navigation, scripts, styles and images resolve to build output', () => {
  const failures = [];
  for (const file of pages) {

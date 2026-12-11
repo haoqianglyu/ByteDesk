@@ -153,6 +153,6 @@ export async function createCampfireScene(host: HTMLElement, onState: (state: st
   document.removeEventListener('visibilitychange',sync);reduced.removeEventListener('change',sync);
   renderer.domElement.removeEventListener('webglcontextlost',contextLost);
   images.forEach(map=>{map.dispose();(map.image as ImageBitmap).close();});images.clear();
-  geometry.dispose();material.dispose();renderer.dispose();renderer.domElement.remove();
+  geometry.dispose();material.dispose();renderer.forceContextLoss();renderer.dispose();renderer.domElement.remove();
  }};
 }
