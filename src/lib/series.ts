@@ -66,7 +66,9 @@ export const seriesIds = seriesDefinitions.map(s => s.id) as [string, ...string[
 export const seriesById = (id: string | undefined): SeriesDefinition | undefined => seriesDefinitions.find(s => s.id === id);
 export const seriesForCategory = (category: string): SeriesDefinition[] => seriesDefinitions.filter(s => s.category === category);
 /** Planned length of the series: the highest numbered slot plus the announced posts without a number. */
-export const seriesPlannedCount = (series: SeriesDefinition) => Math.max(0, ...series.placeholders.map(item => item.order ?? 0)) + series.placeholders.filter(item => item.order === undefined).length;
+/** Highest numbered slot (planned or already published) plus the plans that don't have a number yet. */
+export const seriesPlannedCount = (series: SeriesDefinition, published: (number | undefined)[] = []) =>
+ Math.max(0, ...series.placeholders.map(item => item.order ?? 0), ...published.map(order => order ?? 0)) + series.placeholders.filter(item => item.order === undefined).length;
 export const seriesUrl = (locale: Locale, id: string) => `/${locale}/series/${id}/`;
 
 export type SeriesSource = { translationKey: string; locale: string; title: string; description?: string; minutes?: number; date: Date; draft?: boolean; series?: string; seriesOrder?: number; seriesChapter?: string };
@@ -129,7 +131,7 @@ export const seriesPositionLabel = (template: string, position: number, total?: 
 export function seriesProgress(series: SeriesDefinition, orders: (number | undefined)[]) {
   const done = new Set(orders.filter((order): order is number => order !== undefined));
   const latest = Math.max(0, ...done);
-  const planned = Math.max(seriesPlannedCount(series), latest, done.size);
+  const planned = Math.max(seriesPlannedCount(series, [...done]), done.size);
   return { planned, cells: Array.from({ length: planned }, (_, i) => done.has(i + 1) ? (i + 1 === latest ? 'now' : 'on') : undefined) };
 }
 
