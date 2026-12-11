@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { importFresh } from '../lib/chunkReload';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import type { SolarScene } from '../lib/solarScene';
 import { wallpapers, type AnimatedWallpaper } from '../lib/wallpapers';
@@ -13,15 +14,15 @@ watch(() => [props.paused, props.obscured, props.focused], sync);
 onMounted(async () => {
  try {
   if (props.variant === 'campfire') {
-   const { createCampfireScene } = await import('../lib/campfireScene');
+   const { createCampfireScene } = await importFresh(() => import('../lib/campfireScene'));
    if (cancelled || !host.value) return;
    scene = await createCampfireScene(host.value, value => { state.value = value; }, controller.signal);
   } else if (props.variant !== 'solar') {
-   const { createEarthScene } = await import('../lib/earthScene');
+   const { createEarthScene } = await importFresh(() => import('../lib/earthScene'));
    if (cancelled || !host.value) return;
    scene = await createEarthScene(host.value, value => { state.value = value; }, controller.signal, props.variant === 'earth-night' ? 'night' : 'day');
   } else {
-   const { createSolarScene } = await import('../lib/solarScene');
+   const { createSolarScene } = await importFresh(() => import('../lib/solarScene'));
    if (cancelled || !host.value) return;
    scene = createSolarScene(host.value, value => { state.value = value; });
   }

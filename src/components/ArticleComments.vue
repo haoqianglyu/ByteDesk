@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { importFresh } from '../lib/chunkReload';
 import { onMounted, onUnmounted, ref, computed } from 'vue';
 import type { WalineInstance } from '@waline/client';
 import '@waline/client/waline.css';
@@ -28,7 +29,7 @@ let disposed = false;
 async function load() {
  state.value = 'loading';
  try {
-  const { init } = await import('@waline/client');
+  const { init } = await importFresh(() => import('@waline/client'));
   if (disposed || !host.value) return;
   instance?.destroy();
   instance = init({

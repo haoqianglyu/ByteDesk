@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, nextTick, watch } from 'vue';
 import { navigate } from 'astro:transitions/client';
+import { installChunkReloadHandler } from '../lib/chunkReload';
 import Icon from './Icon.vue';
 import BrandMark from './BrandMark.vue';
 import DesktopMenu from './DesktopMenu.vue';
@@ -180,6 +181,7 @@ function prepareNavigation() {
 }
 async function finishNavigation() { await nextTick(); restoreSidebarScroll(); }
 onMounted(async () => {
+ installChunkReloadHandler();
  try {
   desktop.value = innerWidth > 600;
   const savedWallpaper = localStorage.getItem('bytedesk-wallpaper');

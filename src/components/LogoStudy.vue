@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { importFresh } from '../lib/chunkReload';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import BrandMark from './BrandMark.vue';
 import type { Locale } from '../lib/i18n';
@@ -33,7 +34,7 @@ onMounted(() => {
     if (!visible.value || loading || scene || failed.value) return;
     loading = true;
     try {
-      const { createLogoScene } = await import('../lib/logoScene');
+      const { createLogoScene } = await importFresh(() => import('../lib/logoScene'));
       if (!alive) return;
       scene = createLogoScene(element, expand, fail);
       scene.appearance(dark.value, metal.value);
