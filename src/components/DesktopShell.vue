@@ -104,7 +104,7 @@ function goBack(event: MouseEvent) {
  // Return to exactly where the visitor came from only when that was a list page in this language;
  // otherwise (entered from outside, came from another article, switched language) follow the link.
  const previous: unknown = history.state?.bytedeskPrev;
- if (typeof previous === 'string' && previous.startsWith(`/${props.locale}/`) && !previous.includes('/posts/') && !event.metaKey && !event.ctrlKey) { event.preventDefault(); history.back(); }
+ if (typeof previous === 'string' && previous.startsWith(`/${props.locale}/`) && !previous.includes('/posts/') && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) { event.preventDefault(); history.back(); }
 }
 function keyboard(e: KeyboardEvent) {
  if (viewing.value) return;
