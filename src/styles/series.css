@@ -86,3 +86,9 @@ a.series-item:hover{color:var(--accent)}
 .series-item small{display:inline-block;margin-left:8px;font-size:12px;font-weight:400;color:var(--muted)}
 @container content (max-width:500px){.series-nav{padding:15px}.series-head{grid-template-columns:minmax(0,1fr)}.series-steps{grid-template-columns:minmax(0,1fr);gap:8px}.series-next{grid-column:auto}.series-list li{padding:7px 8px;gap:10px}.series-group h3{margin-left:8px}}
 @media (prefers-reduced-motion:reduce){.series-card,.series-entry,.series-step,.series-chevron{transition:none}}
+
+/* Auto "下一篇" line at the end of a series post body. */
+.prose .series-next-line{margin-top:2em}
+.prose .series-next-line a{font-weight:600}
+.series-next-upcoming{color:var(--muted,#8b93a1);opacity:.75;cursor:default}
+.series-next-upcoming small{margin-left:.5em;font-size:.8em;padding:.1em .5em;border:1px solid currentColor;border-radius:999px}

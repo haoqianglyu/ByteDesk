@@ -34,7 +34,9 @@ const series = seriesNavigation(posts.map(p => p.data), data, locale, key => pos
    <h1>{data.title}</h1><p class="article-description">{data.description}</p><div class="article-byline"><strong>ByteDesk</strong><span>·</span><time datetime={data.date.toISOString()}>{dateLabel(data.date, locale)}</time><span>·</span><span>{data.minutes} {t.minutes}</span></div>
   </header>
   {cover && <figure class="article-cover"><button data-lightbox aria-label={`${t.imageHint} — ${data.coverAlt || data.title}`}><img src={cover} alt={data.coverAlt || data.title} width="1200" height="800" fetchpriority="high"/></button><figcaption><span>{data.sample ? t.sample : t.photo}</span><span>{t.imageHint} ↗</span></figcaption></figure>}
-  <div class="article-body-grid"><div class="prose" lang={data.locale === 'zh' ? 'zh-CN' : 'en'}><Content/></div><aside class="article-toc" aria-label={t.toc}><span>{t.toc}</span>{headings.filter(h => h.depth === 2).map(h => <a href={`#${h.slug}`}>{h.text}</a>)}</aside></div>
+  <div class="article-body-grid"><div class="prose" lang={data.locale === 'zh' ? 'zh-CN' : 'en'}><Content/>{series && (series.next || series.upcoming) && <p class="series-next-line" data-series-next>{series.next
+   ? <><strong>{t.seriesNext}</strong>：<a href={series.next.href} rel="next">{series.next.title}</a> →</>
+   : <><strong>{t.seriesNext}</strong>：<span class="series-next-upcoming" aria-disabled="true">{series.upcoming}<small>{t.seriesSoon}</small></span></>}</p>}</div><aside class="article-toc" aria-label={t.toc}><span>{t.toc}</span>{headings.filter(h => h.depth === 2).map(h => <a href={`#${h.slug}`}>{h.text}</a>)}</aside></div>
   <div class="article-tags" aria-label={t.tags}>{data.tags.map(tag => <a href={`/${locale}/category/${data.category}/?tag=${encodeURIComponent(tag)}`}># {tag}</a>)}</div>
   {series && <SeriesNav locale={locale} nav={series} lang={data.locale === 'zh' ? 'zh-CN' : 'en'}/>}
   <div class="article-end"><span>{t.footer}</span><a href={`/${locale}/category/${data.category}/`}>{t.next} →</a></div>
