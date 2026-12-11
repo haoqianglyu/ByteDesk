@@ -18,6 +18,8 @@ const tile = 'M17 2h30c10 0 15 5 15 15v30c0 10-5 15-15 15H17C7 62 2 57 2 47V17C2
    <linearGradient :id="`${id}-pin`" x1="34" y1="9" x2="44" y2="42" gradientUnits="userSpaceOnUse"><stop stop-color="#ff7568"/><stop offset="1" stop-color="#d92f47"/></linearGradient>
    <clipPath :id="`${id}-map`"><rect x="6" y="6" width="52" height="52" rx="11"/></clipPath>
    <linearGradient :id="`${id}-terminal`" x1="32" y1="2" x2="32" y2="62" gradientUnits="userSpaceOnUse"><stop stop-color="#555960"/><stop offset="1" stop-color="#25272b"/></linearGradient>
+   <linearGradient :id="`${id}-blueprint`" x1="32" y1="2" x2="32" y2="62" gradientUnits="userSpaceOnUse"><stop stop-color="#4f8fd6"/><stop offset="1" stop-color="#21579a"/></linearGradient>
+   <linearGradient :id="`${id}-steel`" x1="20" y1="14" x2="48" y2="50" gradientUnits="userSpaceOnUse"><stop stop-color="#f7f9fb"/><stop offset="1" stop-color="#a9b4c1"/></linearGradient>
    <linearGradient :id="`${id}-leather`" x1="15" y1="3" x2="50" y2="62" gradientUnits="userSpaceOnUse"><stop stop-color="#dbc6a3"/><stop offset="1" stop-color="#ad8e63"/></linearGradient>
   </defs>
 
@@ -102,6 +104,16 @@ const tile = 'M17 2h30c10 0 15 5 15 15v30c0 10-5 15-15 15H17C7 62 2 57 2 47V17C2
    <path d="M10 36c15 5 29 5 44 0" stroke="#926138" stroke-width="1"/>
    <rect x="28" y="35" width="8" height="11" rx="2" fill="#e9d29a" stroke="#a68145" stroke-width="1"/>
    <path d="M13 25h37" stroke="#f1d4a6" stroke-linecap="round"/>
+  </g>
+  <g v-else-if="name === 'make'">
+   <path :d="tile" :fill="paint('blueprint')"/>
+   <path d="M2 18h60M2 32h60M2 46h60M18 2v60M32 2v60M46 2v60" stroke="#cfe4ff" stroke-width=".7" opacity=".35"/>
+   <path d="M20 13.5 16.5 19.6h-7L6 13.5l3.5-6.1h7Z" fill="#f2a13b" stroke="#c97818" stroke-width="1"/>
+   <circle cx="13" cy="13.5" r="2.6" fill="#21579a"/>
+   <path d="M36 14.4a11 11 0 0 0-6.6 16L17 42.6a3 3 0 0 0 4.2 4.2l12.4-12.2a11 11 0 0 0 16-6.6H42l-6-6Z" fill="#0b2a52" opacity=".25" transform="translate(1.5 2)"/>
+   <path d="M36 14.4a11 11 0 0 0-6.6 16L17 42.6a3 3 0 0 0 4.2 4.2l12.4-12.2a11 11 0 0 0 16-6.6H42l-6-6Z" :fill="paint('steel')" stroke="#7f8c9b" stroke-width="1" stroke-linejoin="round"/>
+   <path d="m19.5 43.8 11.5-11.3" stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".8"/>
+   <circle cx="19.2" cy="44.6" r="1.3" fill="#7f8c9b"/>
   </g>
   <g v-else-if="name === 'about'">
    <path :d="tile" :fill="paint('porcelain')"/>

@@ -1,16 +1,16 @@
 export type Locale = 'zh' | 'en';
 export const locales: Locale[] = ['zh', 'en'];
-export const categoryIds = ['pets', 'daily', 'travel', 'code'] as const;
+export const categoryIds = ['pets', 'daily', 'travel', 'code', 'make'] as const;
 export const sectionIds = [...categoryIds, 'lab', 'projects'] as const;
 export type Section = typeof sectionIds[number];
-export const sectionGroups = [{ label: 'life', ids: ['pets', 'daily', 'travel'] }, { label: 'create', ids: ['code', 'lab', 'projects'] }] as const;
+export const sectionGroups = [{ label: 'life', ids: ['pets', 'daily', 'travel'] }, { label: 'create', ids: ['code', 'make', 'lab', 'projects'] }] as const;
 export const sectionHref = (locale: Locale, section: Section) => section === 'lab' || section === 'projects' ? `/${locale}/${section}/` : `/${locale}/category/${section}/`;
 export type Category = typeof categoryIds[number];
 export const messages = {
   zh: {
     brand: '字节桌面', tagline: '记录代码，也记录灵感。', subtitle: '在代码与生活之间，留下一些值得记住的瞬间。',
     home: '我的桌面', all: '全部内容', categories: '我的收藏夹', library: '资料库', latest: '最近更新',
-    pets: '宠物', daily: '日常', travel: '旅游', code: '代码', about: '关于我', projects: '项目', lab: '实验室', life: '生活记录', create: '创作空间', results: '条结果',
+    pets: '宠物', daily: '日常', travel: '旅游', code: '代码', make: '造物', about: '关于我', projects: '项目', lab: '实验室', life: '生活记录', create: '创作空间', results: '条结果',
     search: '搜索文章、实验、项目…', searchTitle: '搜索这张桌面', searchHint: '试试「Vue」「照片」或「旅行」',
     empty: '还没有找到相关内容', emptyHint: '换一个关键词，或看看其他分类。', clear: '清除筛选',
     featured: '桌面精选', recent: '最近的记录', explore: '随处看看', read: '打开阅读', allPosts: '查看全部',
@@ -22,13 +22,16 @@ export const messages = {
     imageHint: '点击查看大图', original: '打开原图', note: '桌面便签', noteText: '让好奇心常驻。\n写一点代码，\n也收藏一点生活。',
     online: '欢迎来我的桌面坐坐', footer: 'A home for code and ideas.', tags: '标签', rss: '订阅 RSS',
     missing: '这篇内容暂时没有英文译文，以下展示中文原文。', missingLink: '查看中文原文',
-    categoryDescription: { pets: '柔软的小伙伴，和那些被治愈的瞬间。', daily: '平凡日子里，也有闪闪发光的小事。', travel: '走远一点，让世界成为灵感。', code: '把问题拆开，把想法写成代码。' },
+    categoryDescription: { pets: '柔软的小伙伴，和那些被治愈的瞬间。', daily: '平凡日子里，也有闪闪发光的小事。', travel: '走远一点，让世界成为灵感。', code: '把问题拆开，把想法写成代码。', make: '自己动手造东西：机器人、打印件和一路上的错。' },
+    series: '专题', seriesPosition: '第 {n} 篇 / 共 {total} 篇', seriesPart: '第 {n} 篇', seriesPrev: '上一篇', seriesNext: '下一篇', seriesAll: '展开专题目录', seriesCurrent: '正在阅读',
+    seriesEnter: '进入专题', seriesCount: '{n} 篇', seriesCountOne: '{n} 篇', seriesPublished: '已发布', seriesStage: '当前阶段', seriesGoal: '目标', seriesUpcoming: '还没写', seriesOther: '其他篇目', seriesChapterEmpty: '这一章还没有文章。', seriesContents: '目录',
+    seriesNoPosts: '这个专题还没有中文文章。', seriesOtherLanguage: '查看英文版',
     month: '九月', since: '始于 2026', pinned: '置顶', next: '继续探索', noEntries: '这里还没有记录',
   },
   en: {
     brand: 'ByteDesk', tagline: 'A home for code and ideas.', subtitle: 'Small stories from the space between code and everyday life.',
     home: 'My desktop', all: 'All stories', categories: 'FAVORITES', library: 'LIBRARY', latest: 'Recently updated',
-    pets: 'Pets', daily: 'Daily', travel: 'Travel', code: 'Code', about: 'About', projects: 'Projects', lab: 'Lab', life: 'LIFE', create: 'CREATE', results: 'results',
+    pets: 'Pets', daily: 'Daily', travel: 'Travel', code: 'Code', make: 'Make', about: 'About', projects: 'Projects', lab: 'Lab', life: 'LIFE', create: 'CREATE', results: 'results',
     search: 'Search stories, experiments…', searchTitle: 'Search this desktop', searchHint: 'Try “Vue”, “photos” or “travel”',
     empty: 'No stories found', emptyHint: 'Try another keyword or explore a different category.', clear: 'Clear filters',
     featured: 'ON THE DESKTOP', recent: 'Recent stories', explore: 'A little of everything', read: 'Read the story', allPosts: 'View all',
@@ -40,7 +43,10 @@ export const messages = {
     imageHint: 'Click to enlarge', original: 'Open original', note: 'A SMALL REMINDER', noteText: 'Stay curious.\nWrite a little code.\nCollect a little life.',
     online: 'Make yourself at home', footer: 'A home for code and ideas.', tags: 'Tags', rss: 'Subscribe via RSS',
     missing: 'An English translation is not available yet. The original Chinese story is shown below.', missingLink: 'Read the Chinese original',
-    categoryDescription: { pets: 'Little companions. A softer way to see the world.', daily: 'Finding something lovely in the ordinary.', travel: 'A little further from home, a little closer to wonder.', code: 'Breaking down problems. Bringing ideas to life.' },
+    categoryDescription: { pets: 'Little companions. A softer way to see the world.', daily: 'Finding something lovely in the ordinary.', travel: 'A little further from home, a little closer to wonder.', code: 'Breaking down problems. Bringing ideas to life.', make: 'Building things by hand: robots, prints, and the mistakes along the way.' },
+    series: 'SERIES', seriesPosition: 'Part {n} of {total}', seriesPart: 'Part {n}', seriesPrev: 'Previous', seriesNext: 'Next', seriesAll: 'Series contents', seriesCurrent: 'Reading now',
+    seriesEnter: 'Open the series', seriesCount: '{n} posts', seriesCountOne: '{n} post', seriesPublished: 'Published', seriesStage: 'Current stage', seriesGoal: 'Goal', seriesUpcoming: 'Not written yet', seriesOther: 'More posts', seriesChapterEmpty: 'No posts in this chapter yet.', seriesContents: 'CONTENTS',
+    seriesNoPosts: 'There are no English posts in this series yet. The diary is being written in Chinese first.', seriesOtherLanguage: 'Read the Chinese edition',
     month: 'SEPTEMBER', since: 'EST. 2026', pinned: 'Pinned', next: 'Keep exploring', noEntries: 'No stories here yet',
   },
 };

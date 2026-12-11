@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { isIndexableSite } from '../src/lib/site.ts';
+import { categoryIds, messages } from '../src/lib/i18n.ts';
 
 if (existsSync('.env')) process.loadEnvFile('.env');
 const site = new URL(process.env.SITE_URL || 'http://localhost:4321');
@@ -65,6 +66,25 @@ test('both languages have complete home, category, article and RSS pages', () =>
   assert.equal([...xml.matchAll(/<item>/g)].length, 6);
   assert.ok(xml.includes(`<language>${locale === 'zh' ? 'zh-CN' : 'en'}</language>`));
  }
+});
+
+test('every article category, including make, has bilingual pages, navigation and a sitemap entry', () => {
+ assert.deepEqual([...categoryIds], ['pets', 'daily', 'travel', 'code', 'make']);
+ const sitemap = read('sitemap.xml');
+ for (const locale of ['zh', 'en']) {
+  const other = locale === 'zh' ? 'en' : 'zh';
+  const t = messages[locale];
+  for (const category of categoryIds) {
+   const html = read(`${locale}/category/${category}/index.html`);
+   if (category !== 'travel') assert.ok(html.includes(`<h1>${t[category]}</h1>`), `${locale}/${category} heading`);
+   assert.ok(html.includes(t.categoryDescription[category]), `${locale}/${category} description`);
+   assert.ok(html.includes(`/${other}/category/${category}/`), `Language switch must preserve ${category}`);
+   assert.ok(sitemap.includes(`/${locale}/category/${category}/`), `sitemap must list ${locale}/${category}`);
+   assert.ok(read(`${locale}/index.html`).includes(`href="/${locale}/category/${category}/"`), `sidebar must link ${category}`);
+  }
+ }
+ assert.equal(messages.zh.make, '造物');
+ assert.equal(messages.en.make, 'Make');
 });
 
 test('article body and headings are rendered before client JavaScript runs', () => {

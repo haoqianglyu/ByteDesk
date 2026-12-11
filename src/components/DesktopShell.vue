@@ -12,6 +12,7 @@ import DockIcon from './DockIcon.vue';
 import MenuIcon from './MenuIcon.vue';
 import { ui, sectionIds, sectionGroups, sectionHref, type Locale } from '../lib/i18n';
 import { showcaseItems } from '../lib/showcase';
+import { seriesSearchItems } from '../lib/series';
 import type { PostCard } from '../lib/content';
 const props = defineProps<{ locale: Locale; active?: string; alternateHref: string; posts: PostCard[] }>();
 const t = computed(() => ui(props.locale));
@@ -145,7 +146,7 @@ const dockIds = ['daily', 'travel', 'lab', 'projects'] as const;
 const searchResults = computed(() => {
  const term = query.value.trim().toLocaleLowerCase();
  const stories = props.posts.map(p => ({ ...p, href: `/${props.locale}/posts/${p.slug}/` }));
- return [...stories, ...works.value].filter(p => !term || `${p.title} ${p.description} ${p.tags.join(' ')} ${t.value[p.category]}`.toLocaleLowerCase().includes(term));
+ return [...stories, ...seriesSearchItems(props.locale), ...works.value].filter(p => !term || `${p.title} ${p.description} ${p.tags.join(' ')} ${t.value[p.category]}`.toLocaleLowerCase().includes(term));
 });
 function setTheme(value: string) {
  theme.value = value;

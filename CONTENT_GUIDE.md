@@ -47,13 +47,54 @@ sample: false
 正文写在这里。
 ```
 
-- `category` 只能为 `pets`、`daily`、`travel`、`code`。
+- `category` 只能为 `pets`（宠物）、`daily`（日常）、`travel`（旅游）、`code`（代码）、`make`（造物：机器人、3D 打印等动手制作）。
 - `translationKey` 是稳定的文章地址标识，使用小写英文字母、数字和连字符。发布后尽量不改，否则旧链接会失效。
 - `draft: true` 不会生成对应文章的公开页面，也不进入列表、搜索和 RSS；准备好后改为 `false`。公开仓库中的草稿源码仍可被读取，私人草稿应存放在仓库外。
 - 封面可不填，页面会显示代码风格的占位封面；图片型内容建议填封面。
 - 当前首页优先显示 `featured: true` 的最新文章；若都没设置，则使用最新一篇。
 - `minutes` 是手动填写的预计阅读时间。
 - `sample: true` 会显示示例标记并禁止文章被搜索引擎索引；正式内容改为 `false`。
+
+## 专题（文章系列）
+
+连载内容组织成两级：类目（如「造物」）→ 专题页 → 文章。专题统一定义在 `src/lib/series.ts` 的 `seriesDefinitions`，文章用 frontmatter 加入专题。
+
+### 文章加入专题
+
+```yaml
+category: "make"
+series: "xiaobu"
+seriesOrder: 3
+seriesChapter: "print"
+```
+
+- `series` 写专题 id（不是标题），必须是 `series.ts` 中已定义的 id；文章 `category` 必须与专题所属类目一致。
+- `seriesOrder` 是正整数，决定专题内的阅读顺序，通常从 1 依次递增；`series` 与 `seriesOrder` 必须同时填写。「第 N 篇」按排序后的实际位置计算，中间留空不影响显示。
+- `seriesChapter` 可选，写章节 id；必须是该专题已定义的章节。不填或无法归入章节的文章，在目录末尾的「其他篇目」中列出。
+- 以上字段写错时构建直接报错，不会静默生成错误页面。
+- 中英文各自成列：英文文章设 `locale: "en"`、保留同样的 `series`、`seriesOrder`、`seriesChapter`。只统计同一语言、`draft: false` 的文章；草稿不计入篇数，也不会被链接。
+
+文章页会显示面包屑「造物 › 小布同学 › 第 N 篇」；正文后、评论前显示专题导航：专题名（链接专题页）、「第 N 篇 / 共 M 篇」、上一篇 / 下一篇（第一篇无上一篇、最后一篇无下一篇），以及可展开、按章节分组的目录（当前篇高亮，占位条目灰色不可点）。
+
+### 专题页与类目卡片
+
+- 专题页地址为 `/zh/series/<id>/`、`/en/series/<id>/`，显示封面、介绍、进度（当前阶段与目标）、已发布篇数，以及按章节列出的文章（序号、标题、描述、阅读分钟）和占位条目。某语言还没有文章时显示提示，并链接另一语言版本。
+- 所属类目页顶部按列表显示该类目下所有专题的卡片（封面、标题、篇数、进入专题），下面仍是全部文章。
+- 专题页自动进入 sitemap 和站内搜索。
+
+### 新增专题、章节和占位
+
+在 `seriesDefinitions` 中追加一项（中英文字段都要填，测试会检查）：
+
+- `id`：小写英文、数字和连字符，发布后不要改（它是专题页地址，也被文章 frontmatter 引用）。
+- `category`：所属文章类目，例如 `make`。
+- `title` / `shortTitle`：完整标题和面包屑用的短名，`intro`：一句话介绍，`note`：可选，专题页介绍后的补充一句。
+- `cover`、`coverWidth`、`coverHeight`、`coverAlt`：封面的 R2 对象键、像素尺寸和描述。例：`make/2026/xiaobu/series-cover.jpg`（1800 × 862）。
+- `progress.stage` / `progress.goal`：当前阶段与目标，进展变化时直接修改。
+- `chapters`：章节列表 `{ id, title }`，按显示顺序排列。新增章节在这里追加；章节 id 发布后不要改，否则引用它的文章会构建失败。
+- `placeholders`：还没写的篇目 `{ chapter, title }`，灰色显示、不可点击。对应文章发布后，删除这条占位，避免重复。
+
+排序与分组逻辑在 `src/lib/series.ts`，文章末尾导航在 `src/components/SeriesNav.astro`，专题页在 `src/pages/[locale]/series/[id].astro`，样式在 `src/styles/series.css`，界面文案在 `src/lib/i18n.ts`。
 
 ## 在旅行地图上添加地点
 
@@ -78,7 +119,7 @@ place:
 
 ## 图片与 R2
 
-图片桶是 `bytedesk-images`，已有 `pets/`、`daily/`、`travel/`、`code/` 四个目录。按“分类 / 年份 / 日期与主题 / 文件名”上传。
+图片桶是 `bytedesk-images`，按文章分类使用 `pets/`、`daily/`、`travel/`、`code/`、`make/` 五个目录（R2 无需预先创建目录，首次上传时自动出现）。按“分类 / 年份 / 日期与主题 / 文件名”上传。
 
 三张示例图片已迁移到 bucket 根目录：`cat.jpg`、`coffee.jpg`、`lake.jpg`。未来新增图片按上面的分类目录上传。项目不再保存文章照片；SVG/Vue 界面图标仍随代码管理。
 
@@ -114,7 +155,7 @@ CI 已设置正式 `SITE_URL`，构建时生成正式 canonical、RSS 和 sitema
 
 ## 实验室与项目
 
-网站共有六个版块；原来的四类文章不变，新增独立的 `/zh/lab/` 与 `/zh/projects/`（英文对应 `/en/`）。侧边栏分为生活记录（宠物、日常、旅游）与创作空间（代码、实验室、项目）。Dock 保留桌面、日常、旅游、实验室、项目、关于六个常用入口，所有版块都能从侧边栏进入。
+网站共有七个版块：五类文章（宠物、日常、旅游、代码、造物），以及独立的 `/zh/lab/` 与 `/zh/projects/`（英文对应 `/en/`）。侧边栏分为生活记录（宠物、日常、旅游）与创作空间（代码、造物、实验室、项目）。Dock 保留桌面、日常、旅游、实验室、项目、关于六个常用入口，所有版块都能从侧边栏进入。
 
 - `src/lib/showcase.ts` 管理作品标题、描述、标签、状态与详情地址，同时用于列表和全站搜索。中英文都在这里填写。
 - 实验详情在 `src/pages/[locale]/lab/`，交互用独立 Vue 组件实现。`glass-playground.astro` / `GlassPlayground.vue` 可调整模糊、不透明度和颜色；`logo-study.astro` / `LogoStudy.vue` 提供 Three.js 立体标志实验。

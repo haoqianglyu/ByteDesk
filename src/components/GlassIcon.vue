@@ -32,6 +32,11 @@ defineProps<{ name: string }>();
    <path d="m10 8-7 8 7 8m12-16 7 8-7 8"/>
    <path opacity=".65" d="m19 4-6 24"/>
   </g>
+  <g v-else-if="name === 'make'">
+   <path opacity=".6" d="M11.5 8 9.75 11.03h-3.5L4.5 8l1.75-3.03h3.5ZM8 6.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z" fill-rule="evenodd"/>
+   <path d="M18.67 4.27a7.33 7.33 0 0 0-4.4 10.66l-8.27 8.13a2 2 0 0 0 2.8 2.8l8.27-8.13a7.33 7.33 0 0 0 10.66-4.4h-5.06l-4-4Z"/>
+   <path class="glyph-edge" d="m7.2 23.6 8-7.9"/>
+  </g>
   <g v-else-if="name === 'about'">
    <circle cx="16" cy="9" r="6"/>
    <path opacity=".85" d="M5 27a11 11 0 0 1 22 0v2H5Z"/>

@@ -4,7 +4,9 @@ import Icon from './Icon.vue';
 import BrandMark from './BrandMark.vue';
 import { ui, dateLabel, type Locale, type Category } from '../lib/i18n';
 import type { PostCard } from '../lib/content';
-const props = defineProps<{ locale: Locale; posts: PostCard[]; category?: Category }>();
+import type { SeriesCard } from '../lib/series';
+const props = defineProps<{ locale: Locale; posts: PostCard[]; category?: Category; series?: SeriesCard[] }>();
+const seriesCount = (n: number) => (n === 1 ? t.value.seriesCountOne : t.value.seriesCount).replace('{n}', String(n));
 const t = computed(() => ui(props.locale));
 const view = ref<'grid' | 'list'>('grid');
 const tag = ref('');
@@ -22,6 +24,7 @@ const href = (p: PostCard) => `/${props.locale}/posts/${p.slug}/`;
    <aside class="desktop-note"><div class="note-top"><span class="note-dot"></span>{{ t.note }}<span>↗</span></div><div class="note-scribble">Hello,<br/>world<span>.</span></div><p>{{ t.noteText }}</p><div class="note-bottom"><span>ByteDesk</span><Icon name="heart" :size="17"/></div></aside>
   </section>
   <nav v-if="!category" class="home-work-links" :aria-label="t.create"><a :href="`/${locale}/lab/`"><Icon name="lab" class="color-lab" :size="23"/><span><strong>{{ t.lab }}</strong><small>{{ locale === 'zh' ? '新奇想法，动手试试' : 'Ideas to play with' }}</small></span><Icon name="arrow" :size="17"/></a><a :href="`/${locale}/projects/`"><Icon name="projects" class="color-projects" :size="23"/><span><strong>{{ t.projects }}</strong><small>{{ locale === 'zh' ? '做过的作品，持续生长' : 'Things made, and growing' }}</small></span><Icon name="arrow" :size="17"/></a></nav>
+  <section v-if="series?.length" class="series-cards" :aria-label="t.series"><a v-for="item in series" :key="item.id" :href="item.href" class="series-card" data-series-card><span class="series-card-cover"><img :src="item.cover" :alt="item.coverAlt" :width="item.coverWidth" :height="item.coverHeight" loading="lazy"/></span><span class="series-card-copy"><span class="series-card-eyebrow">{{ t.series }} · {{ seriesCount(item.count) }}</span><strong>{{ item.title }}</strong><span class="series-card-intro">{{ item.intro }}</span><span class="series-card-stage">{{ item.stage }}</span><span class="series-card-cta">{{ t.seriesEnter }}<Icon name="arrow" :size="15"/></span></span></a></section>
   <section class="stories-section" :aria-label="category ? t[category] : t.recent">
    <div class="section-heading"><h2>{{ category ? t.all : t.recent }}<span>{{ visible.length.toString().padStart(2, '0') }}</span></h2><div class="view-switch"><button :aria-label="t.viewGrid" :aria-pressed="view === 'grid'" :class="{ chosen: view === 'grid' }" @click="view = 'grid'"><Icon name="grid" :size="16"/></button><button :aria-label="t.viewList" :aria-pressed="view === 'list'" :class="{ chosen: view === 'list' }" @click="view = 'list'"><Icon name="list" :size="18"/></button></div></div>
    <div class="tag-filter" v-if="category"><button @click="tag = ''" :class="{ active: !tag }">{{ t.all }}</button><button v-for="item in tags" @click="tag = tag === item ? '' : item" :class="{ active: tag === item }">{{ item }}</button></div>

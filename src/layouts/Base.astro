@@ -12,7 +12,7 @@ import { isIndexableSite } from '../lib/site';
 import { publishedPosts, forLocale, card } from '../lib/content';
 import { type Locale } from '../lib/i18n';
 interface Props { locale: Locale; title?: string; description?: string; active?: string; alternateHref?: string; noindex?: boolean }
-const { locale, title = 'ByteDesk · 字节桌面', description = locale === 'zh' ? '记录代码，也记录灵感。记录宠物、日常、旅游、代码，也展示界面实验与个人项目。' : 'A home for code and ideas. Stories, interface experiments and personal projects.', active, alternateHref = `/${locale === 'zh' ? 'en' : 'zh'}/`, noindex = false } = Astro.props;
+const { locale, title = 'ByteDesk · 字节桌面', description = locale === 'zh' ? '记录代码，也记录灵感。记录宠物、日常、旅游、代码和造物，也展示界面实验与个人项目。' : 'A home for code and ideas. Stories, interface experiments and personal projects.', active, alternateHref = `/${locale === 'zh' ? 'en' : 'zh'}/`, noindex = false } = Astro.props;
 const posts = forLocale(await publishedPosts(), locale).map(card);
 const production = isIndexableSite(Astro.site);
 const canonical = new URL(Astro.url.pathname, Astro.site);
