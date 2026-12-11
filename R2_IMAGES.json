@@ -412,6 +412,27 @@
       "sha256": "b6bf2f6c494382bcb2ee4579028f42eadce91f2f97c49d3ab0bb8fa5f104429c",
       "height": 1100,
       "width": 1322
+    },
+    {
+      "key": "make/2026/2026-12-10-xiaobu-11/00-cover.jpg",
+      "bytes": 150264,
+      "sha256": "96d5259ba492eef92729e9a624bf27d5c8cb4b4a3a4562c0c82ba6a6875f5999",
+      "height": 800,
+      "width": 1600
+    },
+    {
+      "key": "make/2026/2026-12-10-xiaobu-11/01-hang.jpg",
+      "bytes": 172462,
+      "sha256": "80722242345c734974c772c08aeb44d610889345f7f8e219466494c2a4e8b7d6",
+      "height": 900,
+      "width": 1366
+    },
+    {
+      "key": "make/2026/2026-12-10-xiaobu-11/02-tiers.jpg",
+      "bytes": 148051,
+      "sha256": "047b218456065eea08a69498877a5332b67faedff96c3a250f471536d7810bc2",
+      "height": 960,
+      "width": 1600
     }
   ],
   "publicBaseUrl": "https://img.haoqianglyu.com",
