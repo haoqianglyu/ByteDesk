@@ -300,6 +300,27 @@
       "sha256": "c9e2972579f0d6a2d6c3fe4d78a5df15bf3bf566e635a622ccf35b61ffc6e7e6",
       "height": 800,
       "width": 1600
+    },
+    {
+      "key": "make/2026/2026-12-07-xiaobu-06/00-cover.jpg",
+      "bytes": 139501,
+      "sha256": "27cce137c24c98a97b801489df207a4ef08b0fac0af4eca30fad7e0fd66e479e",
+      "height": 580,
+      "width": 1050
+    },
+    {
+      "key": "make/2026/2026-12-07-xiaobu-06/01-bubu-side.jpg",
+      "bytes": 289913,
+      "sha256": "0d67922b22de45264fee7f0dc0e27308016e3a402b966a672fb8f7481127593c",
+      "height": 1400,
+      "width": 1050
+    },
+    {
+      "key": "make/2026/2026-12-07-xiaobu-06/02-bubu-roll.jpg",
+      "bytes": 473417,
+      "sha256": "7ad0ea607857339321214f27b88ab4498106aa05617f31cc7af57d7f570a2c2b",
+      "height": 1400,
+      "width": 1050
     }
   ],
   "publicBaseUrl": "https://img.haoqianglyu.com",
