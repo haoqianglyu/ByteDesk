@@ -1,10 +1,67 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Feed from '../../components/Feed.vue';
-import { publishedPosts, forLocale, card } from '../../lib/content';
-import { locales, type Locale } from '../../lib/i18n';
+import Icon from '../../components/Icon.vue';
+import { publishedPosts, forLocale, card, postUrl, imageUrl } from '../../lib/content';
+import { seriesDefinitions, seriesMembers, seriesOutline, seriesPlannedCount, seriesUrl } from '../../lib/series';
+import { zojiImage } from '../../lib/zoji';
+import { locales, ui, type Locale } from '../../lib/i18n';
 export function getStaticPaths() { return locales.map(locale => ({ params: { locale } })); }
 const locale = Astro.params.locale as Locale;
-const posts = forLocale(await publishedPosts(), locale).map(card);
+const t = ui(locale);
+const zh = locale === 'zh';
+const all = await publishedPosts();
+const posts = forLocale(all, locale).map(card);
+// Featured series: until it has posts in this language, show the source-language progress (and say so).
+const series = seriesDefinitions[0];
+const sources = all.map(p => p.data);
+const memberLocale = seriesMembers(sources, series.id, locale).length ? locale : 'zh';
+const outline = seriesOutline(series, sources, locale, key => postUrl(locale, key), undefined, memberLocale);
+const count = outline.posts.length;
+const planned = Math.max(seriesPlannedCount(series), count);
+const published = new Set(seriesMembers(sources, series.id, memberLocale).map(p => p.seriesOrder));
+const upcoming = series.placeholders.filter(p => p.order && !published.has(p.order)).sort((a, b) => a.order! - b.order!)[0];
+const recent = outline.posts.slice(-2).reverse();
+const href = seriesUrl(locale, series.id);
+const pad = (n: number) => String(n).padStart(2, '0');
+const updated = t.seriesUpdated.replace('{n}', String(count)) + (memberLocale === locale ? '' : zh ? '' : ' · in Chinese');
+const apps = [
+ { href: `/${locale}/projects/zoji/`, icon: zojiImage('icon.jpg'), name: zh ? '爪记 Zoji' : 'Zoji', blurb: zh ? '宠物生活记录' : 'Pet life journal', alt: zh ? '爪记 Zoji 应用图标' : 'Zoji app icon' },
+ { href: '/letterfold/', icon: imageUrl('projects/letterfold/icon.jpg')!, name: zh ? '折信' : 'Letterfold', blurb: zh ? '合上才能读懂的书' : 'A puzzle book', alt: zh ? '折信 Letterfold 应用图标' : 'Letterfold app icon' },
+];
 ---
-<Base locale={locale}><Feed locale={locale} posts={posts} client:load/></Base>
+<Base locale={locale}>
+ <div class="home">
+  <header class="home-head">
+   <p class="eyebrow">A little code, a little life</p>
+   <h1>{t.tagline.split(/(?<=，)/).map(part => <span>{part}</span>)}</h1>
+   <p>{t.subtitle}</p>
+  </header>
+  <section class="stage" aria-label={t.series}>
+   <a class="feature press" href={href}>
+    <img src={imageUrl(series.cover)} alt={series.coverAlt[locale]} width={series.coverWidth} height={series.coverHeight} fetchpriority="high"/>
+    <span class="feature-tag glass clear pill"><Icon name={series.category} size={14}/>{t.series} · {t[series.category]}</span>
+    <span class="feature-cap">
+     <span class="feature-copy"><span class="eyebrow">{updated}</span><strong>{series.title[locale]}</strong><span>{series.intro[locale]}</span></span>
+     <span class="feature-go glass clear pill">{t.seriesEnter}<Icon name="arrow" size={16}/></span>
+    </span>
+   </a>
+   <div class="widgets">
+    <a class="widget glass press" href={href}>
+     <span class="eyebrow"><Icon name={series.category} size={14}/>{t.buildProgress}</span>
+     <strong class="widget-title">{series.progress.stage[locale]}</strong>
+     <ul class="mini-list">
+      {recent.map((post, i) => <li><span class="num">{pad(post.position)}</span><span class="mini-title">{post.title.replace(/^.*?[｜|]\s*/, '')}</span>{i === 0 && <em>{t.seriesLatest}</em>}</li>)}
+      {upcoming && <li class="up"><span class="num">{pad(upcoming.order!)}</span><span class="mini-title">{upcoming.title[locale]}</span><em>{t.seriesUpcoming}</em></li>}
+     </ul>
+     <span class="widget-facts"><b class="num">{count}<small> / {t.postCount.replace('{n}', String(planned))}</small></b><span>{series.progress.goal[locale]}</span></span>
+     <span class="progress" aria-hidden="true">{Array.from({ length: planned }, (_, i) => <i class={i < count - 1 ? 'on' : i === count - 1 ? 'now' : undefined}></i>)}</span>
+    </a>
+    <div class="apps-mini">
+     {apps.map(app => <a class="app-mini glass sm press" href={app.href}><img class="app-icon" src={app.icon} alt={app.alt} width="512" height="512" loading="lazy"/><span><b>{app.name}</b><small>{app.blurb}</small></span></a>)}
+    </div>
+   </div>
+  </section>
+  <Feed locale={locale} posts={posts} client:load/>
+ </div>
+</Base>

@@ -321,6 +321,13 @@
       "sha256": "7ad0ea607857339321214f27b88ab4498106aa05617f31cc7af57d7f570a2c2b",
       "height": 1400,
       "width": 1050
+    },
+    {
+      "key": "projects/letterfold/icon.jpg",
+      "bytes": 14198,
+      "sha256": "014664b72f5d19352b6b7b83e1a1b807d99e493ac6d6f51a7439325c84529531",
+      "height": 512,
+      "width": 512
     }
   ],
   "publicBaseUrl": "https://img.haoqianglyu.com",

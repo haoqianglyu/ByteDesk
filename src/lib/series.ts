@@ -65,6 +65,8 @@ export const seriesDefinitions: SeriesDefinition[] = [
 export const seriesIds = seriesDefinitions.map(s => s.id) as [string, ...string[]];
 export const seriesById = (id: string | undefined): SeriesDefinition | undefined => seriesDefinitions.find(s => s.id === id);
 export const seriesForCategory = (category: string): SeriesDefinition[] => seriesDefinitions.filter(s => s.category === category);
+/** Planned length of the series: the highest `order` among its announced posts (0 when none are numbered). */
+export const seriesPlannedCount = (series: SeriesDefinition) => Math.max(0, ...series.placeholders.map(item => item.order ?? 0));
 export const seriesUrl = (locale: Locale, id: string) => `/${locale}/series/${id}/`;
 
 export type SeriesSource = { translationKey: string; locale: string; title: string; description?: string; minutes?: number; date: Date; draft?: boolean; series?: string; seriesOrder?: number; seriesChapter?: string };

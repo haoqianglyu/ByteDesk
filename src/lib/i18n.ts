@@ -28,6 +28,7 @@ export const messages = {
     series: '专题', seriesPosition: '第 {n} 篇 / 共 {total} 篇', seriesPart: '第 {n} 篇', seriesPrev: '上一篇', seriesNext: '下一篇', seriesSoon: '即将更新', seriesAll: '展开专题目录', seriesCurrent: '正在阅读',
     seriesEnter: '进入专题', seriesCount: '{n} 篇', seriesCountOne: '{n} 篇', seriesPublished: '已发布', seriesStage: '当前阶段', seriesGoal: '目标', seriesUpcoming: '还没写', seriesOther: '其他篇目', seriesChapterEmpty: '这一章还没有文章。', seriesContents: '目录',
     seriesNoPosts: '这个专题还没有中文文章。', seriesOtherLanguage: '查看英文版',
+    seriesOngoing: '连载中', seriesUpdated: '连载中 · 已更新 {n} 篇', seriesPlanned: '计划 {n} 篇', seriesLatest: '最新', seriesStart: '从第 1 篇开始读', seriesReadLatest: '读最新一篇', buildProgress: '造机进度', allShort: '全部', postCount: '{n} 篇', postCountOne: '{n} 篇',
     month: '九月', since: '始于 2026', pinned: '置顶', next: '继续探索', noEntries: '这里还没有记录',
   },
   en: {
@@ -51,6 +52,7 @@ export const messages = {
     series: 'SERIES', seriesPosition: 'Part {n} of {total}', seriesPart: 'Part {n}', seriesPrev: 'Previous', seriesNext: 'Next', seriesSoon: 'Coming soon', seriesAll: 'Series contents', seriesCurrent: 'Reading now',
     seriesEnter: 'Open the series', seriesCount: '{n} posts', seriesCountOne: '{n} post', seriesPublished: 'Published', seriesStage: 'Current stage', seriesGoal: 'Goal', seriesUpcoming: 'Not written yet', seriesOther: 'More posts', seriesChapterEmpty: 'No posts in this chapter yet.', seriesContents: 'CONTENTS',
     seriesNoPosts: 'There are no English posts in this series yet. The diary is being written in Chinese first.', seriesOtherLanguage: 'Read the Chinese edition',
+    seriesOngoing: 'Ongoing', seriesUpdated: 'Ongoing · {n} parts so far', seriesPlanned: '{n} planned', seriesLatest: 'Latest', seriesStart: 'Start with part 1', seriesReadLatest: 'Read the latest', buildProgress: 'Build progress', allShort: 'All', postCount: '{n} stories', postCountOne: '{n} story',
     month: 'SEPTEMBER', since: 'EST. 2026', pinned: 'Pinned', next: 'Keep exploring', noEntries: 'No stories here yet',
   },
 };
