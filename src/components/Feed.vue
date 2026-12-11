@@ -14,7 +14,13 @@ const group = ref<'' | 'life' | 'create'>('');
 onMounted(() => { tag.value = new URLSearchParams(window.location.search).get('tag') || ''; });
 const inGroup = (p: PostCard) => !group.value || (sectionGroups.find(g => g.label === group.value)!.ids as readonly string[]).includes(p.category);
 const scoped = computed(() => props.posts.filter(p => !props.category || p.category === props.category));
-const tags = computed(() => [...new Set(scoped.value.flatMap(p => p.tags))].slice(0, 7));
+// The seven most used tags, plus the active one from ?tag= when it is not among them.
+const tags = computed(() => {
+ const uses = new Map<string, number>();
+ for (const item of scoped.value.flatMap(p => p.tags)) uses.set(item, (uses.get(item) ?? 0) + 1);
+ const top = [...uses].sort((a, b) => b[1] - a[1]).slice(0, 7).map(([item]) => item);
+ return tag.value && !top.includes(tag.value) ? [...top, tag.value] : top;
+});
 const visible = computed(() => scoped.value.filter(p => inGroup(p) && (!tag.value || p.tags.includes(tag.value))));
 const groupLabel = computed(() => props.category && sectionGroups.find(g => (g.ids as readonly string[]).includes(props.category!))?.label);
 const href = (p: PostCard) => `/${props.locale}/posts/${p.slug}/`;
@@ -24,15 +30,15 @@ const clear = () => { tag.value = ''; group.value = ''; };
 <template>
  <div :class="['feed', { 'feed-home': !category }]">
   <header v-if="category" class="list-head">
-   <p class="eyebrow"><Icon :name="category" :size="14"/>{{ groupLabel ? t[groupLabel] : '' }}<span class="num">· {{ counted(scoped.length) }}</span></p>
+   <p class="eyebrow"><Icon :name="category" :size="14"/><span>{{ groupLabel ? `${t[groupLabel]} · ` : '' }}<span class="num">{{ counted(scoped.length) }}</span></span></p>
    <h1>{{ t[category] }}</h1>
    <p class="list-sub">{{ t.categoryDescription[category] }}</p>
   </header>
-  <section v-if="series?.length" class="series-cards" :aria-label="t.series"><a v-for="item in series" :key="item.id" :href="item.href" class="series-card" data-series-card><span class="series-card-cover"><img :src="item.cover" :alt="item.coverAlt" :width="item.coverWidth" :height="item.coverHeight" loading="lazy"/></span><span class="series-card-copy"><span class="eyebrow">{{ t.series }} · {{ t.seriesOngoing }} · {{ counted(item.count, t.seriesCountOne, t.seriesCount) }}</span><strong>{{ item.title }}</strong><span class="series-card-intro">{{ item.intro }}</span><span class="series-card-stage">{{ item.stage }}</span><span class="series-card-cta">{{ t.seriesEnter }}<Icon name="arrow" :size="15"/></span></span></a></section>
+  <section v-if="series?.length" class="series-cards" :aria-label="t.series"><a v-for="item in series" :key="item.id" :href="item.href" class="series-card" data-series-card><span class="series-card-cover"><img :src="item.cover" :alt="item.coverAlt" :width="item.coverWidth" :height="item.coverHeight" loading="lazy"/></span><span class="series-card-copy"><span class="eyebrow">{{ t.series }} · {{ t.seriesOngoing }} · {{ counted(item.count, t.seriesCountOne, t.seriesCount) }}{{ item.inSource ? ` · ${t.inChinese}` : '' }}</span><strong>{{ item.title }}</strong><span class="series-card-intro">{{ item.intro }}</span><span class="series-card-stage">{{ item.stage }}</span><span class="series-card-cta">{{ t.seriesEnter }}<Icon name="arrow" :size="15"/></span></span></a></section>
   <section :id="category ? undefined : 'all'" class="stories-section" :aria-label="category ? t[category] : t.recent">
    <div class="sec-head">
     <h2>{{ category ? t.all : t.recent }}</h2><span class="count num">{{ counted(visible.length) }}</span>
-    <div v-if="!category" class="seg" role="group" :aria-label="t.categories"><button :aria-pressed="group === ''" @click="group = ''">{{ t.allShort }}</button><button :aria-pressed="group === 'life'" @click="group = 'life'">{{ t.tabLife }}</button><button :aria-pressed="group === 'create'" @click="group = 'create'">{{ t.tabCreate }}</button></div>
+    <div v-if="!category" class="seg" role="group" :aria-label="t.filterSections"><button :aria-pressed="group === ''" @click="group = ''">{{ t.allShort }}</button><button :aria-pressed="group === 'life'" @click="group = 'life'">{{ t.tabLife }}</button><button :aria-pressed="group === 'create'" @click="group = 'create'">{{ t.tabCreate }}</button></div>
     <div class="view-switch" role="group"><button :aria-label="t.viewGrid" :aria-pressed="view === 'grid'" @click="view = 'grid'"><Icon name="grid" :size="16"/></button><button :aria-label="t.viewList" :aria-pressed="view === 'list'" @click="view = 'list'"><Icon name="list" :size="18"/></button></div>
    </div>
    <div class="tag-filter" v-if="category ? tags.length : tag"><button @click="tag = ''" :aria-pressed="!tag" :class="{ active: !tag }">{{ t.allShort }}</button><button v-for="item in category ? tags : [tag]" :key="item" @click="tag = tag === item ? '' : item" :aria-pressed="tag === item" :class="{ active: tag === item }"># {{ item }}</button></div>

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { seriesDefinitions, seriesById, seriesNavigation, seriesOutline, seriesCards, seriesPositionLabel, seriesUrl } from '../src/lib/series.ts';
+import { seriesDefinitions, seriesById, seriesNavigation, seriesOutline, seriesCards, seriesPositionLabel, seriesUrl, seriesPlannedCount, seriesProgress, seriesSourceLocale } from '../src/lib/series.ts';
 import { categoryIds, messages } from '../src/lib/i18n.ts';
 
 const post = (key, order, extra = {}) => ({ translationKey: key, locale: 'zh', title: `T-${key}`, description: `D-${key}`, minutes: 4, date: new Date(`2026-12-0${order}`), series: 'xiaobu', seriesOrder: order, seriesChapter: 'origin', ...extra });
@@ -79,6 +79,21 @@ test('series outline groups posts by chapter, keeps placeholders unlinked and co
  assert.deepEqual(seriesOutline(xiaobu, posts, 'en', key => `/en/posts/${key}/`).posts, [], 'English outline has no Chinese posts');
 });
 
+test('planned length, progress and the fallback language', () => {
+ const unnumbered = xiaobu.placeholders.filter(p => !p.order).length;
+ assert.equal(seriesPlannedCount(xiaobu), Math.max(...xiaobu.placeholders.map(p => p.order ?? 0)) + unnumbered, 'unnumbered placeholders count too');
+ const { planned, cells } = seriesProgress(xiaobu, [1, 2, 4]);
+ assert.equal(planned, seriesPlannedCount(xiaobu));
+ assert.deepEqual(cells.slice(0, 5), ['on', 'on', undefined, 'now', undefined], 'cells follow the published orders, not the post count');
+ const zhOnly = [post('a', 1)];
+ assert.equal(seriesSourceLocale(zhOnly, 'xiaobu', 'en'), 'zh');
+ assert.equal(seriesSourceLocale([...zhOnly, post('a', 1, { locale: 'en' })], 'xiaobu', 'en'), 'en');
+ assert.equal(seriesSourceLocale([], 'xiaobu', 'en'), 'en');
+ const [card] = seriesCards('make', zhOnly, 'en', key => key);
+ assert.equal(card.count, 1);
+ assert.equal(card.inSource, true);
+});
+
 test('category cards list each series of the category with its post count', () => {
  const cards = seriesCards('make', [post('a', 1), post('b', 2, { draft: true }), post('c', 3, { locale: 'en' })], 'zh', key => `https://img.test/${key}`);
  assert.equal(cards.length, 1);
@@ -108,9 +123,13 @@ test('series pages are built in both languages, listed in the sitemap and linked
    assert.ok(html.includes(series.cover), 'series cover is shown');
    assert.ok(html.includes(seriesUrl(other, series.id)), 'language switch keeps the series');
    for (const chapter of series.chapters) assert.ok(html.includes(chapter.title[locale]), `chapter ${chapter.id}`);
-   const publishedOrders = new Set(posts.filter(text => new RegExp(`^series:\\s*"?${series.id}"?\\s*$`, 'm').test(text) && new RegExp(`^locale:\\s*"?${locale}"?`, 'm').test(text) && !/^draft:\s*true/m.test(text)).map(text => Number(text.match(/^seriesOrder:\s*(\d+)/m)?.[1])));
-   for (const item of series.placeholders.filter(p => !(p.order && publishedOrders.has(p.order)))) assert.match(html, new RegExp(`<div class="series-entry upcoming"[^>]*>[\\s\\S]*?${item.title[locale].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
-   const published = posts.filter(text => new RegExp(`^series:\\s*"?${series.id}"?\\s*$`, 'm').test(text) && new RegExp(`^locale:\\s*"?${locale}"?`, 'm').test(text) && !/^draft:\s*true/m.test(text)).length;
+   const members = l => posts.filter(text => new RegExp(`^series:\\s*"?${series.id}"?\\s*$`, 'm').test(text) && new RegExp(`^locale:\\s*"?${l}"?`, 'm').test(text) && !/^draft:\s*true/m.test(text));
+   const published = members(locale).length;
+   // A language without its own posts lists the Chinese originals, placeholders included.
+   const source = published || !members('zh').length ? locale : 'zh';
+   const publishedOrders = new Set(members(source).map(text => Number(text.match(/^seriesOrder:\s*(\d+)/m)?.[1])));
+   for (const item of series.placeholders.filter(p => !(p.order && publishedOrders.has(p.order)))) assert.match(html, new RegExp(`<div class="series-entry upcoming"[^>]*>[\\s\\S]*?${item.title[source].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
+   if (source !== locale) assert.ok(html.includes(`/${locale}/posts/`) && html.includes(messages[locale].inChinese), 'fallback lists the originals under this language and says so');
    assert.equal(html.includes('data-series-empty'), published === 0, 'an empty language shows a notice');
    assert.ok(sitemap.includes(url), `sitemap lists ${url}`);
    const category = readFileSync(join('dist', locale, 'category', series.category, 'index.html'), 'utf8');
