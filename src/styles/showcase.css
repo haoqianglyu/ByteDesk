@@ -14,12 +14,14 @@
 .app-id>span{min-width:0}
 .app-card .app-icon{width:3.8rem;height:3.8rem;border-radius:.95rem}
 .app-kicker{display:block;font-size:var(--fs-caption);font-weight:600;letter-spacing:.1em;opacity:.66}
-.app-card h2{font:700 1.7rem/1.2 var(--font-display);margin-top:.2rem}
+.app-card :is(h2,h3){font:700 1.7rem/1.2 var(--font-display);margin-top:.2rem}
 .app-tagline{font-size:1.25rem;font-weight:600;line-height:1.5;margin-top:1.2rem;text-wrap:balance}
 .app-desc{font-size:var(--fs-sub);line-height:1.7;opacity:.78;margin-top:.45rem;max-width:26em;text-wrap:pretty}
 .app-acts{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:1.2rem}
 .app-acts .btn{min-height:2.6rem;color:inherit}
-.app-plat{font-size:var(--fs-caption);opacity:.62;margin-top:.8rem}
+.app-plat{font-size:var(--fs-caption);margin-top:.8rem}
+.app-card.zoji .app-plat{color:rgba(241,250,246,.84)}
+.app-card.letterfold .app-plat{color:#5a5248}
 .app-art{position:relative;display:block;margin-top:1.2rem;min-height:15rem}
 .app-phone{position:absolute;width:11.2rem;aspect-ratio:1320/2868;border-radius:1.7rem;overflow:hidden;border:.32rem solid #0c0d10;background:#0c0d10;box-shadow:0 30px 50px -20px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.18);transition:transform var(--dur-move) var(--ease-spring)}
 .app-phone img,.app-phone video{width:100%;height:100%;object-fit:cover}
@@ -31,7 +33,7 @@
 .app-card.zoji .app-phone:nth-child(1){right:13.2rem;top:1.6rem;transform:rotate(-5deg)}
 .app-card.zoji .app-phone:nth-child(2){right:1.8rem;top:.2rem;transform:rotate(4deg)}
 .app-card.letterfold{background:radial-gradient(90% 70% at 85% 100%,#e3dacb 0%,rgba(227,218,203,0) 65%),linear-gradient(165deg,#f6f2eb,#F1ECE4 55%,#ebe5da);color:#211E1A;box-shadow:inset 0 0 0 1px rgba(33,30,26,.1),0 26px 60px -30px rgba(0,0,0,.7)}
-.app-card.letterfold h2,.app-card.letterfold .app-tagline{font-family:var(--font-serif);font-weight:900}
+.app-card.letterfold :is(h2,h3),.app-card.letterfold .app-tagline{font-family:var(--font-serif);font-weight:900}
 .app-card.letterfold .app-main{background:#211E1A;color:#f6f2eb}
 .app-card.letterfold .app-sub{background:rgba(33,30,26,.07);box-shadow:inset 0 0 0 1px rgba(33,30,26,.16)}
 .app-card.letterfold .app-phone{right:6.6rem;top:.6rem;transform:rotate(3deg);aspect-ratio:443/960;border-color:#211E1A;background:#211E1A}
@@ -46,7 +48,7 @@
  .app-id{gap:.7rem}
  .app-card .app-icon{width:3rem;height:3rem;border-radius:.75rem}
  .app-kicker{letter-spacing:.04em;font-size:.6875rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- .app-card h2{font-size:1.25rem;white-space:nowrap}
+ .app-card :is(h2,h3){font-size:1.25rem;white-space:nowrap}
  .app-card.letterfold .app-suffix,.app-fold{display:none}
  .app-tagline{font-size:1.0625rem;margin-top:.9rem}
  .app-desc{font-size:var(--fs-foot);margin-top:.3rem;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}

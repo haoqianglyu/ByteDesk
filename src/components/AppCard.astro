@@ -3,55 +3,59 @@
 import { zojiContent } from '../lib/zoji';
 import { letterfoldContent } from '../lib/letterfold';
 import type { Locale } from '../lib/i18n';
-interface Props { locale: Locale; app: 'zoji' | 'letterfold' }
-const { locale, app } = Astro.props;
+interface Props { locale: Locale; app: 'zoji' | 'letterfold'; headingLevel?: 2 | 3 }
+const { locale, app, headingLevel = 2 } = Astro.props;
+const Title = headingLevel === 3 ? 'h3' : 'h2';
 const zh = locale === 'zh';
 const z = zojiContent(locale);
 const l = letterfoldContent(locale);
 const card = app === 'zoji' ? {
  name: zh ? '爪记' : 'Zoji', suffix: zh ? ' · Zoji' : '', kicker: zh ? '宠物生活记录' : 'Pet journal',
- icon: z.icon, iconAlt: zh ? '爪记 Zoji 应用图标' : 'Zoji app icon', tagline: z.tagline,
+ icon: z.icon, tagline: z.tagline, label: zh ? '爪记 Zoji' : 'Zoji',
  desc: zh ? '把每只宠物的日常、健康与照护安排，收进一份专属档案。' : 'A home for each pet’s moments, health records and care routines.',
  store: z.storeUrl, region: z.storeRegion, platform: 'iPhone · iOS 17+', more: zh ? '了解这个 App' : 'Explore the app',
- href: `/${locale}/projects/zoji/`, artLabel: zh ? '查看爪记 Zoji 的应用截图' : 'Explore Zoji screenshots',
+ href: `/${locale}/projects/zoji/`, reload: false,
  shots: z.screenshots.slice(0, 2).map(s => ({ src: s.src, alt: s.alt, width: s.width, height: s.height })),
 } : {
  name: zh ? '折信' : 'Letterfold', suffix: zh ? ' · Letterfold' : '', kicker: zh ? '解谜书' : 'Puzzle book',
- icon: l.icon, iconAlt: zh ? '折信 Letterfold 应用图标' : 'Letterfold app icon', tagline: l.tagline,
- desc: zh ? 'A puzzle book you solve by closing it.' : 'Every page hides a message that only makes sense once you close the book.',
+ icon: l.icon, tagline: l.tagline, label: zh ? '折信 Letterfold' : 'Letterfold',
+ desc: l.description,
  store: l.storeUrl, region: l.storeRegion, platform: 'iPhone', more: zh ? '了解折信' : 'About Letterfold',
- href: '/letterfold/', artLabel: zh ? '打开折信 Letterfold 介绍页' : 'Open the Letterfold page',
+ href: l.href, reload: true,
  shots: [{ src: l.poster, alt: zh ? '折信 App 预览：米色纸页上一个大大的「折」字' : 'Letterfold app preview: a large folded character on cream paper', width: 443, height: 960 }],
 };
 ---
 <article class={`app-card ${app}`}>
  <div class="app-copy">
-  <a class="app-id" href={card.href}><img class="app-icon" src={card.icon} alt={card.iconAlt} width="512" height="512" loading="lazy"/><span><span class="app-kicker"><span class="app-kicker-pre">iOS App · </span>{card.kicker}</span><h2>{card.name}{card.suffix && <span class="app-suffix">{card.suffix}</span>}</h2></span></a>
+  <a class="app-id" href={card.href} data-astro-reload={card.reload || undefined}><img class="app-icon" src={card.icon} alt="" width="512" height="512" loading="lazy"/><span><span class="app-kicker"><span class="app-kicker-pre">iOS App · </span>{card.kicker}</span><Title>{card.name}{card.suffix && <span class="app-suffix">{card.suffix}</span>}</Title></span></a>
   <p class="app-tagline">{card.tagline}</p>
   <p class="app-desc">{card.desc}</p>
   <div class="app-acts">
-   <a class="btn app-main" href={card.store} target="_blank" rel="noopener noreferrer" aria-label={`${zh ? 'App Store 下载' : 'Download on the App Store'} · ${card.region} ↗`}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>{zh ? 'App Store 下载' : <><span class="app-main-pre">Download on the </span>App Store</>}</a>
-   <a class="btn app-sub" href={card.href}>{card.more}<span aria-hidden="true">→</span></a>
+   <a class="btn app-main" href={card.store} target="_blank" rel="noopener noreferrer" aria-label={zh ? `在 App Store 下载${card.label}（${card.region}，在新标签页打开）` : `Download ${card.label} on the App Store (${card.region}, opens in a new tab)`}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>{zh ? <span>App Store<span class="app-main-pre"> 下载</span></span> : <span><span class="app-main-pre">Download on the </span>App Store</span>}</a>
+   <a class="btn app-sub" href={card.href} data-astro-reload={card.reload || undefined}>{card.more}<span aria-hidden="true">→</span></a>
   </div>
   <p class="app-plat">{card.platform} · {card.region}</p>
  </div>
- <a class="app-art" href={card.href} aria-label={card.artLabel}>
+ <a class="app-art" href={card.href} tabindex="-1" aria-hidden="true" data-astro-reload={card.reload || undefined}>
   {card.shots.map(s => <span class="app-phone"><img src={s.src} alt={s.alt} width={s.width} height={s.height} loading="lazy"/>{app === 'letterfold' && <video data-src={l.video} muted loop playsinline preload="none" aria-hidden="true"></video>}</span>)}
   {app === 'letterfold' && zh && <span class="app-fold" aria-hidden="true">合上才能读懂</span>}
  </a>
 </article>
 <script>
- // Letterfold: play the muted preview while a mouse hovers the poster (never under reduced motion).
+ // Letterfold: play the muted preview while a mouse hovers the poster (not under reduced motion or Save-Data).
+ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+ const saveData = () => Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
  const target = (e: Event) => (e.target as Element | null)?.closest?.('.app-card.letterfold .app-art')?.querySelector('video');
+ const stop = (video: HTMLVideoElement) => { video.pause(); video.classList.remove('on'); };
  document.addEventListener('pointerover', e => {
   const video = target(e);
-  if (!video || (e as PointerEvent).pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!video || (e as PointerEvent).pointerType !== 'mouse' || reduced.matches || saveData()) return;
   if (!video.src) video.src = video.dataset.src || '';
-  video.play().then(() => video.classList.add('on')).catch(() => {});
+  video.play().then(() => { if (!reduced.matches) video.classList.add('on'); else stop(video); }).catch(() => {});
  });
  document.addEventListener('pointerout', e => {
   const video = target(e);
-  if (!video || video.closest('.app-art')?.contains((e as PointerEvent).relatedTarget as Node)) return;
-  video.pause(); video.classList.remove('on');
+  if (video && !video.closest('.app-art')?.contains((e as PointerEvent).relatedTarget as Node)) stop(video);
  });
+ reduced.addEventListener('change', () => { if (reduced.matches) document.querySelectorAll<HTMLVideoElement>('.app-card video').forEach(stop); });
 </script>

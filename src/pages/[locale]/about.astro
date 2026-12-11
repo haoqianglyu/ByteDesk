@@ -14,7 +14,7 @@ const t = ui(locale);
   <div class="about-hero"><span class="about-avatar"><BrandMark variant="tile" size="100%"/></span><div><h1>{locale === 'zh' ? '你好，这里是字节桌面。' : 'Hello. This is ByteDesk.'}</h1><p>{t.tagline}</p></div></div>
   <div class="prose"><p>{locale === 'zh' ? '一个放代码，也放生活的地方。在这里，技术笔记与旅行照片可以并排，宠物的小小瞬间和普通一天的灵感也同样值得收藏。' : 'A place for code and everyday life. Technical notes sit beside travel photographs. Little moments with pets belong here just as much as ideas from an ordinary day.'}</p></div>
   <div class="about-categories">{sectionIds.map(category => <a class="about-category" href={sectionHref(locale, category)}><Icon name={category} class={`color-${category}`} size={24}/><span>{t[category]}<small>{category.toUpperCase()}</small></span></a>)}</div>
-  <section class="about-apps" aria-labelledby="my-apps-title"><h2 id="my-apps-title">{locale === 'zh' ? '我做的 App' : 'My apps'}</h2><div class="apps"><AppCard locale={locale} app="zoji"/><AppCard locale={locale} app="letterfold"/></div></section>
+  <section class="about-apps" aria-labelledby="my-apps-title"><h2 id="my-apps-title">{locale === 'zh' ? '我做的 App' : 'My apps'}</h2><div class="apps"><AppCard locale={locale} app="zoji" headingLevel={3}/><AppCard locale={locale} app="letterfold" headingLevel={3}/></div></section>
   <section class="friend-links" aria-labelledby="friends-title" id="friends">
    <h2 id="friends-title">{locale === 'zh' ? '友情链接' : 'Friends'}</h2>
    <p>{locale === 'zh' ? '也去朋友的网上小屋坐坐。' : 'A friend’s corner of the web. Stop by and say hello.'}</p>

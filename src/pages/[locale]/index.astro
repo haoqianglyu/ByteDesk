@@ -27,7 +27,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 const updated = t.seriesUpdated.replace('{n}', String(count)) + (source === locale ? '' : ` · ${t.inChinese}`);
 const apps = [
  { href: `/${locale}/projects/zoji/`, icon: zojiImage('icon.jpg'), name: zh ? '爪记 Zoji' : 'Zoji', blurb: zh ? '宠物生活记录' : 'Pet life journal', alt: zh ? '爪记 Zoji 应用图标' : 'Zoji app icon' },
- { href: '/letterfold/', icon: imageUrl('projects/letterfold/icon.jpg')!, name: zh ? '折信' : 'Letterfold', blurb: zh ? '合上才能读懂的书' : 'A puzzle book', alt: zh ? '折信 Letterfold 应用图标' : 'Letterfold app icon' },
+ { href: `/letterfold/?lang=${locale}`, reload: true, icon: imageUrl('projects/letterfold/icon.jpg')!, name: zh ? '折信' : 'Letterfold', blurb: zh ? '合上才能读懂的书' : 'A puzzle book', alt: zh ? '折信 Letterfold 应用图标' : 'Letterfold app icon' },
 ];
 ---
 <Base locale={locale}>
@@ -58,7 +58,7 @@ const apps = [
      <span class="progress" aria-hidden="true">{progress.cells.map(cell => <i class={cell}></i>)}</span>
     </a>
     <div class="apps-mini">
-     {apps.map(app => <a class="app-mini glass sm press" href={app.href}><img class="app-icon" src={app.icon} alt={app.alt} width="512" height="512" loading="lazy"/><span><b>{app.name}</b><small>{app.blurb}</small></span></a>)}
+     {apps.map(app => <a class="app-mini glass sm press" href={app.href} data-astro-reload={app.reload || undefined}><img class="app-icon" src={app.icon} alt={app.alt} width="512" height="512" loading="lazy"/><span><b>{app.name}</b><small>{app.blurb}</small></span></a>)}
     </div>
    </div>
   </section>
