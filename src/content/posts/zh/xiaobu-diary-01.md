@@ -9,7 +9,7 @@ seriesOrder: 1
 seriesChapter: "origin"
 date: "2026-12-11"
 tags: ["小布同学", "机器人", "3D打印"]
-cover: "make/2026/2026-12-05-xiaobu-01/01-toy-cover.jpg"
+cover: "make/2026/2026-12-05-xiaobu-01/01-toy-full.jpg"
 coverAlt: "手里拿着一个黄色的 3D 打印瓦力玩具，眼睛亮着蓝灯，胸口的小屏幕是黑的"
 minutes: 3
 featured: false
@@ -31,7 +31,7 @@ sample: false
 
 闲鱼买的瓦力 AI 玩具，258 块包邮，开源「小智」方案，能聊天、能遥控。
 
-![黄色瓦力玩具拿在手里，两只眼睛亮着蓝灯，胸口的长条屏是黑的，底下是黑色履带](https://img.haoqianglyu.com/make/2026/2026-12-05-xiaobu-01/01-toy.jpg)
+![黄色瓦力玩具拿在手里，两只眼睛亮着蓝灯，胸口的长条屏是黑的，底下是黑色履带](https://img.haoqianglyu.com/make/2026/2026-12-05-xiaobu-01/01-toy-full.jpg)
 
 配网步骤（Chitu 看完卖家给的 B 站教程整理的）：开机 → 手机连「Xiaozhi-xxxx」热点 → 弹出配网页 → 选 2.4G Wi-Fi 输密码 → 去 xiaozhi.me 绑定。
 

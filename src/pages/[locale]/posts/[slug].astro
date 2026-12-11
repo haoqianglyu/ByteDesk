@@ -8,6 +8,7 @@ import Icon from '../../../components/Icon.vue';
 import BrandMark from '../../../components/BrandMark.vue';
 import { commentsServerURL } from '../../../lib/comments';
 import { publishedPosts, imageUrl, postUrl, type Post } from '../../../lib/content';
+import { imageSize } from '../../../lib/images';
 import { seriesNavigation, seriesPositionLabel, seriesUrl } from '../../../lib/series';
 import { locales, ui, dateLabel, type Locale } from '../../../lib/i18n';
 export async function getStaticPaths() {
@@ -21,6 +22,9 @@ const t = ui(locale);
 const { Content, headings } = await render(post);
 const { data } = post;
 const cover = imageUrl(data.cover);
+// Portrait covers keep their whole frame (no 2:1 crop) over a blurred fill of the same photo.
+const coverSize = imageSize(data.cover) ?? { width: 1200, height: 800 };
+const tallCover = coverSize.height > coverSize.width;
 const missing = locale !== data.locale;
 const lang = data.locale === 'zh' ? 'zh-CN' : 'en';
 const categoryHref = `/${locale}/category/${data.category}/`;
@@ -67,7 +71,7 @@ const toc = headings.filter(h => h.depth === 2).map(h => ({ href: `#${h.slug}`, 
      <div class="post-by"><BrandMark variant="tile" size="1.6rem"/><b>ByteDesk</b><span>·</span><time datetime={data.date.toISOString()}>{dateLabel(data.date, locale)}</time><span>·</span><span>{data.minutes} {t.minutes}</span></div>
     </header>
     {missing && <aside class="translation-notice">{locale === 'en' ? t.missing : '这篇内容暂时没有中文译文，以下展示英文原文。'}<a href={`/${data.locale}/posts/${data.translationKey}/`}>{locale === 'en' ? t.missingLink : '查看英文原文'} ↗</a></aside>}
-    {cover && <figure class="post-cover"><button data-lightbox aria-label={`${t.imageHint} — ${data.coverAlt || data.title}`}><img src={cover} alt={data.coverAlt || data.title} width="1200" height="800" fetchpriority="high"/></button></figure>}
+    {cover && <figure class:list={['post-cover', { tall: tallCover }]} style={tallCover ? `--cover-bg:url(${cover})` : undefined}><button data-lightbox aria-label={`${t.imageHint} — ${data.coverAlt || data.title}`}><img src={cover} alt={data.coverAlt || data.title} width={coverSize.width} height={coverSize.height} fetchpriority="high"/></button></figure>}
     <div class="prose" lang={lang}><Content/>{series && (series.next || series.upcoming) && <p class="series-next-line" data-series-next>{series.next
      ? <><strong>{t.seriesNext}</strong>：<a href={series.next.href} rel="next">{series.next.title}</a> →</>
      : <><strong>{t.seriesNext}</strong>：<span class="series-next-upcoming" aria-disabled="true">{series.upcoming}<small>{t.seriesSoon}</small></span></>}</p>}</div>

@@ -9,7 +9,7 @@ seriesOrder: 6
 seriesChapter: "plan"
 date: "2026-12-11"
 tags: ["小布同学", "机器人", "布布"]
-cover: "make/2026/2026-12-07-xiaobu-06/00-cover.jpg"
+cover: "make/2026/2026-12-07-xiaobu-06/00-cover-full.jpg"
 coverAlt: "金毛布布坐在银杏树下的草地上，吐着舌头"
 minutes: 2
 featured: false
@@ -29,7 +29,7 @@ Chitu 查了一下：Fable 在文档里写的是「名字还没定」，「瓦�
 
 名字来自我家金毛。它叫吕布，小名布布，我姓吕。
 
-![金毛布布侧脸，阳光从后面照过来，背景是银杏树](https://img.haoqianglyu.com/make/2026/2026-12-07-xiaobu-06/01-bubu-side.jpg)
+![金毛布布侧脸，阳光从后面照过来，背景是银杏树](https://img.haoqianglyu.com/make/2026/2026-12-07-xiaobu-06/01-bubu-side-full.jpg)
 
 定下来以后跟着要处理的：
 

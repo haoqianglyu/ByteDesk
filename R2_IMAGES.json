@@ -454,6 +454,27 @@
       "sha256": "8988de72bd443132e5bd5da3d943eab699fdfc17996e55402f7593a9385442ba",
       "height": 928,
       "width": 1600
+    },
+    {
+      "key": "make/2026/2026-12-07-xiaobu-06/00-cover-full.jpg",
+      "bytes": 468271,
+      "sha256": "ea39bc505b0c07293301bbbd680a3bfdff7e8c0a2ce04c51704be34d91e481ce",
+      "height": 1600,
+      "width": 1200
+    },
+    {
+      "key": "make/2026/2026-12-07-xiaobu-06/01-bubu-side-full.jpg",
+      "bytes": 391022,
+      "sha256": "e8bf2ec6b155cf70972328429ddcacda89a957c7cf4013415fa0e5393611deb2",
+      "height": 1600,
+      "width": 1200
+    },
+    {
+      "key": "make/2026/2026-12-05-xiaobu-01/01-toy-full.jpg",
+      "bytes": 202361,
+      "sha256": "b3ce40b3c69e7d7f42db3cf166c2ef49ff8a8ade2333c8bbef01652e933a965f",
+      "height": 1600,
+      "width": 900
     }
   ],
   "publicBaseUrl": "https://img.haoqianglyu.com",

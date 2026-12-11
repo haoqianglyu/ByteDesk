@@ -28,6 +28,9 @@
 .post-cover{margin:1.9rem 0 2.2rem;border-radius:var(--r-lg);overflow:hidden;background:var(--surface-raised);box-shadow:inset 0 0 0 1px var(--hairline)}
 .post-cover button{display:block;width:100%;padding:0;cursor:zoom-in}
 .post-cover img{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover}
+.post-cover.tall{position:relative;isolation:isolate}
+.post-cover.tall::before{content:"";position:absolute;inset:-12%;z-index:-1;background:var(--cover-bg) center/cover;filter:blur(40px) saturate(1.15) brightness(.55)}
+.post-cover.tall img{aspect-ratio:auto;width:auto;max-width:100%;max-height:min(76vh,42rem);margin:0 auto}
 .translation-notice{margin:1.6rem 0 0;padding:.9rem 1.1rem;border-radius:var(--r-md);font-size:var(--fs-foot);line-height:1.7;color:var(--text-2);background:color-mix(in srgb,var(--accent) 10%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 24%,transparent)}
 .translation-notice a{display:block;color:var(--accent);font-weight:600}
 .translation-notice+.post-cover{margin-top:1.4rem}
@@ -130,6 +133,7 @@
  .post-main{display:flex;flex-direction:column}
  .post-main .post-cover{order:-1;margin:calc(-4.4rem - env(safe-area-inset-top)) -1.25rem 1.4rem;border-radius:0;box-shadow:none}
  .post-cover img{aspect-ratio:16/9}
+ .post-cover.tall img{aspect-ratio:auto;max-height:66svh}
  .post-head h1{font-size:1.75rem;line-height:1.3}
  .post-lead{font-size:1.0313rem}
  .prose{font-size:1.0625rem;line-height:1.82;margin-top:1.8rem}
