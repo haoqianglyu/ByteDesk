@@ -370,6 +370,34 @@
       "sha256": "b51dd04983eca06833260a5bfd8095adc2915fb10b1dcc63bf682b989d349756",
       "height": 582,
       "width": 800
+    },
+    {
+      "key": "make/2026/2026-12-09-xiaobu-09/00-cover.jpg",
+      "bytes": 177948,
+      "sha256": "3267d3de7aed7449f04f534887984c640195575233d3be3fc4800c3cd8e7511c",
+      "height": 800,
+      "width": 1600
+    },
+    {
+      "key": "make/2026/2026-12-09-xiaobu-09/01-measure.jpg",
+      "bytes": 190541,
+      "sha256": "70c95eaefef2b18de82024dd6b37dbb772a23e1c54a163df6a3eb07a818a72d4",
+      "height": 600,
+      "width": 1820
+    },
+    {
+      "key": "make/2026/2026-12-09-xiaobu-09/02-diagram.jpg",
+      "bytes": 68577,
+      "sha256": "56ccac30694503966e7fda88db4af60c89062a088a45cd594b2881280e300645",
+      "height": 410,
+      "width": 1820
+    },
+    {
+      "key": "make/2026/2026-12-09-xiaobu-09/03-pod-slot.jpg",
+      "bytes": 156224,
+      "sha256": "9582dffb62ea79b290f3c65de212ca50036f9ef7b03b0a311a0d8fa3388c2855",
+      "height": 673,
+      "width": 1600
     }
   ],
   "publicBaseUrl": "https://img.haoqianglyu.com",
