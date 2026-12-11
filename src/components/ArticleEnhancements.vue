@@ -63,23 +63,25 @@ function spy() {
  const links = [...document.querySelectorAll<HTMLAnchorElement>('.post-toc nav a')];
  toc.value = links.map(link => ({ href: link.getAttribute('href')!, text: link.textContent || '' }));
  const targets = toc.value.map(item => document.getElementById(decodeURIComponent(item.href.slice(1)))).filter((el): el is HTMLElement => !!el);
- if (!targets.length || !('IntersectionObserver' in window)) return;
- // The current section is the last heading above a line at 28% of the viewport. The observer's root reaches far
- // above the viewport and ends at that line, so it fires whenever a heading crosses it, including jumps and restores.
- // Wide screens scroll the shell's content pane rather than the document.
- const pane = document.querySelector<HTMLElement>('.window-content');
- const root = pane && getComputedStyle(pane).overflowY !== 'visible' ? pane : null;
+ if (!targets.length) return;
+ // The current section is the last heading above a line at 28% of the reading area. Wide screens scroll the
+ // shell's content pane, phones the document; the root is looked up on every update so rotation/resizing across
+ // the breakpoint keeps working. Scroll events are coalesced to one update per frame.
  const update = () => {
-  const box = root?.getBoundingClientRect() ?? { top: 0, height: innerHeight };
+  const pane = document.querySelector<HTMLElement>('.window-content');
+  const box = pane && getComputedStyle(pane).overflowY !== 'visible' ? pane.getBoundingClientRect() : { top: 0, height: innerHeight };
   const line = box.top + box.height * .28;
   const id = (targets.filter(target => target.getBoundingClientRect().top <= line).at(-1) ?? targets[0]).id;
   active.value = `#${id}`;
   for (const link of links) link.getAttribute('href') === `#${id}` ? link.setAttribute('aria-current', 'location') : link.removeAttribute('aria-current');
  };
+ let frame = 0;
+ const schedule = () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; update(); }); };
  update();
- const observer = new IntersectionObserver(update, { root, rootMargin: '100000px 0px -72% 0px' });
- targets.forEach(target => observer.observe(target));
- cleanups.push(() => observer.disconnect());
+ // Capture catches scrolling of the content pane as well as the document.
+ document.addEventListener('scroll', schedule, { capture: true, passive: true });
+ window.addEventListener('resize', schedule, { passive: true });
+ cleanups.push(() => { cancelAnimationFrame(frame); document.removeEventListener('scroll', schedule, { capture: true }); window.removeEventListener('resize', schedule); });
 }
 onMounted(() => {
  document.querySelectorAll<HTMLButtonElement>('[data-lightbox]').forEach(button => listen(button, 'click', () => { const image = button.querySelector('img'); if (image) open(image); }));
