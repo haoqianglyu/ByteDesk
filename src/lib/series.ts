@@ -65,10 +65,10 @@ export const seriesDefinitions: SeriesDefinition[] = [
 export const seriesIds = seriesDefinitions.map(s => s.id) as [string, ...string[]];
 export const seriesById = (id: string | undefined): SeriesDefinition | undefined => seriesDefinitions.find(s => s.id === id);
 export const seriesForCategory = (category: string): SeriesDefinition[] => seriesDefinitions.filter(s => s.category === category);
-/** Planned length of the series: the highest numbered slot plus the announced posts without a number. */
-/** Highest numbered slot (planned or already published) plus the plans that don't have a number yet. */
+/** Planned length of the series: the highest numbered slot, planned or already published. Placeholders without a
+ * number (a later chapter that is only sketched) are listed in the contents but not counted. */
 export const seriesPlannedCount = (series: SeriesDefinition, published: (number | undefined)[] = []) =>
- Math.max(0, ...series.placeholders.map(item => item.order ?? 0), ...published.map(order => order ?? 0)) + series.placeholders.filter(item => item.order === undefined).length;
+ Math.max(0, ...series.placeholders.map(item => item.order ?? 0), ...published.map(order => order ?? 0));
 export const seriesUrl = (locale: Locale, id: string) => `/${locale}/series/${id}/`;
 
 export type SeriesSource = { translationKey: string; locale: string; title: string; description?: string; minutes?: number; date: Date; draft?: boolean; series?: string; seriesOrder?: number; seriesChapter?: string };
@@ -76,7 +76,7 @@ export type SeriesPostEntry = { kind: 'post'; key: string; title: string; descri
 export type SeriesPlaceholderEntry = { kind: 'placeholder'; title: string };
 export type SeriesGroup = { id: string; title?: string; entries: (SeriesPostEntry | SeriesPlaceholderEntry)[] };
 export type SeriesOutline = { series: SeriesDefinition; posts: SeriesPostEntry[]; groups: SeriesGroup[] };
-export type SeriesNavigation = SeriesOutline & { position: number; total: number; current: SeriesPostEntry; previous?: SeriesPostEntry; next?: SeriesPostEntry; /** When there is no published next post: the next planned (ordered) placeholder title. */ upcoming?: string };
+export type SeriesNavigation = SeriesOutline & { position: number; total: number; /** Planned length (numbered slots), never less than `total`. */ planned: number; current: SeriesPostEntry; previous?: SeriesPostEntry; next?: SeriesPostEntry; /** When there is no published next post: the next planned (ordered) placeholder title. */ upcoming?: string };
 
 /** Published posts of one series in one language, ordered by `seriesOrder`, then date, then key. */
 export function seriesMembers<T extends SeriesSource>(posts: T[], id: string, locale: string): T[] {
@@ -122,7 +122,8 @@ export function seriesNavigation(posts: SeriesSource[], current: SeriesSource, l
   const upcoming = next || current.seriesOrder === undefined ? undefined
     : series.placeholders.filter(item => item.order !== undefined && item.order > current.seriesOrder! && !published.has(item.order))
       .sort((a, b) => a.order! - b.order!)[0]?.title[locale];
-  return { ...outline, position: index + 1, total: outline.posts.length, current: outline.posts[index], previous: outline.posts[index - 1], next, upcoming };
+  const planned = Math.max(seriesPlannedCount(series, [...published]), outline.posts.length);
+  return { ...outline, position: index + 1, total: outline.posts.length, planned, current: outline.posts[index], previous: outline.posts[index - 1], next, upcoming };
 }
 
 export const seriesPositionLabel = (template: string, position: number, total?: number) => template.replace('{n}', String(position)).replace('{total}', String(total ?? ''));

@@ -31,7 +31,7 @@ const categoryHref = `/${locale}/category/${data.category}/`;
 // Series members come from the language the post is written in; links stay on this page's locale.
 const series = seriesNavigation(posts.map(p => p.data), data, locale, key => postUrl(locale, key));
 const part = series && seriesPositionLabel(t.seriesPart, series.position);
-const steps = series ? Array.from({ length: series.total }, (_, i) => i + 1 < series.position ? 'on' : i + 1 === series.position ? 'now' : '') : [];
+const steps = series ? Array.from({ length: series.planned }, (_, i) => i + 1 < series.position ? 'on' : i + 1 === series.position ? 'now' : '') : [];
 // Includes the 「这一篇的错和对」 card's own h2 when src/lib/retroBox.mjs built one.
 const toc = headings.filter(h => h.depth === 2).map(h => ({ href: `#${h.slug}`, text: h.text }));
 ---
@@ -46,7 +46,7 @@ const toc = headings.filter(h => h.depth === 2).map(h => ({ href: `#${h.slug}`, 
    </nav>
    <div class="post-tools glass pill sm">
     {series && <>
-     <span class="post-pos num">{series.position} / {series.total}</span>
+     <span class="post-pos num">{series.position} / {series.planned}</span>
      {series.previous ? <a class="ibtn" href={series.previous.href} aria-label={`${t.seriesPrev}: ${series.previous.title}`}><Icon name="chevronLeft" size={17}/></a> : <span class="ibtn" aria-hidden="true"><Icon name="chevronLeft" size={17}/></span>}
      {series.next ? <a class="ibtn" href={series.next.href} aria-label={`${t.seriesNext}: ${series.next.title}`}><Icon name="chevron" size={17}/></a> : <span class="ibtn" aria-hidden="true"><Icon name="chevron" size={17}/></span>}
      <a class="ibtn" href="#series-nav" data-series-toc aria-label={t.seriesToc}><Icon name="list" size={17}/></a>
@@ -55,7 +55,7 @@ const toc = headings.filter(h => h.depth === 2).map(h => ({ href: `#${h.slug}`, 
     <button class="ibtn" type="button" data-share aria-label={t.share}><Icon name="share" size={17}/></button>
    </div>
   </div>
-  {series && <a class="post-mpill" href={seriesUrl(locale, series.series.id)}>{series.series.shortTitle[locale]} · <span class="num">{series.position} / {series.total}</span></a>}
+  {series && <a class="post-mpill" href={seriesUrl(locale, series.series.id)}>{series.series.shortTitle[locale]} · <span class="num">{series.position} / {series.planned}</span></a>}
   <div class="post-layout">
    <div class="post-main">
     <header class="post-head" lang={lang}>
@@ -72,16 +72,14 @@ const toc = headings.filter(h => h.depth === 2).map(h => ({ href: `#${h.slug}`, 
     </header>
     {missing && <aside class="translation-notice">{locale === 'en' ? t.missing : '这篇内容暂时没有中文译文，以下展示英文原文。'}<a href={`/${data.locale}/posts/${data.translationKey}/`}>{locale === 'en' ? t.missingLink : '查看英文原文'} ↗</a></aside>}
     {cover && <figure class:list={['post-cover', { tall: tallCover }]} style={tallCover ? `--cover-bg:url(${cover})` : undefined}><button data-lightbox aria-label={`${t.imageHint} — ${data.coverAlt || data.title}`}><img src={cover} alt={data.coverAlt || data.title} width={coverSize.width} height={coverSize.height} fetchpriority="high"/></button></figure>}
-    <div class="prose" lang={lang}><Content/>{series && (series.next || series.upcoming) && <p class="series-next-line" data-series-next>{series.next
-     ? <><strong>{t.seriesNext}</strong>：<a href={series.next.href} rel="next">{series.next.title}</a> →</>
-     : <><strong>{t.seriesNext}</strong>：<span class="series-next-upcoming" aria-disabled="true">{series.upcoming}<small>{t.seriesSoon}</small></span></>}</p>}</div>
+    <div class="prose" lang={lang}><Content/></div>
     <div class="post-tags" aria-label={t.tags}>{data.tags.map(tag => <a class="chip" href={`${categoryHref}?tag=${encodeURIComponent(tag)}`}># {tag}</a>)}</div>
     {series && <SeriesNav locale={locale} nav={series} lang={lang}/>}
     {commentsServerURL && <ArticleComments client:visible={{ rootMargin: '300px' }} locale={locale} translationKey={data.translationKey} serverURL={commentsServerURL}/>}
    </div>
    {(toc.length > 0 || series) && <aside class="post-toc" aria-label={t.toc}>
     {toc.length > 0 && <><h2>{t.toc}</h2><nav>{toc.map(item => <a href={item.href} lang={lang}>{item.text}</a>)}</nav></>}
-    {series && <a class="toc-series" href={seriesUrl(locale, series.series.id)}><small>{t.series} · {seriesPositionLabel(t.seriesPosition, series.position, series.total)}</small><b>{series.series.title[locale]}</b><span class="progress" aria-hidden="true">{steps.map(step => <i class={step || undefined}></i>)}</span></a>}
+    {series && <a class="toc-series" href={seriesUrl(locale, series.series.id)}><small>{t.series} · {seriesPositionLabel(t.seriesPosition, series.position, series.planned)}</small><b>{series.series.title[locale]}</b><span class="progress" aria-hidden="true">{steps.map(step => <i class={step || undefined}></i>)}</span></a>}
    </aside>}
   </div>
  </article>
