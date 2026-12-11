@@ -122,7 +122,7 @@ test('article body and headings are rendered before client JavaScript runs', () 
   assert.ok(html.includes(locale === 'zh' ? '从一个小组件开始' : 'Start with one small component'));
   assert.match(html, /<pre[^>]*class="astro-code/);
   assert.match(html, /<code>/);
-  assert.ok(html.includes('article-toc'));
+  assert.ok(html.includes('class="post-toc"'));
   assert.ok(html.includes(`/${locale === 'zh' ? 'en' : 'zh'}/posts/a-desktop-in-vue/`));
   assert.ok(html.includes('noindex, follow'), 'Sample articles should not be indexed');
  }

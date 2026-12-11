@@ -30,6 +30,7 @@ const paths: Record<string, string> = {
  heart: 'M20 5a5 5 0 0 0-8 1 5 5 0 0 0-8-1c-5 5 8 15 8 15S25 10 20 5Z',
  tag: 'M3 3h8l10 10-8 8L3 11ZM7 7h.01',
  copy: 'M9 9h12v12H9ZM5 15H3V3h12v2',
+ toc: 'M4 6h16M4 12h10M4 18h13', share: 'M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1', book: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3ZM5 17a3 3 0 0 1 3-3h11',
  dots: 'M6.1 12a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0ZM13.1 12a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0ZM20.1 12a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0Z', chevronLeft: 'm15 5-7 7 7 7',
  pause: 'M9 6v12M15 6v12', play: 'M8 5v14l11-7Z',
 };
