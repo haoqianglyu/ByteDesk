@@ -31,7 +31,7 @@ const card = app === 'zoji' ? {
   <p class="app-tagline">{card.tagline}</p>
   <p class="app-desc">{card.desc}</p>
   <div class="app-acts">
-   <a class="btn app-main" href={card.store} target="_blank" rel="noopener noreferrer" aria-label={zh ? `在 App Store 下载${card.label}（${card.region}，在新标签页打开）` : `Download ${card.label} on the App Store (${card.region}, opens in a new tab)`}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>{zh ? <span>App Store<span class="app-main-pre"> 下载</span></span> : <span><span class="app-main-pre">Download on the </span>App Store</span>}</a>
+   <a class="btn app-main" href={card.store} target="_blank" rel="noopener noreferrer" aria-label={zh ? `App Store 下载 · ${card.label}（${card.region}，在新标签页打开）` : `Download on the App Store · ${card.label} (${card.region}, opens in a new tab)`}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg>{zh ? <span>App Store<span class="app-main-pre"> 下载</span></span> : <span><span class="app-main-pre">Download on the </span>App Store</span>}</a>
    <a class="btn app-sub" href={card.href} data-astro-reload={card.reload || undefined}>{card.more}<span aria-hidden="true">→</span></a>
   </div>
   <p class="app-plat">{card.platform} · {card.region}</p>

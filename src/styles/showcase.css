@@ -60,6 +60,8 @@
  .app-card.zoji .app-phone:nth-child(2),.app-card.letterfold .app-phone{right:.9rem;top:1.4rem;transform:rotate(4deg)}
 }
 @container apps (max-width:34rem){.app-sub,.app-main-pre,.app-kicker-pre{display:none}}
+/* Very narrow phones: the phone art shrinks so the App Store button keeps its own column. */
+@container apps (max-width:21rem){.app-card{grid-template-columns:minmax(0,1fr) 6.6rem}.app-phone{width:6.2rem}.app-main{padding-inline:.8rem}}
 
 /* Small solid tiles: other projects and the lab. */
 .proj-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr));gap:.9rem}
