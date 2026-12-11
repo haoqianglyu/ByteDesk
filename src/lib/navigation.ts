@@ -66,6 +66,9 @@ document.addEventListener('astro:before-swap', (event: TransitionBeforeSwapEvent
   // Persisting the shell alone would also keep the previous page's slot content.
   currentSlot.replaceChildren(...incomingSlot.childNodes);
   event.newDocument.documentElement.dataset.theme = document.documentElement.dataset.theme;
+  // Keep the ambient wallpaper colours the shell set on <html>.
+  const style = document.documentElement.getAttribute('style');
+  if (style) event.newDocument.documentElement.setAttribute('style', style);
   swap();
  };
 
