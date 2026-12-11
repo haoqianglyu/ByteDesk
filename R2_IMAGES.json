@@ -272,6 +272,27 @@
       "sha256": "485b1b5f0a46cea79cebb1eb62156c7f89e3e388f0a162373b81e517bc4725c8",
       "height": 1313,
       "width": 1400
+    },
+    {
+      "key": "make/2026/2026-12-06-xiaobu-05/00-cover.jpg",
+      "bytes": 61852,
+      "sha256": "ec616ed4d8c7ecfa53225001f576e52ab148e52933b07eb70cc4a8cbbd1b16e5",
+      "height": 641,
+      "width": 1800
+    },
+    {
+      "key": "make/2026/2026-12-06-xiaobu-05/01-schedule-2months.jpg",
+      "bytes": 94703,
+      "sha256": "762fadef24b9cb834fe57ec998f986f8d0c425a9380ad7a3663d04ea26e6108f",
+      "height": 944,
+      "width": 1800
+    },
+    {
+      "key": "make/2026/2026-12-06-xiaobu-05/02-schedule-13stages.jpg",
+      "bytes": 97949,
+      "sha256": "a9906e842f22eaedbafbeb84cd8d0dc584c4d5e17f1f1949b5c1c4e83761b893",
+      "height": 951,
+      "width": 1800
     }
   ],
   "publicBaseUrl": "https://img.haoqianglyu.com",
