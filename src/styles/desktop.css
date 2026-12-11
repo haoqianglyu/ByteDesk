@@ -148,3 +148,4 @@ body{background:var(--amb-base)}
 }
 @media (max-width:360px){.m-brand{padding-right:.8rem}.tabs a{font-size:.62rem}}
 @media (prefers-reduced-motion:reduce){.popover,.more-sheet[open],.wall-viewer{animation:none}.tabs a:active,.tab-search:active,.m-btn:active{transform:none}}
+html:has(dialog[open]){overflow:hidden}

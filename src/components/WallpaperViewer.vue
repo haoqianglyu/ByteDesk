@@ -13,13 +13,15 @@ const item = computed(() => wallpapers.find(w => w.id === props.wallpaper)!);
 const animated = ref(false);
 const state = ref('loading');
 const paused = ref(false);
+const reduced = ref(false);
 const exit = ref<HTMLButtonElement>();
 function togglePause() {
  paused.value = !paused.value;
  try { localStorage.setItem('bytedesk-solar-paused', String(paused.value)); } catch {}
 }
-function key(event: KeyboardEvent) { if (event.key === 'Escape') { event.preventDefault(); emit('close'); } }
+function key(event: KeyboardEvent) { if (event.key === 'Escape' && !document.querySelector('dialog[open]')) { event.preventDefault(); emit('close'); } }
 onMounted(async () => {
+ reduced.value = matchMedia('(prefers-reduced-motion: reduce)').matches;
  animated.value = props.wallpaper !== 'classic' && !matchMedia('(max-width:760px)').matches;
  try { paused.value = localStorage.getItem('bytedesk-solar-paused') === 'true'; } catch {}
  document.addEventListener('keydown', key);
@@ -34,7 +36,7 @@ onUnmounted(() => document.removeEventListener('keydown', key));
   <div v-else class="wall-still ambient" aria-hidden="true"></div>
   <div class="wall-pill glass pill sm">
    <span class="wall-name"><b>{{ locale === 'zh' ? item.titleZh : item.titleEn }}</b><span v-if="animated && state === 'loading'" role="status">{{ t.wallpaperLoading }}</span><span v-else-if="animated && state === 'fallback'" role="status">{{ t.wallpaperFailed }}</span></span>
-   <button v-if="animated" class="ibtn" :aria-pressed="paused" :aria-label="paused ? t.playWallpaper : t.pauseWallpaper" @click="togglePause"><Icon :name="paused ? 'play' : 'pause'" :size="17"/></button>
+   <button v-if="animated && !reduced" class="ibtn" :aria-pressed="paused" :aria-label="paused ? t.playWallpaper : t.pauseWallpaper" @click="togglePause"><Icon :name="paused ? 'play' : 'pause'" :size="17"/></button>
    <button ref="exit" class="wall-exit" @click="emit('close')"><Icon name="close" :size="16"/>{{ t.exitWallpaper }}<kbd>Esc</kbd></button>
   </div>
  </div>

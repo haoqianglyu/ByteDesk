@@ -4,7 +4,7 @@
 
 /* Legacy names used by page interiors, mapped onto the tokens in tokens.css. */
 :root,:root[data-theme=light]{font-family:var(--font-sans);color:var(--text);font-synthesis:none;--surface:#fff;--canvas:var(--surface-reading);--sidebar:var(--surface-raised);--toolbar:var(--surface-raised);--line:#e5e8ee;--text:var(--text-1);--muted:var(--text-3);--secondary:var(--text-2);--selection:color-mix(in srgb,var(--accent) 12%,transparent);--hover:var(--fill-1);--shadow:0 30px 80px -30px #1e2d5040;--wall:var(--amb-base);--note:#eef3fc;--note-ink:#3e5f91}
-:root[data-theme=dark]{--surface:var(--surface-raised);--canvas:var(--surface-reading);--sidebar:#20242e;--toolbar:#20242e;--line:var(--hairline);--selection:color-mix(in srgb,var(--accent) 18%,transparent);--hover:var(--fill-1);--shadow:0 30px 80px -30px #000b;--note:#1e2433;--note-ink:#b4c8e5}
+:root:not([data-theme=light]){--surface:var(--surface-raised);--canvas:var(--surface-reading);--sidebar:#20242e;--toolbar:#20242e;--line:var(--hairline);--selection:color-mix(in srgb,var(--accent) 18%,transparent);--hover:var(--fill-1);--shadow:0 30px 80px -30px #000b;--note:#1e2433;--note-ink:#b4c8e5}
 /* Fluid root size: rem-based UI grows with the screen (≈16px at 1440, ≈18.6px at 1920). */
 html{font-size:clamp(15.5px,.52vw + 8.6px,19px);-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media(max-width:760px){html{font-size:16px}}

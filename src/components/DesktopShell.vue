@@ -13,7 +13,8 @@ import type { PostCard } from '../lib/content';
 const props = defineProps<{ locale: Locale; active?: string; alternateHref: string; posts: PostCard[]; path: string }>();
 const t = computed(() => ui(props.locale));
 const home = computed(() => `/${props.locale}/`);
-const isHome = computed(() => props.path.replace(/\/?$/, '/') === home.value);
+const path = computed(() => props.path.replace(/\/?$/, '/'));
+const isHome = computed(() => path.value === home.value);
 const isArticle = computed(() => props.path.includes('/posts/'));
 const activeSection = computed(() => sectionGroups.flatMap(g => g.ids as readonly Section[]).find(id => id === props.active));
 const tab = computed(() => isHome.value ? 'home' : props.active === 'about' ? 'about' : sectionGroups.find(g => (g.ids as readonly string[]).includes(props.active || ''))?.label);
@@ -24,7 +25,7 @@ const tabs = computed(() => [
  { id: 'about', icon: 'about', label: t.value.tabAbout, href: `/${props.locale}/about/` },
 ]);
 // Phones switch between sibling sections with a segmented control on each section's landing page.
-const segment = computed(() => activeSection.value && props.path === sectionHref(props.locale, activeSection.value) ? sectionGroups.find(g => (g.ids as readonly string[]).includes(activeSection.value!)) : undefined);
+const segment = computed(() => activeSection.value && path.value === sectionHref(props.locale, activeSection.value) ? sectionGroups.find(g => (g.ids as readonly string[]).includes(activeSection.value!)) : undefined);
 const backHref = computed(() => activeSection.value ? sectionHref(props.locale, activeSection.value) : home.value);
 const works = computed(() => showcaseItems(props.locale));
 const count = (section: Section) => section === 'lab' || section === 'projects' ? works.value.filter(p => p.category === section).length : props.posts.filter(p => p.category === section).length;
@@ -40,7 +41,6 @@ const sheet = ref<HTMLDialogElement>();
 const sidebarElement = ref<HTMLElement>();
 const util = ref<HTMLElement>();
 let returnFocus: HTMLElement | null = null;
-let navigated = false;
 
 function setTheme(value: string) {
  theme.value = value;
@@ -61,6 +61,8 @@ function viewWallpaper() {
  returnFocus = document.querySelector<HTMLElement>(matchMedia('(max-width:760px)').matches ? '.m-more' : '.side-wallpaper');
  menu.value = null; sheet.value?.close(); viewing.value = true;
 }
+// Lock page scrolling behind the viewer (phones scroll the document itself).
+watch(viewing, on => { document.documentElement.style.overflow = on ? 'hidden' : ''; });
 async function closeViewer() { viewing.value = false; await nextTick(); returnFocus?.focus({ preventScroll: true }); }
 
 const sidebarScrollKey = () => `bytedesk-sidebar-scroll-${innerWidth <= 760 ? 'mobile' : 'desktop'}`;
@@ -86,12 +88,26 @@ async function openSearch(event?: Event) {
  searchDialog.value?.showModal(); await nextTick(); searchInput.value?.focus();
 }
 function closeSearch() { searchDialog.value?.close(); query.value = ''; returnFocus?.focus({ preventScroll: true }); }
+// Only taps outside the sheet's box close it; the dialog's own padding also reports target === dialog.
+function backdropClose(e: MouseEvent) {
+ const box = sheet.value?.getBoundingClientRect();
+ if (box && e.target === sheet.value && (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom)) sheet.value?.close();
+}
 function openSheet() { menu.value = null; sheet.value?.showModal(); }
+// Each forward navigation records the page it came from in its own history entry.
+let cameFrom: string | null = null;
+function noteOrigin(event: Event) {
+ const e = event as Event & { from?: URL; navigationType?: string };
+ cameFrom = e.navigationType === 'traverse' ? null : e.from?.pathname ?? null;
+}
 function goBack(event: MouseEvent) {
- // After an in-site navigation, the back button returns to exactly where the visitor came from.
- if (navigated && history.length > 1 && !event.metaKey && !event.ctrlKey) { event.preventDefault(); history.back(); }
+ // Return to exactly where the visitor came from only when that was a list page in this language;
+ // otherwise (entered from outside, came from another article, switched language) follow the link.
+ const previous: unknown = history.state?.bytedeskPrev;
+ if (typeof previous === 'string' && previous.startsWith(`/${props.locale}/`) && !previous.includes('/posts/') && !event.metaKey && !event.ctrlKey) { event.preventDefault(); history.back(); }
 }
 function keyboard(e: KeyboardEvent) {
+ if (viewing.value) return;
  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); }
  if (e.key === 'Escape' && menu.value) { menu.value = null; util.value?.querySelector<HTMLElement>('[aria-expanded="true"]')?.focus(); }
 }
@@ -103,7 +119,8 @@ function prepareNavigation() {
  saveSidebarScroll(); menu.value = null; viewing.value = false;
  sheet.value?.close(); searchDialog.value?.close(); query.value = '';
 }
-async function finishNavigation() { navigated = true; await nextTick(); restoreSidebarScroll(); }
+async function finishNavigation() {
+ if (cameFrom) { try { history.replaceState({ ...history.state, bytedeskPrev: cameFrom }, ''); } catch {} cameFrom = null; } await nextTick(); restoreSidebarScroll(); }
 onMounted(async () => {
  installChunkReloadHandler();
  try {
@@ -116,21 +133,22 @@ onMounted(async () => {
  window.addEventListener('keydown', keyboard);
  window.addEventListener('pagehide', saveSidebarScroll);
  document.addEventListener('pointerdown', outside);
+ document.addEventListener('astro:before-preparation', noteOrigin);
  document.addEventListener('astro:before-swap', prepareNavigation);
  document.addEventListener('astro:after-swap', finishNavigation);
  await nextTick();
  restoreSidebarScroll();
 });
-onUnmounted(() => { media?.removeEventListener('change', systemChange); window.removeEventListener('keydown', keyboard); window.removeEventListener('pagehide', saveSidebarScroll); document.removeEventListener('pointerdown', outside); document.removeEventListener('astro:before-swap', prepareNavigation); document.removeEventListener('astro:after-swap', finishNavigation); });
+onUnmounted(() => { media?.removeEventListener('change', systemChange); window.removeEventListener('keydown', keyboard); window.removeEventListener('pagehide', saveSidebarScroll); document.removeEventListener('pointerdown', outside); document.removeEventListener('astro:before-preparation', noteOrigin); document.removeEventListener('astro:before-swap', prepareNavigation); document.removeEventListener('astro:after-swap', finishNavigation); });
 const themeIcon = computed(() => theme.value === 'system' ? 'system' : theme.value === 'dark' ? 'moon' : 'sun');
 const themes = ['light', 'dark', 'system'] as const;
 </script>
 <template>
  <div class="desktop-shell" :class="{ 'is-home': isHome, 'is-reading': !isHome, 'is-article': isArticle, 'is-viewing': viewing }" @click.capture="saveSidebarScroll">
- <a class="skip-link" href="#main-content">{{ locale === 'zh' ? '跳到正文' : 'Skip to content' }}</a>
+ <a class="skip-link" :inert="viewing" href="#main-content">{{ locale === 'zh' ? '跳到正文' : 'Skip to content' }}</a>
  <div class="backdrop ambient" aria-hidden="true"></div>
 
- <aside class="side glass" :aria-label="t.navigation">
+ <aside class="side glass" :inert="viewing" :aria-label="t.navigation">
   <a class="side-brand" :href="home"><span class="side-logo"><BrandMark variant="tile" size="100%"/></span><span><b>{{ t.brand }}</b><small>{{ t.brandSub }}</small></span></a>
   <button class="side-search" :aria-label="t.searchTitle" @click="openSearch"><Icon name="search" :size="17"/><span>{{ t.searchShort }}</span><kbd>⌘K</kbd></button>
   <nav ref="sidebarElement" class="side-nav" :aria-label="t.categories">
@@ -157,23 +175,23 @@ const themes = ['light', 'dark', 'system'] as const;
   </div>
  </aside>
 
- <header class="m-top">
+ <header class="m-top" :inert="viewing">
   <a v-if="isArticle" class="m-btn glass solid" :href="backHref" :aria-label="t.back" @click="goBack"><Icon name="chevronLeft" :size="22"/></a>
   <a v-else class="m-brand glass pill solid" :href="home"><BrandMark variant="tile" :size="24"/>{{ t.brand }}</a>
   <button class="m-btn m-more glass" :aria-label="`${t.more}: ${t.settings}`" aria-haspopup="dialog" @click="openSheet"><Icon name="dots" :size="22"/></button>
  </header>
 
- <main id="main-content" class="window-content" tabindex="-1">
+ <main id="main-content" :inert="viewing" class="window-content" tabindex="-1">
   <nav v-if="segment" class="m-seg" :aria-label="t[segment.label]"><a v-for="section in segment.ids" :key="section" :href="sectionHref(locale, section)" :aria-current="active === section ? 'page' : undefined">{{ t[section] }}</a></nav>
   <slot />
  </main>
 
- <nav class="tabbar" :aria-label="t.navigation">
+ <nav class="tabbar" :inert="viewing" :aria-label="t.navigation">
   <div class="tabs glass pill"><a v-for="item in tabs" :key="item.id" :href="item.href" :aria-current="tab === item.id ? 'page' : undefined"><Icon :name="item.icon" :size="22"/><span>{{ item.label }}</span></a></div>
   <button class="tab-search glass" :aria-label="t.searchTitle" @click="openSearch"><Icon name="search" :size="22"/></button>
  </nav>
 
- <dialog ref="sheet" class="more-sheet" :aria-label="t.settings" @click="(e) => e.target === sheet && sheet?.close()">
+ <dialog ref="sheet" class="more-sheet" :aria-label="t.settings" @click="backdropClose">
   <div class="sheet-grip" aria-hidden="true"></div>
   <section><h2>{{ t.theme }}</h2><div class="sheet-seg" role="group" :aria-label="t.theme"><button v-for="mode in themes" :key="mode" :aria-pressed="theme === mode" @click="setTheme(mode)"><Icon :name="mode === 'light' ? 'sun' : mode === 'dark' ? 'moon' : 'system'" :size="18"/>{{ t[mode] }}</button></div></section>
   <section class="sheet-row"><a class="btn" :href="alternateHref" :lang="locale === 'zh' ? 'en' : 'zh-CN'"><Icon name="globe" :size="18"/>{{ t.languageName }}</a><a class="btn" :href="`/${locale}/rss.xml`" data-astro-reload><Icon name="rss" :size="18"/>{{ t.rss }}</a></section>
