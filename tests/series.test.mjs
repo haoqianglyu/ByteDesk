@@ -153,17 +153,17 @@ test('built article pages render series navigation exactly for posts in a series
   assert.ok(existsSync(page), page);
   const html = readFileSync(page, 'utf8');
   const nav = html.match(/<nav class="series-nav"[\s\S]*?<\/nav>/)?.[0];
-  if (!field('series')) { assert.equal(nav, undefined, `${page} is not in a series`); assert.ok(!html.includes('article-crumbs')); continue; }
+  if (!field('series')) { assert.equal(nav, undefined, `${page} is not in a series`); assert.ok(!html.includes('post-pos')); continue; }
   const series = seriesById(field('series'));
   assert.ok(nav, `${page} must render its series navigation`);
   assert.ok(nav.includes(series.title[locale]));
   assert.match(nav, locale === 'zh' ? /第 \d+ 篇 \/ 共 \d+ 篇/ : /Part \d+ of \d+/);
   assert.equal((nav.match(/aria-current="page"/g) || []).length, 1, 'exactly one current post is highlighted');
   assert.match(nav, /<details class="series-list"/);
-  const crumbs = html.match(/<nav class="article-crumbs"[\s\S]*?<\/nav>/)?.[0];
+  const crumbs = html.match(/<nav class="post-crumb[\s\S]*?<\/nav>/)?.[0];
   assert.ok(crumbs?.includes(seriesUrl(locale, series.id)) && crumbs.includes(series.shortTitle[locale]), 'breadcrumb links the series');
   const at = html.indexOf('class="series-nav"');
-  assert.ok(html.indexOf('class="prose"') < at && at < html.indexOf('class="article-end"'), 'series navigation sits after the body and before the article end');
+  assert.ok(html.indexOf('class="prose"') < at && at < html.indexOf('</article>'), 'series navigation sits after the body, inside the article');
  }
 });
 

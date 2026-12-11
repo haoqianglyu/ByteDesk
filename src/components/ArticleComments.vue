@@ -9,14 +9,16 @@ const props = defineProps<{ locale: Locale; translationKey: string; serverURL: s
 const host = ref<HTMLElement>();
 const state = ref<'loading' | 'ready' | 'error'>('loading');
 const text = computed(() => props.locale === 'zh' ? {
- title: '聊聊这篇文章',
+ title: '评论',
+ shared: '中英文共用',
  hint: '无需注册，填写昵称即可留言。邮箱选填，不会公开。',
  loading: '正在加载评论…',
  error: '评论暂时无法加载，请稍后重试。',
  retry: '重新加载',
  placeholder: '有什么想法，欢迎分享。',
 } : {
- title: 'Join the conversation',
+ title: 'Comments',
+ shared: 'Shared by both languages',
  hint: 'No account needed. Add your name to comment. Email is optional and stays private.',
  loading: 'Loading comments…',
  error: 'Comments could not load. Please try again.',
@@ -66,7 +68,7 @@ onUnmounted(() => { disposed = true; instance?.destroy(); });
 
 <template>
  <section class="article-comments" aria-labelledby="comments-title">
-  <h2 id="comments-title">{{ text.title }}</h2>
+  <h2 id="comments-title">{{ text.title }}<small>{{ text.shared }}</small></h2>
   <p class="comments-hint">{{ text.hint }}</p>
   <div v-if="state !== 'ready'" class="comments-status" role="status">
    <p>{{ state === 'error' ? text.error : text.loading }}</p>
@@ -77,34 +79,48 @@ onUnmounted(() => { disposed = true; instance?.destroy(); });
 </template>
 
 <style scoped>
+/* Waline's own variables, mapped onto the design tokens so both themes follow the site. */
 .article-comments {
- margin-top: 32px;
- padding-top: 28px;
- border-top: 1px solid var(--line);
- --waline-font-size: 16px;
- --waline-theme-color: var(--accent);
+ margin-top: 3rem;
+ scroll-margin-top: 5rem;
+ --waline-font-size: var(--fs-sub);
+ --waline-theme-color: var(--accent-solid);
  --waline-active-color: var(--accent);
- --waline-color: var(--text);
- --waline-light-grey: var(--muted);
- --waline-dark-grey: var(--secondary);
- --waline-bg-color: var(--surface);
- --waline-bg-color-light: var(--sidebar);
- --waline-bg-color-hover: var(--hover);
- --waline-border-color: var(--line);
- --waline-disable-bg-color: var(--sidebar);
- --waline-disable-color: var(--muted);
- --waline-bq-color: var(--line);
- --waline-info-bg-color: var(--sidebar);
- --waline-info-color: var(--muted);
+ --waline-color: var(--text-1);
+ --waline-light-grey: var(--text-3);
+ --waline-dark-grey: var(--text-2);
+ --waline-white: var(--on-accent);
+ --waline-bg-color: var(--surface-raised);
+ --waline-bg-color-light: var(--fill-1);
+ --waline-bg-color-hover: var(--fill-2);
+ --waline-border-color: var(--hairline);
+ --waline-border: 1px solid var(--hairline);
+ --waline-disable-bg-color: var(--fill-1);
+ --waline-disable-color: var(--text-3);
+ --waline-bq-color: var(--hairline-strong);
+ --waline-info-bg-color: var(--fill-1);
+ --waline-info-color: var(--text-3);
+ --waline-avatar-radius: 50%;
+ --waline-badge-color: var(--accent);
+ --waline-code-bg-color: var(--surface-sunken);
 }
-.article-comments h2 { font-size: 21px; font-weight: 600; }
-.comments-hint { margin: 9px 0 22px; font-size: 13px; line-height: 1.8; color: var(--secondary); }
-.comments-status { padding: 22px 0; font-size: 13px; color: var(--muted); }
-.comments-status button { margin-top: 12px; color: var(--accent); text-decoration: underline; }
+.article-comments h2 { display: flex; align-items: baseline; gap: .6rem; font: 700 var(--fs-h3) var(--font-display); color: var(--text-1); }
+.article-comments h2 small { font-size: var(--fs-foot); font-weight: 500; color: var(--text-3); }
+.comments-hint { margin: .4rem 0 1rem; font-size: var(--fs-foot); line-height: 1.7; color: var(--text-3); }
+.comments-status { padding: 1.4rem 0; font-size: var(--fs-foot); color: var(--text-3); }
+.comments-status button { margin-top: .75rem; color: var(--accent); text-decoration: underline; }
 .comments-widget { min-width: 0; }
-.comments-widget :deep(.wl-header label) { font-size: 14px; }
+.comments-widget :deep(.wl-panel) { margin: 0 0 1.4rem; border-radius: var(--r-lg); background: var(--surface-raised); box-shadow: inset 0 0 0 1px var(--hairline); border: 0; }
+.comments-widget :deep(.wl-header) { border-bottom: 1px solid var(--hairline); }
+.comments-widget :deep(.wl-header label) { font-size: var(--fs-foot); color: var(--text-3); }
 .comments-widget :deep(.wl-header input),
-.comments-widget :deep(.wl-editor) { font-family: inherit; font-size: 16px; line-height: 1.75; }
+.comments-widget :deep(.wl-editor) { font-family: inherit; font-size: var(--fs-sub); line-height: 1.75; color: var(--text-1); }
+.comments-widget :deep(.wl-editor) { min-height: 6.5rem; }
 .comments-widget :deep(textarea:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
-.comments-widget :deep(.wl-power) { font-size: 11px; }
+.comments-widget :deep(.wl-btn) { min-height: 2.25rem; padding: 0 1rem; border-radius: var(--r-pill); font-weight: 600; }
+.comments-widget :deep(.wl-btn.primary) { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3); }
+.comments-widget :deep(.wl-card-item) { padding: .6rem .2rem; }
+.comments-widget :deep(.wl-card) { border-bottom: 1px solid var(--hairline); }
+.comments-widget :deep(.wl-content) { color: var(--text-2); line-height: 1.75; }
+.comments-widget :deep(.wl-power) { font-size: 11px; color: var(--text-3); }
 </style>
