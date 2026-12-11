@@ -1,5 +1,6 @@
 ---
 import { seriesPositionLabel, seriesUrl, type SeriesNavigation } from '../lib/series';
+import { imageUrl } from '../lib/images';
 import { ui, type Locale } from '../lib/i18n';
 interface Props { locale: Locale; nav: SeriesNavigation; lang?: string }
 const { locale, nav, lang } = Astro.props;
@@ -16,11 +17,24 @@ const size = `${seriesPositionLabel(t.seriesNavCount, nav.total, nav.planned)} �
   <span class="series-position num" data-series-position>{position}</span>
  </header>
  <span class="progress" aria-hidden="true">{Array.from({ length: nav.planned }, (_, i) => <i class={i + 1 < nav.position ? 'on' : i + 1 === nav.position ? 'now' : undefined}></i>)}</span>
- {(nav.previous || nav.next || nav.upcoming) && <div class="series-steps" data-series-swipe>
-  {nav.previous && <a class="series-step series-prev press" href={nav.previous.href} rel="prev"><small>← {t.seriesPrev}</small><span lang={lang}>{nav.previous.title}</span></a>}
-  {nav.next
-   ? <a class="series-step series-next press" href={nav.next.href} rel="next"><small>{t.seriesNext} →</small><span lang={lang}>{nav.next.title}</span></a>
-   : nav.upcoming && <div class="series-step series-next soon" aria-disabled="true"><small>{t.seriesNext} · {t.seriesSoon}</small><span lang={lang}>{nav.upcoming}</span></div>}
+{nav.slides.length > 1 && <div class="series-carousel" data-series-carousel data-start={nav.startSlide}>
+  <div class="sc-viewport" aria-roledescription="carousel" aria-label={t.seriesSwipe}>
+   <ol class="sc-track">
+    {nav.slides.map((slide, i) => {
+     const label = slide.current ? t.seriesCurrent : !slide.href ? t.seriesSoon : i < nav.slides.findIndex(s => s.current) ? t.seriesPrev : t.seriesNext;
+     const thumb = slide.cover && imageUrl(slide.cover);
+     const body = <>{thumb ? <img class="sc-thumb" src={thumb} alt="" loading="lazy" width="160" height="100"/> : <span class="sc-thumb sc-thumb-empty" aria-hidden="true">{String(slide.number).padStart(2, '0')}</span>}<span class="sc-text"><small><b class="num">{seriesPositionLabel(t.seriesPart, slide.number)}</b> · {label}</small><span class="sc-title" lang={lang}>{slide.title}</span>{slide.description && <span class="sc-desc" lang={lang}>{slide.description}</span>}{slide.href && !slide.current && <span class="sc-go">{t.seriesRead} →</span>}</span></>;
+     return <li class:list={['sc-slide', { soon: !slide.href, current: slide.current }]} aria-roledescription="slide" aria-label={`${slide.number} / ${nav.planned}`}>
+      {slide.href && !slide.current ? <a class="sc-card press" href={slide.href} draggable="false">{body}</a> : <div class="sc-card" aria-disabled="true">{body}</div>}
+     </li>;
+    })}
+   </ol>
+  </div>
+  <div class="sc-bar">
+   <button class="sc-arrow" type="button" data-sc-prev aria-label={t.seriesSlidePrev}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+   <span class="sc-count num" data-sc-count aria-live="polite">{nav.slides[nav.startSlide]?.number} / {nav.planned}</span>
+   <button class="sc-arrow" type="button" data-sc-next aria-label={t.seriesSlideNext}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+  </div>
  </div>}
  <details class="series-list">
   <summary><svg class="series-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg><span>{t.seriesAll}</span><span class="series-count num">{size}</span></summary>

@@ -1,6 +1,6 @@
 ---
 // One of the two app cards (爪记 Zoji, 折信 Letterfold). Same structure for both; each keeps its own brand colors.
-import { zojiContent } from '../lib/zoji';
+import { zojiContent, zojiImage } from '../lib/zoji';
 import { letterfoldContent } from '../lib/letterfold';
 import type { Locale } from '../lib/i18n';
 interface Props { locale: Locale; app: 'zoji' | 'letterfold'; headingLevel?: 2 | 3 }
@@ -15,7 +15,9 @@ const card = app === 'zoji' ? {
  desc: zh ? '把每只宠物的日常、健康与照护安排，收进一份专属档案。' : 'A home for each pet’s moments, health records and care routines.',
  store: z.storeUrl, region: z.storeRegion, platform: 'iPhone · iOS 17+', more: zh ? '了解这个 App' : 'Explore the app',
  href: `/${locale}/projects/zoji/`, reload: false,
- shots: z.screenshots.slice(0, 2).map(s => ({ src: s.src, alt: s.alt, width: s.width, height: s.height })),
+ // Plain screen captures (cut from the store art's screen area): the store images already draw an iPhone, and
+ // the card adds its own frame, so the store art itself would show a phone inside a phone.
+ shots: z.screenshots.slice(0, 2).map(s => ({ src: zojiImage(`screens/${locale}-${s.file.replace('.png', '.jpg')}`), alt: s.alt.replace(zh ? 'App Store 展示图' : 'App Store screenshot', zh ? 'App 界面' : 'app screen'), width: 968, height: 2103 })),
 } : {
  name: zh ? '折信' : 'Letterfold', suffix: zh ? ' · Letterfold' : '', kicker: zh ? '解谜书' : 'Puzzle book',
  icon: l.icon, tagline: l.tagline, label: zh ? '折信 Letterfold' : 'Letterfold',

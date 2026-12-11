@@ -510,6 +510,34 @@
       "sha256": "9e46a66498fc8479917391403c8a6278c522c4c677e657156ccfd81265cd4d99",
       "height": 800,
       "width": 1600
+    },
+    {
+      "key": "projects/zoji/screens/zh-01-home.jpg",
+      "bytes": 135807,
+      "sha256": "f4172cb42e7d115e0baf40023190dd3b3cb846aa927ef4e23229e904ace33e42",
+      "height": 2103,
+      "width": 968
+    },
+    {
+      "key": "projects/zoji/screens/zh-02-records.jpg",
+      "bytes": 105776,
+      "sha256": "e1c3f5c73c766aac15fc3a833fe4418fcd9e51934c440846c89a6d830641a6d9",
+      "height": 2103,
+      "width": 968
+    },
+    {
+      "key": "projects/zoji/screens/en-01-home.jpg",
+      "bytes": 141090,
+      "sha256": "ef879d8e769dba88b1a8de26a92d407b3b92fd2bc59bce8ad8f5f371c5060eec",
+      "height": 2103,
+      "width": 968
+    },
+    {
+      "key": "projects/zoji/screens/en-02-records.jpg",
+      "bytes": 110260,
+      "sha256": "7f1758950e02989e707b50f64539a494a99bf8fe9d3012f96e88bd7f0c99c1a8",
+      "height": 2103,
+      "width": 968
     }
   ],
   "publicBaseUrl": "https://img.haoqianglyu.com",
