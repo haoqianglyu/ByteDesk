@@ -244,6 +244,34 @@
       "sha256": "cc33286ad0f6e9dcf532e72aa21281e8b67322ac2b25cbdae9a2d828098b95b1",
       "height": 660,
       "width": 1600
+    },
+    {
+      "key": "make/2026/2026-12-06-xiaobu-04/00-cover.jpg",
+      "bytes": 57436,
+      "sha256": "bd1daa640d99d4ab143d56f674d636bab7be5591fad02cb9989fbbf3c46b7245",
+      "height": 700,
+      "width": 1600
+    },
+    {
+      "key": "make/2026/2026-12-06-xiaobu-04/01-hw-macmini.jpg",
+      "bytes": 218758,
+      "sha256": "9a6718d89c96349bf6098d3c236617c139da3c65eb13084f462668a49d876a1d",
+      "height": 1248,
+      "width": 1800
+    },
+    {
+      "key": "make/2026/2026-12-06-xiaobu-04/02-hw-pi.jpg",
+      "bytes": 266020,
+      "sha256": "fb7bb5603c6a359465ae4092fe6a6b26452dd3bd1d6b13ecba1199dc8e261950",
+      "height": 1380,
+      "width": 1800
+    },
+    {
+      "key": "make/2026/2026-12-06-xiaobu-04/03-inside.jpg",
+      "bytes": 84004,
+      "sha256": "485b1b5f0a46cea79cebb1eb62156c7f89e3e388f0a162373b81e517bc4725c8",
+      "height": 1313,
+      "width": 1400
     }
   ],
   "publicBaseUrl": "https://img.haoqianglyu.com",
