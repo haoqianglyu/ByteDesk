@@ -93,14 +93,14 @@ function backdropClose(e: MouseEvent) {
  const box = sheet.value?.getBoundingClientRect();
  if (box && e.target === sheet.value && (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom)) sheet.value?.close();
 }
-// On article pages the sheet also offers the page's contents and series contents (handled by ArticleEnhancements).
+// On article pages the sheet also offers the page's contents, series contents and sharing (handled by ArticleEnhancements).
 const articleSheet = ref({ toc: false, series: false });
 function openSheet() {
  menu.value = null;
  articleSheet.value = { toc: !!document.querySelector('.post-toc nav a'), series: !!document.querySelector('[data-series-nav]') };
  sheet.value?.showModal();
 }
-function articleAction(what: 'toc' | 'series') { sheet.value?.close(); window.dispatchEvent(new CustomEvent('bytedesk:article', { detail: what })); }
+function articleAction(what: 'toc' | 'series' | 'share') { sheet.value?.close(); window.dispatchEvent(new CustomEvent('bytedesk:article', { detail: what })); }
 // Each forward navigation records the page it came from in its own history entry.
 let cameFrom: string | null = null;
 function noteOrigin(event: Event) {
@@ -200,7 +200,7 @@ const themes = ['light', 'dark', 'system'] as const;
 
  <dialog ref="sheet" class="more-sheet" :aria-label="t.settings" @click="backdropClose">
   <div class="sheet-grip" aria-hidden="true"></div>
-  <section v-if="isArticle && (articleSheet.toc || articleSheet.series)" class="sheet-row"><button v-if="articleSheet.toc" class="btn" @click="articleAction('toc')"><Icon name="list" :size="18"/>{{ t.toc }}</button><button v-if="articleSheet.series" class="btn" @click="articleAction('series')"><Icon name="book" :size="18"/>{{ t.seriesToc }}</button></section>
+  <section v-if="isArticle" class="sheet-row sheet-article"><button v-if="articleSheet.toc" class="btn" @click="articleAction('toc')"><Icon name="list" :size="18"/>{{ t.toc }}</button><button v-if="articleSheet.series" class="btn" @click="articleAction('series')"><Icon name="book" :size="18"/>{{ t.seriesToc }}</button><button class="btn" @click="articleAction('share')"><Icon name="share" :size="18"/>{{ t.share }}</button></section>
   <section><h2>{{ t.theme }}</h2><div class="sheet-seg" role="group" :aria-label="t.theme"><button v-for="mode in themes" :key="mode" :aria-pressed="theme === mode" @click="setTheme(mode)"><Icon :name="mode === 'light' ? 'sun' : mode === 'dark' ? 'moon' : 'system'" :size="18"/>{{ t[mode] }}</button></div></section>
   <section class="sheet-row"><a class="btn" :href="alternateHref" :lang="locale === 'zh' ? 'en' : 'zh-CN'"><Icon name="globe" :size="18"/>{{ t.languageName }}</a><a class="btn" :href="`/${locale}/rss.xml`" data-astro-reload><Icon name="rss" :size="18"/>{{ t.rss }}</a></section>
   <section><h2>{{ t.wallpaper }}</h2><WallpaperPicker :locale="locale" :wallpaper="wallpaper" @select="setWallpaper" @view="viewWallpaper"/></section>

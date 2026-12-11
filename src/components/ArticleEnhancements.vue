@@ -9,6 +9,7 @@ const tocSheet = ref<HTMLDialogElement>();
 const src = ref('');
 const alt = ref('');
 const toast = ref('');
+const toastShown = ref(false);
 const toc = ref<{ href: string; text: string }[]>([]);
 const active = ref('');
 let previousFocus: HTMLElement | null = null;
@@ -25,7 +26,8 @@ async function open(image: HTMLImageElement) {
 }
 function restoreFocus() { previousFocus?.focus(); }
 function close() { dialog.value?.close(); restoreFocus(); }
-function notify(text: string) { toast.value = text; clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.value = '', 2200); }
+// The status element stays in the DOM so screen readers announce each new message.
+function notify(text: string) { toast.value = text; toastShown.value = true; clearTimeout(toastTimer); toastTimer = setTimeout(() => toastShown.value = false, 2200); }
 async function share() {
  const data = { title: document.title, url: location.href };
  if (navigator.share) {
@@ -39,11 +41,22 @@ function showSeriesContents() {
  nav.querySelector('details')?.setAttribute('open', '');
  nav.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
 }
+// Only taps outside the sheet's box close it; the dialog's own padding also reports target === dialog.
+function sheetBackdrop(e: MouseEvent) {
+ const box = tocSheet.value?.getBoundingClientRect();
+ if (box && e.target === tocSheet.value && (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom)) tocSheet.value?.close();
+}
 function goTo(href: string) {
  tocSheet.value?.close();
- // Scroll after the dialog has closed and handed focus back, which would otherwise undo the jump.
- requestAnimationFrame(() => document.getElementById(decodeURIComponent(href.slice(1)))?.scrollIntoView({ block: 'start' }));
- history.replaceState(history.state, '', href);
+ // After the dialog has closed (and handed focus back), follow the fragment as a normal navigation so Back
+ // returns to the previous position, then move focus to the chosen heading.
+ requestAnimationFrame(() => {
+  const target = document.getElementById(decodeURIComponent(href.slice(1)));
+  if (decodeURIComponent(location.hash) === decodeURIComponent(href)) target?.scrollIntoView({ block: 'start' }); else location.hash = href;
+  if (!target) return;
+  if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+  target.focus({ preventScroll: true });
+ });
 }
 // Scroll spy: a heading becomes current once it passes a band near the top of the reading area.
 function spy() {
@@ -51,18 +64,20 @@ function spy() {
  toc.value = links.map(link => ({ href: link.getAttribute('href')!, text: link.textContent || '' }));
  const targets = toc.value.map(item => document.getElementById(decodeURIComponent(item.href.slice(1)))).filter((el): el is HTMLElement => !!el);
  if (!targets.length || !('IntersectionObserver' in window)) return;
- const mark = (id: string) => {
+ // The current section is the last heading above a line at 28% of the viewport. The observer's root reaches far
+ // above the viewport and ends at that line, so it fires whenever a heading crosses it, including jumps and restores.
+ // Wide screens scroll the shell's content pane rather than the document.
+ const pane = document.querySelector<HTMLElement>('.window-content');
+ const root = pane && getComputedStyle(pane).overflowY !== 'visible' ? pane : null;
+ const update = () => {
+  const box = root?.getBoundingClientRect() ?? { top: 0, height: innerHeight };
+  const line = box.top + box.height * .28;
+  const id = (targets.filter(target => target.getBoundingClientRect().top <= line).at(-1) ?? targets[0]).id;
   active.value = `#${id}`;
   for (const link of links) link.getAttribute('href') === `#${id}` ? link.setAttribute('aria-current', 'location') : link.removeAttribute('aria-current');
  };
- mark(targets[0].id);
- const observer = new IntersectionObserver(entries => {
-  for (const entry of entries) {
-   const index = targets.indexOf(entry.target as HTMLElement);
-   if (entry.isIntersecting) mark(targets[index].id);
-   else if (entry.boundingClientRect.top > (entry.rootBounds?.bottom ?? 0) && index > 0 && active.value === `#${targets[index].id}`) mark(targets[index - 1].id);
-  }
- }, { rootMargin: '0px 0px -72% 0px' });
+ update();
+ const observer = new IntersectionObserver(update, { root, rootMargin: '100000px 0px -72% 0px' });
  targets.forEach(target => observer.observe(target));
  cleanups.push(() => observer.disconnect());
 }
@@ -83,8 +98,10 @@ onMounted(() => {
  });
  document.querySelectorAll('[data-share]').forEach(button => listen(button, 'click', share));
  document.querySelectorAll('[data-series-toc]').forEach(link => listen(link, 'click', e => { e.preventDefault(); showSeriesContents(); }));
- // The phone's ⋯ sheet (DesktopShell) asks for the table of contents or the series contents.
- listen(window, 'bytedesk:article', e => { const what = (e as CustomEvent<string>).detail; if (what === 'toc') tocSheet.value?.showModal(); else if (what === 'series') showSeriesContents(); });
+ // The phone's ⋯ sheet (DesktopShell) asks for the table of contents, the series contents or sharing.
+ listen(window, 'bytedesk:article', e => { const what = (e as CustomEvent<string>).detail; if (what === 'toc') tocSheet.value?.showModal(); else if (what === 'series') showSeriesContents(); else if (what === 'share') share(); });
+ // Between phone and wide layouts the side contents are hidden; the toolbar button opens the same sheet.
+ document.querySelectorAll('[data-toc-open]').forEach(button => listen(button, 'click', () => tocSheet.value?.showModal()));
  spy();
 });
 onUnmounted(() => { clearTimeout(toastTimer); cleanups.forEach(fn => fn()); });
@@ -93,10 +110,10 @@ onUnmounted(() => { clearTimeout(toastTimer); cleanups.forEach(fn => fn()); });
  <dialog ref="dialog" class="image-dialog" @click="(e) => e.target === dialog && close()" @cancel="restoreFocus" :aria-label="t.imageHint">
   <img v-if="src" :src="src" :alt="alt"/><div class="image-dialog-bar"><span class="image-dialog-caption">{{ alt }}</span><a :href="src" target="_blank" rel="noopener noreferrer">{{ t.original }} ↗</a><button :aria-label="t.imageClose" @click="close"><Icon name="close" :size="22"/></button></div>
  </dialog>
- <dialog v-if="toc.length" ref="tocSheet" class="more-sheet toc-sheet" :aria-label="t.toc" @click="(e) => e.target === tocSheet && tocSheet?.close()">
+ <dialog v-if="toc.length" ref="tocSheet" class="more-sheet toc-sheet" :aria-label="t.toc" @click="sheetBackdrop">
   <div class="sheet-grip" aria-hidden="true"></div>
   <section><h2>{{ t.toc }}</h2><nav><a v-for="item in toc" :key="item.href" :href="item.href" :aria-current="active === item.href ? 'location' : undefined" @click.prevent="goTo(item.href)">{{ item.text }}</a></nav></section>
   <button class="btn sheet-done" @click="tocSheet?.close()">{{ t.close }}</button>
  </dialog>
- <div v-if="toast" class="post-toast glass pill sm" role="status">{{ toast }}</div>
+ <div class="post-toast glass pill sm" :class="{ shown: toastShown }" role="status">{{ toast }}</div>
 </template>

@@ -9,7 +9,6 @@ import BrandMark from '../../../components/BrandMark.vue';
 import { commentsServerURL } from '../../../lib/comments';
 import { publishedPosts, imageUrl, postUrl, type Post } from '../../../lib/content';
 import { seriesNavigation, seriesPositionLabel, seriesUrl } from '../../../lib/series';
-import { retroId, retroTitle } from '../../../lib/retroBox.mjs';
 import { locales, ui, dateLabel, type Locale } from '../../../lib/i18n';
 export async function getStaticPaths() {
  const posts = await publishedPosts();
@@ -29,8 +28,8 @@ const categoryHref = `/${locale}/category/${data.category}/`;
 const series = seriesNavigation(posts.map(p => p.data), data, locale, key => postUrl(locale, key));
 const part = series && seriesPositionLabel(t.seriesPart, series.position);
 const steps = series ? Array.from({ length: series.total }, (_, i) => i + 1 < series.position ? 'on' : i + 1 === series.position ? 'now' : '') : [];
-const retro = retroTitle(post.body ?? '');
-const toc = [...headings.filter(h => h.depth === 2).map(h => ({ href: `#${h.slug}`, text: h.text })), ...(retro ? [{ href: `#${retroId}`, text: retro }] : [])];
+// Includes the 「这一篇的错和对」 card's own h2 when src/lib/retroBox.mjs built one.
+const toc = headings.filter(h => h.depth === 2).map(h => ({ href: `#${h.slug}`, text: h.text }));
 ---
 <Base locale={locale} active={data.category} title={`${data.title} · ByteDesk`} description={data.description} alternateHref={`/${locale === 'zh' ? 'en' : 'zh'}/posts/${data.translationKey}/`} noindex={missing || data.sample}>
  <article class="post">
@@ -48,6 +47,7 @@ const toc = [...headings.filter(h => h.depth === 2).map(h => ({ href: `#${h.slug
      {series.next ? <a class="ibtn" href={series.next.href} aria-label={`${t.seriesNext}: ${series.next.title}`}><Icon name="chevron" size={17}/></a> : <span class="ibtn" aria-hidden="true"><Icon name="chevron" size={17}/></span>}
      <a class="ibtn" href="#series-nav" data-series-toc aria-label={t.seriesToc}><Icon name="list" size={17}/></a>
     </>}
+    {toc.length > 0 && <button class="ibtn post-toc-open" type="button" data-toc-open aria-label={t.toc}><Icon name="toc" size={17}/></button>}
     <button class="ibtn" type="button" data-share aria-label={t.share}><Icon name="share" size={17}/></button>
    </div>
   </div>
