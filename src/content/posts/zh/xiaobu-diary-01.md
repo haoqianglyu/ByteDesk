@@ -12,7 +12,7 @@ tags: ["小布同学", "机器人", "3D打印"]
 cover: "make/2026/2026-12-05-xiaobu-01/01-toy-cover.jpg"
 coverAlt: "手里拿着一个黄色的 3D 打印瓦力玩具，眼睛亮着蓝灯，胸口的小屏幕是黑的"
 minutes: 7
-featured: true
+featured: false
 draft: false
 sample: false
 ---
