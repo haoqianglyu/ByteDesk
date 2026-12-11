@@ -9,8 +9,8 @@ seriesOrder: 5
 seriesChapter: "plan"
 date: "2026-12-11"
 tags: ["小布同学", "机器人", "规划"]
-cover: "make/2026/2026-12-06-xiaobu-05/00-cover.jpg"
-coverAlt: "里程碑甘特图上半部分：13 个阶段，从 12 月的拆件下单排到 1 月的履带底盘和头"
+cover: "make/2026/2026-12-06-xiaobu-05/00-cover-robot.jpg"
+coverAlt: "定稿模型渲染图：小布同学抬起一只手，胸口屏显示 08:30"
 minutes: 3
 featured: false
 draft: false
