@@ -293,6 +293,13 @@
       "sha256": "a9906e842f22eaedbafbeb84cd8d0dc584c4d5e17f1f1949b5c1c4e83761b893",
       "height": 951,
       "width": 1800
+    },
+    {
+      "key": "make/2026/2026-12-06-xiaobu-05/00-cover-robot.jpg",
+      "bytes": 62773,
+      "sha256": "c9e2972579f0d6a2d6c3fe4d78a5df15bf3bf566e635a622ccf35b61ffc6e7e6",
+      "height": 800,
+      "width": 1600
     }
   ],
   "publicBaseUrl": "https://img.haoqianglyu.com",
