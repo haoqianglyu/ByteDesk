@@ -72,7 +72,7 @@ export type SeriesPostEntry = { kind: 'post'; key: string; title: string; descri
 export type SeriesPlaceholderEntry = { kind: 'placeholder'; title: string };
 export type SeriesGroup = { id: string; title?: string; entries: (SeriesPostEntry | SeriesPlaceholderEntry)[] };
 export type SeriesOutline = { series: SeriesDefinition; posts: SeriesPostEntry[]; groups: SeriesGroup[] };
-export type SeriesNavigation = SeriesOutline & { position: number; total: number; current: SeriesPostEntry; previous?: SeriesPostEntry; next?: SeriesPostEntry };
+export type SeriesNavigation = SeriesOutline & { position: number; total: number; current: SeriesPostEntry; previous?: SeriesPostEntry; next?: SeriesPostEntry; /** When there is no published next post: the next planned (ordered) placeholder title. */ upcoming?: string };
 
 /** Published posts of one series in one language, ordered by `seriesOrder`, then date, then key. */
 export function seriesMembers<T extends SeriesSource>(posts: T[], id: string, locale: string): T[] {
@@ -113,7 +113,12 @@ export function seriesNavigation(posts: SeriesSource[], current: SeriesSource, l
   const outline = seriesOutline(series, posts, locale, href, current.translationKey, current.locale);
   const index = outline.posts.findIndex(entry => entry.current);
   if (index < 0) return undefined;
-  return { ...outline, position: index + 1, total: outline.posts.length, current: outline.posts[index], previous: outline.posts[index - 1], next: outline.posts[index + 1] };
+  const next = outline.posts[index + 1];
+  const published = new Set(seriesMembers(posts, series.id, current.locale).map(post => post.seriesOrder));
+  const upcoming = next || current.seriesOrder === undefined ? undefined
+    : series.placeholders.filter(item => item.order !== undefined && item.order > current.seriesOrder! && !published.has(item.order))
+      .sort((a, b) => a.order! - b.order!)[0]?.title[locale];
+  return { ...outline, position: index + 1, total: outline.posts.length, current: outline.posts[index], previous: outline.posts[index - 1], next, upcoming };
 }
 
 export const seriesPositionLabel = (template: string, position: number, total?: number) => template.replace('{n}', String(position)).replace('{total}', String(total ?? ''));

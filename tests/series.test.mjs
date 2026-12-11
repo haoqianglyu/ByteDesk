@@ -147,3 +147,12 @@ test('built article pages render series navigation exactly for posts in a series
   assert.ok(html.indexOf('class="prose"') < at && at < html.indexOf('class="article-end"'), 'series navigation sits after the body and before the article end');
  }
 });
+
+test('the last published post points at the next ordered placeholder as upcoming', () => {
+ const posts = [post('a', 1), post('b', 2)];
+ const last = seriesNavigation(posts, posts[1], 'zh', href);
+ assert.equal(last.next, undefined);
+ const expected = seriesById('xiaobu').placeholders.filter(p => p.order > 2).sort((x, y) => x.order - y.order)[0].title.zh;
+ assert.equal(last.upcoming, expected);
+ assert.equal(seriesNavigation(posts, posts[0], 'zh', href).upcoming, undefined, 'a published next post wins over placeholders');
+});
