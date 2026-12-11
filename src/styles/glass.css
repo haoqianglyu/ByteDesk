@@ -1,0 +1,64 @@
+/* Liquid Glass base components. Functional layer only (navigation, toolbars, small widgets);
+   reading text always sits on an opaque --surface-reading, never directly on glass or wallpaper. */
+.glass{position:relative;isolation:isolate;background:var(--glass-fill);border-radius:var(--r-xl);
+ -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(var(--glass-bright));
+ backdrop-filter:blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(var(--glass-bright));
+ box-shadow:var(--glass-inner),var(--glass-shadow)}
+/* Specular rim: a 1px gradient border, bright where light enters (top-left) and exits (bottom-right). */
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;z-index:2;
+ background:linear-gradient(140deg,var(--glass-edge-hi) 0%,var(--glass-edge-mid) 28%,var(--glass-edge-mid) 68%,var(--glass-edge-lo) 100%);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+/* Clear: thinner glass, only over imagery. */
+.glass.clear{background:var(--glass-fill-clear);--glass-blur:14px}
+.glass.sm{box-shadow:var(--glass-inner),var(--glass-shadow-sm)}
+.glass.pill{border-radius:var(--r-pill)}
+/* Content-layer material: no specular rim, calmer and more opaque than glass. */
+.tile{position:relative;background:var(--material-thick);border-radius:var(--r-lg);
+ -webkit-backdrop-filter:blur(26px) saturate(1.5);backdrop-filter:blur(26px) saturate(1.5);
+ box-shadow:inset 0 0 0 1px var(--hairline),0 14px 36px -18px rgba(0,0,0,.5)}
+/* Press feedback: instant scale on press, small lift on hover. */
+.press{transition:transform var(--dur-hover) var(--ease-spring),background var(--dur-hover) var(--ease-out),box-shadow var(--dur-hover) var(--ease-out)}
+@media (hover:hover){.press:hover{transform:translateY(-2px)}}
+.press:active{transform:scale(.975);transition-duration:var(--dur-press)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:2.75rem;padding:0 1.15rem;border-radius:var(--r-pill);
+ font-size:var(--fs-sub);font-weight:600;white-space:nowrap;color:var(--text-1);background:var(--fill-2);box-shadow:inset 0 0 0 1px var(--hairline);
+ transition:transform var(--dur-hover) var(--ease-spring),background var(--dur-hover) var(--ease-out)}
+.btn:hover{background:var(--fill-3)}
+.btn:active{transform:scale(.975);transition-duration:var(--dur-press)}
+.btn.primary{background:var(--accent-solid);color:var(--on-accent);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 20px -8px var(--accent-solid)}
+.btn.primary:hover{filter:brightness(1.08)}
+/* Round icon button (also used for text glyphs such as EN / 中). */
+.ibtn{display:inline-grid;place-items:center;flex:none;width:2.75rem;height:2.75rem;border-radius:50%;color:var(--text-2);background:var(--fill-1);
+ box-shadow:inset 0 0 0 1px var(--hairline);font-size:.9rem;font-weight:600;
+ transition:background var(--dur-hover) var(--ease-out),color var(--dur-hover),transform var(--dur-hover) var(--ease-spring)}
+.ibtn:hover,.ibtn[aria-expanded=true]{background:var(--fill-2);color:var(--text-1)}
+.ibtn:active{transform:scale(.94);transition-duration:var(--dur-press)}
+.chip{display:inline-flex;align-items:center;gap:.4rem;min-height:1.6rem;padding:0 .65rem;border-radius:var(--r-pill);font-size:var(--fs-caption);font-weight:600;
+ color:var(--text-2);background:var(--fill-1);box-shadow:inset 0 0 0 1px var(--hairline)}
+.chip.accent{color:var(--accent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 40%,transparent)}
+/* Segmented progress: <div class="progress"><i class="on"></i><i class="now"></i><i></i></div> */
+.progress{display:flex;gap:.22rem}
+.progress i{flex:1;height:.34rem;border-radius:1rem;background:var(--fill-2)}
+.progress i.on{background:var(--text-1);opacity:.85}
+.progress i.now{background:var(--accent);box-shadow:0 0 10px var(--accent)}
+.num{font-variant-numeric:tabular-nums}
+
+/* Fallbacks and accessibility */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ .glass{background:color-mix(in srgb,var(--surface-raised) 94%,transparent)}
+ .tile{background:var(--surface-raised)}
+}
+@media (prefers-reduced-transparency:reduce){
+ .glass,.tile{background:var(--surface-raised);-webkit-backdrop-filter:none;backdrop-filter:none}
+ .glass::before{background:var(--hairline-strong)}
+}
+@media (prefers-contrast:more){
+ .glass,.tile{background:var(--surface-reading);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 0 0 1.5px var(--text-1)}
+ .glass::before{display:none}
+ .chip,.ibtn,.btn{box-shadow:inset 0 0 0 1.5px var(--text-2)}
+}
+@media (prefers-reduced-motion:reduce){
+ .press,.btn,.ibtn{transition:none}
+ .press:hover,.press:active,.btn:active,.ibtn:active{transform:none}
+}
