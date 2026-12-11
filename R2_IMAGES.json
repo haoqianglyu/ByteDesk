@@ -398,6 +398,20 @@
       "sha256": "9582dffb62ea79b290f3c65de212ca50036f9ef7b03b0a311a0d8fa3388c2855",
       "height": 673,
       "width": 1600
+    },
+    {
+      "key": "make/2026/2026-12-10-xiaobu-10/00-cover.jpg",
+      "bytes": 180455,
+      "sha256": "8e75eec647548bd598ec40f192713484488380bd5c714f30e6dc257584d5a94f",
+      "height": 800,
+      "width": 1600
+    },
+    {
+      "key": "make/2026/2026-12-10-xiaobu-10/01-two-shops.jpg",
+      "bytes": 209904,
+      "sha256": "b6bf2f6c494382bcb2ee4579028f42eadce91f2f97c49d3ab0bb8fa5f104429c",
+      "height": 1100,
+      "width": 1322
     }
   ],
   "publicBaseUrl": "https://img.haoqianglyu.com",
