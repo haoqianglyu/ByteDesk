@@ -1,39 +1,56 @@
 ---
 import Base from '../../../layouts/Base.astro';
+import Icon from '../../../components/Icon.vue';
 import { publishedPosts, postUrl, imageUrl } from '../../../lib/content';
-import { seriesDefinitions, seriesOutline, seriesUrl, seriesPositionLabel, type SeriesDefinition } from '../../../lib/series';
+import { seriesDefinitions, seriesMembers, seriesOutline, seriesProgress, seriesSourceLocale, seriesUrl, seriesPositionLabel, type SeriesDefinition } from '../../../lib/series';
 import { locales, ui, type Locale } from '../../../lib/i18n';
 export function getStaticPaths() { return locales.flatMap(locale => seriesDefinitions.map(series => ({ params: { locale, id: series.id }, props: { series } }))); }
 const { series } = Astro.props as { series: SeriesDefinition };
 const locale = Astro.params.locale as Locale;
 const other: Locale = locale === 'zh' ? 'en' : 'zh';
 const t = ui(locale);
-const outline = seriesOutline(series, (await publishedPosts()).map(p => p.data), locale, key => postUrl(locale, key));
+// Without posts in this language the page lists the Chinese originals (titles and placeholders alike).
+const sources = (await publishedPosts()).map(p => p.data);
+const source = seriesSourceLocale(sources, series.id, locale);
+const outline = seriesOutline(series, sources, source, key => postUrl(locale, key), undefined, source);
+const chapterTitle = (id: string) => series.chapters.find(chapter => chapter.id === id)?.title[locale];
 const count = outline.posts.length;
+const progress = seriesProgress(series, seriesMembers(sources, series.id, source).map(p => p.seriesOrder));
+const first = outline.posts[0];
+const latest = outline.posts.at(-1);
 const title = series.title[locale];
+const categoryHref = `/${locale}/category/${series.category}/`;
+const pad = (n: number) => String(n).padStart(2, '0');
+// Post titles repeat the series name and number (「小布同学 03｜…」); the list already shows both.
+const short = (text: string) => text.replace(new RegExp(`^${series.shortTitle[source]}\\s*\\d+\\s*[｜|]\\s*`), '');
+const postsIn = (group: (typeof outline.groups)[number]) => group.entries.filter(entry => entry.kind === 'post').length;
 ---
 <Base locale={locale} active={series.category} title={`${title} · ByteDesk`} description={series.intro[locale]} alternateHref={seriesUrl(other, series.id)}>
  <div class="series-page">
-  <a class="article-back" href={`/${locale}/category/${series.category}/`}>← {t[series.category]}</a>
+  <nav class="s-crumb glass pill sm" aria-label={t.back}><a href={categoryHref}><Icon name="chevron" size={13} class="s-back"/>{t[series.category]}</a><Icon name="chevron" size={13}/><span aria-current="page">{title}</span></nav>
   <header class="series-hero">
-   <p class="eyebrow">{t.series} · {t[series.category]}</p>
-   <h1>{title}</h1>
-   <p class="series-intro">{series.intro[locale]}{series.note && <span class="series-note">{series.note[locale]}</span>}</p>
+   <div>
+    <p class="eyebrow">{t.series} · {t[series.category]} · {t.seriesOngoing}</p>
+    <h1>{title}</h1>
+    <p class="series-intro">{series.intro[locale]}{series.note && <span class="series-note">{series.note[locale]}</span>}</p>
+    {first && <div class="series-acts"><a class="btn primary press" href={first.href}>{t.seriesStart}<Icon name="arrow" size={16}/></a>{latest && latest !== first && <a class="btn press" href={latest.href}>{t.seriesReadLatest} · <span class="num">{pad(latest.position)}</span></a>}</div>}
+   </div>
+   <figure class="series-cover"><img src={imageUrl(series.cover)} alt={series.coverAlt[locale]} width={series.coverWidth} height={series.coverHeight} fetchpriority="high"/></figure>
   </header>
-  <figure class="series-cover"><img src={imageUrl(series.cover)} alt={series.coverAlt[locale]} width={series.coverWidth} height={series.coverHeight} fetchpriority="high"/></figure>
   <dl class="series-facts">
    <div><dt>{t.seriesStage}</dt><dd>{series.progress.stage[locale]}</dd></div>
    <div><dt>{t.seriesGoal}</dt><dd>{series.progress.goal[locale]}</dd></div>
-   <div><dt>{t.seriesPublished}</dt><dd data-series-count>{seriesPositionLabel(count === 1 ? t.seriesCountOne : t.seriesCount, count)}</dd></div>
+   <div><dt>{t.seriesPublished}</dt><dd data-series-count>{seriesPositionLabel(count === 1 ? t.seriesCountOne : t.seriesCount, count)}<span>{source !== locale && ` · ${t.inChinese}`} / {t.seriesPlanned.replace('{n}', String(progress.planned))}</span>
+    <span class="progress" aria-hidden="true">{progress.cells.map(cell => <i class={cell && 'on'}></i>)}</span></dd></div>
   </dl>
-  {!count && <aside class="translation-notice" data-series-empty>{t.seriesNoPosts}<a href={seriesUrl(other, series.id)}>{t.seriesOtherLanguage} ↗</a></aside>}
+  {(source !== locale || !count) && <aside class="series-empty" data-series-empty>{t.seriesNoPosts} <a href={seriesUrl(other, series.id)}>{t.seriesOtherLanguage} ↗</a></aside>}
   <section class="series-contents" aria-labelledby="series-contents-title">
-   <h2 id="series-contents-title" class="series-contents-title">{t.seriesContents}</h2>
+   <h2 id="series-contents-title" class="eyebrow">{t.seriesContents}</h2>
    {outline.groups.map(group => <section class="series-chapter" id={`chapter-${group.id}`}>
-    <h3>{group.title ?? t.seriesOther}</h3>
+    <h3>{chapterTitle(group.id) ?? t.seriesOther}<small>{postsIn(group) ? seriesPositionLabel(postsIn(group) === 1 ? t.seriesCountOne : t.seriesCount, postsIn(group)) : t.seriesUpcoming}</small></h3>
     {group.entries.length ? <ol>
      {group.entries.map(entry => <li>{entry.kind === 'post'
-      ? <a class="series-entry" href={entry.href}><span class="series-entry-index">{String(entry.position).padStart(2, '0')}</span><span class="series-entry-body"><strong>{entry.title}</strong>{entry.description && <small>{entry.description}</small>}</span><span class="series-entry-meta">{entry.minutes} {t.minutes}</span></a>
+      ? <a class:list={['series-entry', { latest: entry === latest && count > 1 }]} href={entry.href}><span class="series-entry-index">{pad(entry.position)}</span><span class="series-entry-body"><strong>{short(entry.title)}{entry === latest && count > 1 && <em class="series-new">{t.seriesLatest}</em>}</strong>{entry.description && <small>{entry.description}</small>}</span><span class="series-entry-meta">{entry.minutes} {t.minutes}</span></a>
       : <div class="series-entry upcoming" aria-disabled="true"><span class="series-entry-index">··</span><span class="series-entry-body"><strong>{entry.title}</strong></span><span class="series-entry-meta">{t.seriesUpcoming}</span></div>}</li>)}
     </ol> : <p class="series-chapter-empty">{t.seriesChapterEmpty}</p>}
    </section>)}

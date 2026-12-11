@@ -22,6 +22,13 @@
 
 13 个文件已于 2026-09-08 上传到 `bytedesk-images/projects/zoji/` 并核对 HTTP 200、图片类型和逐字节一致性。完整对象键、文件大小与 SHA-256 见 `R2_IMAGES.json`。页面分别引用 `zh-` 与 `en-` 截图，图标共用。项目及构建产物没有这些图片的本地副本。
 
+## 折信 Letterfold 应用图标
+
+站长自己开发的应用。图标来自该应用的 Apple 官方商店元数据（512 × 512 JPEG），2026-12-11 上传到 `bytedesk-images/projects/letterfold/icon.jpg`，已核对 HTTP 200、`image/jpeg` 和逐字节一致（14,198 字节，SHA-256 见 `R2_IMAGES.json`）。首页 App 小组件引用它，链接到 `/letterfold/`。
+
+- 中国区：[折信](https://apps.apple.com/cn/app/id6823873482)
+- 图标原始来源：https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/fa/c0/eb/fac0eb41-6e3b-34fe-988a-077f31718476/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg
+
 ## ByteDesk 标志
 
 2026-09-08 为本站绘制的 SVG 几何标志：两片错位、斜切的窗口轮廓，主色 `#183758`、冰蓝 `#7ab6ed`。文件为 `public/brand/bytedesk-mark.svg`（单色）、`bytedesk-icon.svg`（方形）、`bytedesk-logo.svg`（横向字标），并同步至 `public/favicon.svg`。字标使用系统字体；标记本身为路径，无图片或字体文件依赖。

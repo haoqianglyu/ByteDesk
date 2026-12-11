@@ -1,48 +1,4 @@
-/* Series (专题): category cards, the series page, article breadcrumbs and the end-of-article navigation. */
-
-/* Category page cards */
-.series-cards{display:grid;gap:14px;margin:0 0 30px}
-.series-card{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;transition:transform .2s,box-shadow .2s}
-.series-card:hover,.series-card:focus-visible{transform:translateY(-2px);box-shadow:0 9px 24px #1b365512}
-.series-card-cover{display:block;background:var(--sidebar);min-height:100%}
-.series-card-cover img{width:100%;height:100%;aspect-ratio:1800/862;object-fit:cover;display:block}
-.series-card-copy{display:flex;flex-direction:column;gap:7px;padding:18px 20px;min-width:0}
-.series-card-eyebrow{font-size:12px;letter-spacing:1px;color:var(--muted)}
-.series-card-copy strong{font-size:18px;font-weight:650;line-height:1.45;color:var(--text)}
-.series-card-intro{font-size:13px;line-height:1.8;color:var(--secondary)}
-.series-card-stage{font-size:12px;line-height:1.6;color:var(--muted);padding-left:9px;border-left:2px solid var(--line)}
-.series-card-cta{margin-top:auto;padding-top:6px;display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--accent)}
-@container content (max-width:700px){.series-card{grid-template-columns:minmax(0,1fr)}.series-card-cover img{height:auto}.series-card-copy{padding:15px 16px 16px}}
-
-/* Series page */
-.series-page{padding:32px 42px 44px;max-width:900px;margin:auto}
-.series-hero h1{font-size:32px;line-height:1.45;font-weight:650;letter-spacing:.3px;color:var(--text)}
-.series-intro{font-size:15px;line-height:1.9;color:var(--secondary);margin-top:10px;max-width:640px}
-.series-note{display:block;color:var(--muted);font-size:14px;margin-top:4px}
-.series-cover{margin:24px 0 18px;border-radius:10px;overflow:hidden;background:var(--sidebar);border:1px solid var(--line)}
-.series-cover img{display:block;width:100%;height:auto;aspect-ratio:1800/862;object-fit:cover}
-.series-facts{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,.7fr);gap:10px;margin:0 0 26px}
-.series-facts>div{padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--sidebar);min-width:0}
-.series-facts dt{font-size:12px;letter-spacing:.6px;color:var(--muted)}
-.series-facts dd{margin:4px 0 0;font-size:14px;line-height:1.6;color:var(--text);overflow-wrap:anywhere}
-.series-contents-title{font-size:12px;letter-spacing:1.5px;color:var(--muted);font-weight:500;margin:6px 0 4px}
-.series-chapter{padding:14px 0 6px;border-top:1px solid var(--line)}
-.series-chapter:first-of-type{border-top:0}
-.series-chapter h3{font-size:16px;font-weight:600;color:var(--text);margin:4px 0 10px}
-.series-chapter ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.series-entry{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline;gap:14px;padding:11px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);transition:border-color .2s,background .2s}
-a.series-entry:hover,a.series-entry:focus-visible{border-color:var(--accent);background:var(--selection)}
-.series-entry-index{font-size:12px;color:var(--accent);font-variant-numeric:tabular-nums;font-weight:600}
-.series-entry-body{display:flex;flex-direction:column;gap:3px;min-width:0}
-.series-entry-body strong{font-size:15px;font-weight:600;line-height:1.55;color:var(--text);overflow-wrap:anywhere}
-.series-entry-body small{font-size:13px;line-height:1.7;color:var(--muted)}
-.series-entry-meta{font-size:12px;color:var(--muted);white-space:nowrap}
-.series-entry.upcoming{background:transparent;border-style:dashed;cursor:default}
-.series-entry.upcoming .series-entry-index,.series-entry.upcoming strong{color:var(--muted);font-weight:500}
-.series-entry.upcoming{opacity:.75}
-.series-chapter-empty{font-size:13px;color:var(--muted);margin:0 0 8px}
-@container content (max-width:650px){.series-facts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.series-facts>div:first-child{grid-column:1/-1}}
-@container content (max-width:500px){.series-page{padding:24px 20px 36px}.series-hero h1{font-size:26px}.series-intro{font-size:14px}.series-cover{margin:18px 0 14px;border-radius:8px}.series-entry{grid-template-columns:auto minmax(0,1fr);gap:4px 11px;padding:10px 12px}.series-entry-meta{grid-column:2}}
+/* Series (专题): article breadcrumbs and the end-of-article navigation. Category cards and the series page are in lists.css. */
 
 /* Article breadcrumbs */
 .article-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:12px;color:var(--muted);margin-bottom:26px}

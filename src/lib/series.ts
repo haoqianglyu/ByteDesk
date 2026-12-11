@@ -65,6 +65,10 @@ export const seriesDefinitions: SeriesDefinition[] = [
 export const seriesIds = seriesDefinitions.map(s => s.id) as [string, ...string[]];
 export const seriesById = (id: string | undefined): SeriesDefinition | undefined => seriesDefinitions.find(s => s.id === id);
 export const seriesForCategory = (category: string): SeriesDefinition[] => seriesDefinitions.filter(s => s.category === category);
+/** Planned length of the series: the highest numbered slot plus the announced posts without a number. */
+/** Highest numbered slot (planned or already published) plus the plans that don't have a number yet. */
+export const seriesPlannedCount = (series: SeriesDefinition, published: (number | undefined)[] = []) =>
+ Math.max(0, ...series.placeholders.map(item => item.order ?? 0), ...published.map(order => order ?? 0)) + series.placeholders.filter(item => item.order === undefined).length;
 export const seriesUrl = (locale: Locale, id: string) => `/${locale}/series/${id}/`;
 
 export type SeriesSource = { translationKey: string; locale: string; title: string; description?: string; minutes?: number; date: Date; draft?: boolean; series?: string; seriesOrder?: number; seriesChapter?: string };
@@ -123,14 +127,29 @@ export function seriesNavigation(posts: SeriesSource[], current: SeriesSource, l
 
 export const seriesPositionLabel = (template: string, position: number, total?: number) => template.replace('{n}', String(position)).replace('{total}', String(total ?? ''));
 
+/** One progress cell per planned slot, filled where that `seriesOrder` is published; the latest part is `now`. */
+export function seriesProgress(series: SeriesDefinition, orders: (number | undefined)[]) {
+  const done = new Set(orders.filter((order): order is number => order !== undefined));
+  const latest = Math.max(0, ...done);
+  const planned = Math.max(seriesPlannedCount(series, [...done]), done.size);
+  return { planned, cells: Array.from({ length: planned }, (_, i) => done.has(i + 1) ? (i + 1 === latest ? 'now' : 'on') : undefined) };
+}
+
+/**
+ * Language whose posts stand for the series on a `locale` page. Until a series has a post in that language,
+ * the Chinese originals are listed (with an "in Chinese" note); links keep the page language.
+ */
+export const seriesSourceLocale = (posts: SeriesSource[], id: string, locale: Locale): Locale =>
+  locale !== 'zh' && !seriesMembers(posts, id, locale).length && seriesMembers(posts, id, 'zh').length ? 'zh' : locale;
+
 /** Data for the series cards at the top of a category page (cover URL resolved by the caller). */
-export type SeriesCard = { id: string; title: string; intro: string; stage: string; cover: string; coverAlt: string; coverWidth: number; coverHeight: number; count: number; href: string };
+export type SeriesCard = { id: string; title: string; intro: string; stage: string; cover: string; coverAlt: string; coverWidth: number; coverHeight: number; count: number; inSource: boolean; href: string };
 export function seriesCards(category: string, posts: SeriesSource[], locale: Locale, coverUrl: (key: string) => string): SeriesCard[] {
-  return seriesForCategory(category).map(series => ({
+  return seriesForCategory(category).map(series => { const source = seriesSourceLocale(posts, series.id, locale); return {
     id: series.id, title: series.title[locale], intro: series.intro[locale], stage: series.progress.stage[locale],
     cover: coverUrl(series.cover), coverAlt: series.coverAlt[locale], coverWidth: series.coverWidth, coverHeight: series.coverHeight,
-    count: seriesMembers(posts, series.id, locale).length, href: seriesUrl(locale, series.id),
-  }));
+    count: seriesMembers(posts, series.id, source).length, inSource: source !== locale, href: seriesUrl(locale, series.id),
+  }; });
 }
 
 /** Entries for the desktop search. */
