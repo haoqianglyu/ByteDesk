@@ -475,6 +475,34 @@
       "sha256": "b3ce40b3c69e7d7f42db3cf166c2ef49ff8a8ade2333c8bbef01652e933a965f",
       "height": 1600,
       "width": 900
+    },
+    {
+      "key": "make/2026/2026-12-10-xiaobu-13/00-cover.jpg",
+      "bytes": 192016,
+      "sha256": "56385c142afa64ebc76ce250b79f01ad4843bf9962b11b51ee9b9c2fabde5ed2",
+      "height": 1280,
+      "width": 960
+    },
+    {
+      "key": "make/2026/2026-12-10-xiaobu-13/01-insert-iron.jpg",
+      "bytes": 185552,
+      "sha256": "eb508563f7d69e6317c6c38820c3554c971985580cf605d50c5ca9adc6988976",
+      "height": 1200,
+      "width": 1816
+    },
+    {
+      "key": "make/2026/2026-12-10-xiaobu-13/02-avoid-walls.jpg",
+      "bytes": 34857,
+      "sha256": "7395c693d7578385af8e913ea20847b8ae6acc10ecac4e18b40d0286e0a526a8",
+      "height": 400,
+      "width": 760
+    },
+    {
+      "key": "make/2026/2026-12-10-xiaobu-13/03-wheel-holes.jpg",
+      "bytes": 354021,
+      "sha256": "104612cd14d4dda7b70a1ba71482c463fb051a0da861c294d158b1ed175455f0",
+      "height": 1200,
+      "width": 1816
     }
   ],
   "publicBaseUrl": "https://img.haoqianglyu.com",
