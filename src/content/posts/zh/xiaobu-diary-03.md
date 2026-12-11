@@ -9,7 +9,7 @@ seriesOrder: 3
 seriesChapter: "origin"
 date: "2026-12-11"
 tags: ["小布同学", "机器人", "3D建模"]
-cover: "make/2026/2026-12-06-xiaobu-03/03-look-up.jpg"
+cover: "make/2026/2026-12-06-xiaobu-03/00-cover.jpg"
 coverAlt: "小布同学 3D 渲染图：头绕橙色球节抬起约 55 度，两只圆眼看向上方，胸口屏显示 08:30"
 minutes: 3
 featured: false
