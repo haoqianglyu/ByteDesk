@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.vue';
 import BrandMark from '../../components/BrandMark.vue';
-import ZojiCard from '../../components/ZojiCard.astro';
+import AppCard from '../../components/AppCard.astro';
 import { locales, ui, sectionIds, sectionHref, type Locale } from '../../lib/i18n';
 export function getStaticPaths() { return locales.map(locale => ({ params: { locale } })); }
 const locale = Astro.params.locale as Locale;
@@ -14,7 +14,7 @@ const t = ui(locale);
   <div class="about-hero"><span class="about-avatar"><BrandMark variant="tile" size="100%"/></span><div><h1>{locale === 'zh' ? '你好，这里是字节桌面。' : 'Hello. This is ByteDesk.'}</h1><p>{t.tagline}</p></div></div>
   <div class="prose"><p>{locale === 'zh' ? '一个放代码，也放生活的地方。在这里，技术笔记与旅行照片可以并排，宠物的小小瞬间和普通一天的灵感也同样值得收藏。' : 'A place for code and everyday life. Technical notes sit beside travel photographs. Little moments with pets belong here just as much as ideas from an ordinary day.'}</p></div>
   <div class="about-categories">{sectionIds.map(category => <a class="about-category" href={sectionHref(locale, category)}><Icon name={category} class={`color-${category}`} size={24}/><span>{t[category]}<small>{category.toUpperCase()}</small></span></a>)}</div>
-  <section class="about-apps" aria-labelledby="my-apps-title"><h2 id="my-apps-title">{locale === 'zh' ? '我做的 App' : 'My apps'}</h2><ZojiCard locale={locale} compact/></section>
+  <section class="about-apps" aria-labelledby="my-apps-title"><h2 id="my-apps-title">{locale === 'zh' ? '我做的 App' : 'My apps'}</h2><div class="apps"><AppCard locale={locale} app="zoji"/><AppCard locale={locale} app="letterfold"/></div></section>
   <section class="friend-links" aria-labelledby="friends-title" id="friends">
    <h2 id="friends-title">{locale === 'zh' ? '友情链接' : 'Friends'}</h2>
    <p>{locale === 'zh' ? '也去朋友的网上小屋坐坐。' : 'A friend’s corner of the web. Stop by and say hello.'}</p>
@@ -33,14 +33,14 @@ const t = ui(locale);
  </div>
 </Base>
 <style>
- .friend-links{margin:32px 0;scroll-margin-top:24px}
- .friend-links h2{font-size:21px;letter-spacing:-.4px}
- .friend-links>p{color:var(--muted);font-size:13px;margin:8px 0 16px}
- .friend-card{display:flex;align-items:center;gap:14px;padding:18px;max-width:380px;border:1px solid var(--line);border-radius:12px;background:var(--surface);transition:background .2s}
- .friend-card:hover{background:var(--hover)}
- .friend-monogram{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--note);color:var(--note-ink);font-size:14px;font-weight:600;flex-shrink:0}
- .friend-card strong{display:block;font-size:15px;font-weight:600}
- .friend-card small{display:block;margin-top:3px;color:var(--muted);font-size:12px}
- .friend-arrow{margin-left:auto;color:var(--muted);font-size:20px}
+ .friend-links{margin:2.4rem 0;scroll-margin-top:1.5rem}
+ .friend-links h2{font:650 var(--fs-h3)/1.3 var(--font-display)}
+ .friend-links>p{color:var(--text-3);font-size:var(--fs-foot);margin:.4rem 0 1rem}
+ .friend-card{display:flex;align-items:center;gap:.9rem;padding:1rem 1.1rem;max-width:24rem;border-radius:var(--r-lg);background:var(--surface-raised);box-shadow:inset 0 0 0 1px var(--hairline);transition:background var(--dur-hover)}
+ .friend-card:hover{background:var(--fill-2)}
+ .friend-monogram{display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:.75rem;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);font-size:var(--fs-sub);font-weight:650;flex-shrink:0}
+ .friend-card strong{display:block;font-size:var(--fs-sub);font-weight:600}
+ .friend-card small{display:block;margin-top:.15rem;color:var(--text-3);font-size:var(--fs-caption)}
+ .friend-arrow{margin-left:auto;color:var(--text-3);font-size:1.25rem}
  .friend-sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 </style>

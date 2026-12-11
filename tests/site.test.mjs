@@ -139,6 +139,8 @@ test('photos use the configured R2 origin, have descriptions and dimensions, and
    assert.match(match[0], /width="\d+"/);
    assert.match(match[0], /height="\d+"/);
    const src = decode(match[0].match(/\bsrc="([^"]+)"/)[1]);
+   // The Letterfold poster belongs to the static /letterfold/ product page in public/, not to the photo library.
+   if (src.startsWith('/letterfold/')) { assert.ok(existsSync(join('public', src))); continue; }
    assert.equal(new URL(src).origin, new URL(base).origin, 'Photos must use the configured R2 origin');
    count++;
   }
@@ -186,19 +188,22 @@ test('creative spaces have bilingual routes, working detail pages and matching l
  }
 });
 
-test('Zoji uses the matching storefront and six localized R2 screenshots', () => {
+test('Zoji and Letterfold use the matching storefront; Zoji has six localized R2 screenshots', () => {
  const filenames = ['01-home.png', '02-records.png', '03-reminders.png', '04-family.png', '05-hospitals.png', '06-health-record.png'];
  for (const [locale, region] of [['zh', 'cn'], ['en', 'us']]) {
   const otherLocale = locale === 'zh' ? 'en' : 'zh';
   for (const route of ['about', 'projects', 'projects/zoji']) {
    const html = read(`${locale}/${route}/index.html`);
    const stores = [...html.matchAll(/href="(https:\/\/apps\.apple\.com\/[^\"]+)"/g)].map(m => decode(m[1]));
-   assert.ok(stores.length > 0, `Missing Zoji store link on ${locale}/${route}`);
+   assert.ok(stores.some(store => store.endsWith('/id6802273364')), `Missing Zoji store link on ${locale}/${route}`);
+   if (route !== 'projects/zoji') assert.ok(stores.includes(`https://apps.apple.com/${region}/app/id6823873482`), `Missing Letterfold store link on ${locale}/${route}`);
    for (const store of stores) {
     assert.equal(new URL(store).pathname.split('/')[1], region);
-    assert.ok(new URL(store).pathname.endsWith('/id6802273364'));
+    assert.match(new URL(store).pathname, /\/id(6802273364|6823873482)$/);
    }
   }
+  const apps = read(`${locale}/projects/index.html`);
+  assert.ok(apps.includes(`/letterfold/preview-${locale}.jpg`) && apps.includes('href="/letterfold/"'), 'Letterfold card shows its localized poster and links to its page');
   const detail = read(`${locale}/projects/zoji/index.html`);
   for (const file of filenames) assert.ok(detail.includes(`/projects/zoji/${locale}-${file}`));
   assert.ok(!detail.includes(`/projects/zoji/${otherLocale}-`), 'Do not mix localized artwork');
