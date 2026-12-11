@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { importFresh } from '../lib/chunkReload';
 import { computed, markRaw, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import type { Locale } from '../lib/i18n';
 import { groupReportRanges, groupScannedReports, packReports, parseReportRanges, reportFileNames, validReportName, type ScannedFile, type ScannedReport } from '../lib/pdfReports';
@@ -182,7 +183,7 @@ async function scan() {
   progressText.value = t('正在准备本地识别工具，首次使用需要加载资源…', 'Preparing local recognition tools. Assets load on first use…');
   let scanner: Awaited<ReturnType<typeof import('../lib/pdfReportScanner')['createReportScanner']>> | undefined;
   try {
-    const { createReportScanner } = await import('../lib/pdfReportScanner');
+    const { createReportScanner } = await importFresh(() => import('../lib/pdfReportScanner'));
     scanner = await createReportScanner(signal);
     for (const [index, file] of files.value.entries()) {
       throwIfAborted(signal);

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { importFresh } from '../lib/chunkReload';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import type { Locale } from '../lib/i18n';
 import type { createPhoneScene } from '../lib/phoneScene';
@@ -27,7 +28,7 @@ onMounted(() => {
     if (!visible.value || loading || scene || failed.value) return;
     loading = true;
     try {
-      const { createPhoneScene } = await import('../lib/phoneScene');
+      const { createPhoneScene } = await importFresh(() => import('../lib/phoneScene'));
       if (!alive) return;
       scene = createPhoneScene(element, current.value.src, next, fail);
       syncTheme(); scene.visible(visible.value); ready.value = true;
