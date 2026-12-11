@@ -15,8 +15,8 @@ const active = ref('');
 let previousFocus: HTMLElement | null = null;
 let toastTimer: ReturnType<typeof setTimeout>;
 const cleanups: (() => void)[] = [];
-function listen(target: EventTarget, type: string, handler: EventListener) {
- target.addEventListener(type, handler); cleanups.push(() => target.removeEventListener(type, handler));
+function listen(target: EventTarget, type: string, handler: EventListener, capture = false) {
+ target.addEventListener(type, handler, capture); cleanups.push(() => target.removeEventListener(type, handler, capture));
 }
 async function open(image: HTMLImageElement) {
  previousFocus = document.activeElement as HTMLElement;
@@ -83,47 +83,55 @@ function spy() {
  window.addEventListener('resize', schedule, { passive: true });
  cleanups.push(() => { cancelAnimationFrame(frame); document.removeEventListener('scroll', schedule, { capture: true }); window.removeEventListener('resize', schedule); });
 }
-// Phones scroll the document: once past the cover, the shell makes the band under the floating top buttons solid.
-function watchScrolled() {
- const root = document.documentElement;
- const update = () => { scrollY > 72 ? root.setAttribute('data-scrolled', '') : root.removeAttribute('data-scrolled'); };
- update(); listen(window, 'scroll', update);
- cleanups.push(() => root.removeAttribute('data-scrolled'));
-}
-// Swipe between the previous and next post on the series card (touch and pen only; the mouse clicks as usual).
-// The row follows the finger; on release it turns the page when pulled past ~28% of its width or flicked, and
-// springs back otherwise. Towards a side with no published post it resists (rubber band) and always returns.
-function swipeSeries(row: HTMLElement) {
- const prev = row.querySelector<HTMLAnchorElement>('a.series-prev');
- const next = row.querySelector<HTMLAnchorElement>('a.series-next');
+// The series carousel: swiping (touch and pen) or the arrows only move between cards; opening a part takes a tap.
+// The track follows the finger; on release it settles on the card the drag (plus a short momentum projection)
+// is nearest to, with rubber-band resistance past either end. Without motion preference changes it just snaps.
+function seriesCarousel(root: HTMLElement) {
+ const viewport = root.querySelector<HTMLElement>('.sc-viewport')!;
+ const track = root.querySelector<HTMLElement>('.sc-track')!;
+ const slides = [...track.children] as HTMLElement[];
+ const count = root.querySelector<HTMLElement>('[data-sc-count]');
+ const prevButton = root.querySelector<HTMLButtonElement>('[data-sc-prev]');
+ const nextButton = root.querySelector<HTMLButtonElement>('[data-sc-next]');
  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
- let pointer: number | null = null, x0 = 0, y0 = 0, dx = 0, axis: '' | 'x' | 'y' = '', swiped = false;
- let samples: { t: number; x: number }[] = [];
- const place = (x: number, settle = false) => {
-  if (reduce.matches) { row.style.transform = ''; return; }
-  row.style.transition = settle ? 'transform .42s cubic-bezier(.22,1,.36,1)' : 'none';
-  row.style.transform = x ? `translate3d(${x}px,0,0)` : '';
+ let index = Math.min(Number(root.dataset.start) || 0, slides.length - 1);
+ const step = () => slides.length > 1 ? slides[1]!.offsetLeft - slides[0]!.offsetLeft : viewport.clientWidth;
+ // Cards narrower than the viewport (phones) are centred so both neighbours peek in.
+ const base = (i: number) => -i * step() + (viewport.clientWidth - slides[0]!.offsetWidth) / 2 * (i === 0 ? 0 : i === slides.length - 1 ? 2 : 1);
+ const place = (x: number, settle: boolean) => {
+  track.style.transition = settle && !reduce.matches ? 'transform .45s cubic-bezier(.22,1,.36,1)' : 'none';
+  track.style.transform = `translate3d(${x}px,0,0)`;
  };
+ const go = (i: number, settle = true) => {
+  index = Math.max(0, Math.min(slides.length - 1, i));
+  place(base(index), settle);
+  slides.forEach((slide, n) => { slide.inert = n !== index; });
+  if (count) count.textContent = slide(index);
+  if (prevButton) prevButton.disabled = index === 0;
+  if (nextButton) nextButton.disabled = index === slides.length - 1;
+ };
+ const slide = (i: number) => slides[i]!.getAttribute('aria-label') || '';
  const rubber = (d: number, width: number) => Math.sign(d) * (1 - 1 / (Math.abs(d) * .55 / width + 1)) * width;
- listen(row, 'pointerdown', e => {
+ let pointer: number | null = null, x0 = 0, y0 = 0, dx = 0, axis: '' | 'x' | 'y' = '', dragged = false;
+ let samples: { t: number; x: number }[] = [];
+ listen(viewport, 'pointerdown', e => {
   const p = e as PointerEvent;
   if (p.pointerType === 'mouse' || pointer !== null) return;
-  pointer = p.pointerId; x0 = p.clientX; y0 = p.clientY; dx = 0; axis = ''; swiped = false; samples = [{ t: p.timeStamp, x: p.clientX }];
+  pointer = p.pointerId; x0 = p.clientX; y0 = p.clientY; dx = 0; axis = ''; dragged = false; samples = [{ t: p.timeStamp, x: p.clientX }];
  });
- listen(row, 'pointermove', e => {
+ listen(viewport, 'pointermove', e => {
   const p = e as PointerEvent;
   if (p.pointerId !== pointer) return;
   const mx = p.clientX - x0, my = p.clientY - y0;
   if (!axis) {
    if (Math.hypot(mx, my) < 8) return;
    axis = Math.abs(mx) > Math.abs(my) * 1.2 ? 'x' : 'y';
-   if (axis === 'x') { row.setPointerCapture(pointer); swiped = true; }
+   if (axis === 'x') { viewport.setPointerCapture(pointer); dragged = true; slides.forEach(s => { s.inert = false; }); }
   }
   if (axis !== 'x') return;
-  const target = mx < 0 ? next : prev;
-  dx = target ? mx : rubber(mx, row.offsetWidth);
-  row.dataset.dir = target ? (mx < 0 ? 'next' : 'prev') : '';
-  place(dx);
+  const atEdge = (index === 0 && mx > 0) || (index === slides.length - 1 && mx < 0);
+  dx = atEdge ? rubber(mx, viewport.clientWidth) : mx;
+  place(base(index) + dx, false);
   samples.push({ t: p.timeStamp, x: p.clientX }); samples = samples.filter(s => p.timeStamp - s.t < 100);
  });
  const release = (e: Event) => {
@@ -131,19 +139,19 @@ function swipeSeries(row: HTMLElement) {
   if (p.pointerId !== pointer) return;
   pointer = null;
   if (axis !== 'x') return;
-  delete row.dataset.dir;
   const first = samples[0], velocity = first && p.timeStamp > first.t ? (p.clientX - first.x) / (p.timeStamp - first.t) : 0;
-  const target = dx < 0 ? next : prev, width = row.offsetWidth;
-  const go = target && p.type === 'pointerup' && (Math.abs(dx) > width * .28 || (Math.abs(velocity) > .45 && Math.sign(velocity) === Math.sign(dx) && Math.abs(dx) > 24));
-  if (!go) { place(0, true); return; }
-  place(Math.sign(dx) * width, true);
-  setTimeout(() => { location.href = target.href; }, reduce.matches ? 0 : 160);
+  // Project where a flick would coast to (~180 ms), then settle on the nearest card, at most two away.
+  const projected = dx + velocity * 180;
+  const moved = Math.max(-2, Math.min(2, Math.round(-projected / step())));
+  go(index + (Math.abs(dx) < 10 && Math.abs(velocity) < .3 ? 0 : moved || (Math.abs(velocity) > .45 ? -Math.sign(velocity) : 0)));
  };
- listen(row, 'pointerup', release); listen(row, 'pointercancel', release);
- // A drag is not a tap: swallow the click that follows it.
- listen(row, 'click', e => { if (swiped) { e.preventDefault(); e.stopPropagation(); swiped = false; } });
- // Coming back from the next page (back/forward cache) shows the row in place again.
- listen(window, 'pageshow', () => place(0));
+ listen(viewport, 'pointerup', release); listen(viewport, 'pointercancel', release);
+ // A drag is not a tap: swallow the click that ends it.
+ listen(viewport, 'click', e => { if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; } }, true);
+ if (prevButton) listen(prevButton, 'click', () => go(index - 1));
+ if (nextButton) listen(nextButton, 'click', () => go(index + 1));
+ listen(window, 'resize', () => go(index, false));
+ go(index, false);
 }
 onMounted(() => {
  document.querySelectorAll<HTMLButtonElement>('[data-lightbox]').forEach(button => listen(button, 'click', () => { const image = button.querySelector('img'); if (image) open(image); }));
@@ -166,8 +174,7 @@ onMounted(() => {
  listen(window, 'bytedesk:article', e => { const what = (e as CustomEvent<string>).detail; if (what === 'toc') tocSheet.value?.showModal(); else if (what === 'series') showSeriesContents(); else if (what === 'share') share(); });
  // Between phone and wide layouts the side contents are hidden; the toolbar button opens the same sheet.
  document.querySelectorAll('[data-toc-open]').forEach(button => listen(button, 'click', () => tocSheet.value?.showModal()));
- document.querySelectorAll<HTMLElement>('[data-series-swipe]').forEach(swipeSeries);
- watchScrolled();
+ document.querySelectorAll<HTMLElement>('[data-series-carousel]').forEach(seriesCarousel);
  spy();
 });
 onUnmounted(() => { clearTimeout(toastTimer); cleanups.forEach(fn => fn()); });

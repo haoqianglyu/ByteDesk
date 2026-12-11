@@ -128,7 +128,10 @@ function prepareNavigation() {
 }
 async function finishNavigation() {
  if (cameFrom) { try { history.replaceState({ ...history.state, bytedeskPrev: cameFrom }, ''); } catch {} cameFrom = null; } await nextTick(); restoreSidebarScroll(); }
+// Phones scroll the document: once it has moved, the CSS makes the band under the floating top row solid.
+function markScrolled() { scrollY > 24 ? document.documentElement.setAttribute('data-scrolled', '') : document.documentElement.removeAttribute('data-scrolled'); }
 onMounted(async () => {
+ markScrolled(); window.addEventListener('scroll', markScrolled, { passive: true }); document.addEventListener('astro:after-swap', markScrolled);
  installChunkReloadHandler();
  try {
   wallpaper.value = savedWallpaper(localStorage.getItem('bytedesk-wallpaper'));
@@ -146,7 +149,7 @@ onMounted(async () => {
  await nextTick();
  restoreSidebarScroll();
 });
-onUnmounted(() => { media?.removeEventListener('change', systemChange); window.removeEventListener('keydown', keyboard); window.removeEventListener('pagehide', saveSidebarScroll); document.removeEventListener('pointerdown', outside); document.removeEventListener('astro:before-preparation', noteOrigin); document.removeEventListener('astro:before-swap', prepareNavigation); document.removeEventListener('astro:after-swap', finishNavigation); });
+onUnmounted(() => { window.removeEventListener('scroll', markScrolled); document.removeEventListener('astro:after-swap', markScrolled); media?.removeEventListener('change', systemChange); window.removeEventListener('keydown', keyboard); window.removeEventListener('pagehide', saveSidebarScroll); document.removeEventListener('pointerdown', outside); document.removeEventListener('astro:before-preparation', noteOrigin); document.removeEventListener('astro:before-swap', prepareNavigation); document.removeEventListener('astro:after-swap', finishNavigation); });
 const themeIcon = computed(() => theme.value === 'system' ? 'system' : theme.value === 'dark' ? 'moon' : 'sun');
 const themes = ['light', 'dark', 'system'] as const;
 </script>

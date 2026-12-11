@@ -135,8 +135,8 @@ test('photos use the configured R2 origin, have descriptions and dimensions, and
  for (const page of pages) {
   const html = readFileSync(page, 'utf8');
   for (const match of html.matchAll(/<img\b[^>]*>/g)) {
-   // App icons sit next to the app name inside the same link, so they are decorative there.
-   if (!/class="app-icon"/.test(match[0]) || !/alt=""/.test(match[0])) assert.match(match[0], /alt="[^"]+"/);
+   // App icons and series-carousel thumbnails sit next to their title inside the same link, so they are decorative there.
+   if (!/class="(app-icon|sc-thumb)"/.test(match[0]) || !/alt=""/.test(match[0])) assert.match(match[0], /alt="[^"]+"/);
    assert.match(match[0], /width="\d+"/);
    assert.match(match[0], /height="\d+"/);
    const src = decode(match[0].match(/\bsrc="([^"]+)"/)[1]);

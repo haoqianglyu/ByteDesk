@@ -71,12 +71,14 @@ export const seriesPlannedCount = (series: SeriesDefinition, published: (number 
  Math.max(0, ...series.placeholders.map(item => item.order ?? 0), ...published.map(order => order ?? 0));
 export const seriesUrl = (locale: Locale, id: string) => `/${locale}/series/${id}/`;
 
-export type SeriesSource = { translationKey: string; locale: string; title: string; description?: string; minutes?: number; date: Date; draft?: boolean; series?: string; seriesOrder?: number; seriesChapter?: string };
-export type SeriesPostEntry = { kind: 'post'; key: string; title: string; description?: string; minutes?: number; href: string; position: number; current: boolean };
+export type SeriesSource = { translationKey: string; locale: string; title: string; description?: string; minutes?: number; cover?: string; date: Date; draft?: boolean; series?: string; seriesOrder?: number; seriesChapter?: string };
+export type SeriesPostEntry = { kind: 'post'; key: string; title: string; description?: string; minutes?: number; cover?: string; href: string; position: number; current: boolean };
+/** One card of the end-of-article carousel: every planned slot in order, published or not. */
+export type SeriesSlide = { number: number; title: string; description?: string; cover?: string; href?: string; current: boolean };
 export type SeriesPlaceholderEntry = { kind: 'placeholder'; title: string };
 export type SeriesGroup = { id: string; title?: string; entries: (SeriesPostEntry | SeriesPlaceholderEntry)[] };
 export type SeriesOutline = { series: SeriesDefinition; posts: SeriesPostEntry[]; groups: SeriesGroup[] };
-export type SeriesNavigation = SeriesOutline & { position: number; total: number; /** Planned length (numbered slots), never less than `total`. */ planned: number; current: SeriesPostEntry; previous?: SeriesPostEntry; next?: SeriesPostEntry; /** When there is no published next post: the next planned (ordered) placeholder title. */ upcoming?: string };
+export type SeriesNavigation = SeriesOutline & { position: number; total: number; /** Planned length (numbered slots), never less than `total`. */ planned: number; slides: SeriesSlide[]; /** Slide the carousel opens on: the next part, else the previous one. */ startSlide: number; current: SeriesPostEntry; previous?: SeriesPostEntry; next?: SeriesPostEntry; /** When there is no published next post: the next planned (ordered) placeholder title. */ upcoming?: string };
 
 /** Published posts of one series in one language, ordered by `seriesOrder`, then date, then key. */
 export function seriesMembers<T extends SeriesSource>(posts: T[], id: string, locale: string): T[] {
@@ -92,7 +94,7 @@ export function seriesMembers<T extends SeriesSource>(posts: T[], id: string, lo
  */
 export function seriesOutline(series: SeriesDefinition, posts: SeriesSource[], locale: Locale, href: (key: string) => string, currentKey?: string, memberLocale: string = locale): SeriesOutline {
   const members = seriesMembers(posts, series.id, memberLocale);
-  const entries: SeriesPostEntry[] = members.map((post, index) => ({ kind: 'post', key: post.translationKey, title: post.title, description: post.description, minutes: post.minutes, href: href(post.translationKey), position: index + 1, current: post.translationKey === currentKey }));
+  const entries: SeriesPostEntry[] = members.map((post, index) => ({ kind: 'post', key: post.translationKey, title: post.title, description: post.description, minutes: post.minutes, cover: post.cover, href: href(post.translationKey), position: index + 1, current: post.translationKey === currentKey }));
   const chapterOf = new Map(members.map(post => [post.translationKey, post.seriesChapter]));
   const orderOf = new Map(members.map(post => [post.translationKey, post.seriesOrder]));
   const publishedOrders = new Set(members.map(post => post.seriesOrder));
@@ -123,7 +125,14 @@ export function seriesNavigation(posts: SeriesSource[], current: SeriesSource, l
     : series.placeholders.filter(item => item.order !== undefined && item.order > current.seriesOrder! && !published.has(item.order))
       .sort((a, b) => a.order! - b.order!)[0]?.title[locale];
   const planned = Math.max(seriesPlannedCount(series, [...published]), outline.posts.length);
-  return { ...outline, position: index + 1, total: outline.posts.length, planned, current: outline.posts[index], previous: outline.posts[index - 1], next, upcoming };
+  const members = seriesMembers(posts, series.id, current.locale);
+  const slides: (SeriesSlide & { order: number })[] = [
+    ...outline.posts.map((entry, i) => ({ order: members[i]?.seriesOrder ?? entry.position, number: entry.position, title: entry.title, description: entry.description, cover: entry.cover, href: entry.href, current: entry.current })),
+    ...series.placeholders.filter(item => item.order !== undefined && !published.has(item.order)).map(item => ({ order: item.order!, number: item.order!, title: item.title[locale], current: false })),
+  ].sort((a, b) => a.order - b.order);
+  const now = slides.findIndex(slide => slide.current);
+  const startSlide = now + 1 < slides.length ? now + 1 : Math.max(0, now - 1);
+  return { ...outline, position: index + 1, total: outline.posts.length, planned, slides: slides.map(({ order, ...slide }) => slide), startSlide, current: outline.posts[index], previous: outline.posts[index - 1], next, upcoming };
 }
 
 export const seriesPositionLabel = (template: string, position: number, total?: number) => template.replace('{n}', String(position)).replace('{total}', String(total ?? ''));
