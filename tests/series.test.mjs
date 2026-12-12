@@ -73,8 +73,9 @@ test('series outline groups posts by chapter, keeps placeholders unlinked and co
  const planned = xiaobu.placeholders.filter(p => p.chapter === 'origin');
  assert.deepEqual(origin.slice(1).map(e => e.title), planned.filter(p => ![2, 3].includes(p.order)).map(p => p.title.zh), 'orders 2 and 3 are published (posts b, c), so their placeholders are hidden');
  const upcoming = outline.groups[3].entries;
- assert.deepEqual(upcoming.map(e => e.kind), ['placeholder', 'placeholder', 'placeholder']);
- assert.deepEqual(upcoming.map(e => e.title), ['履带第一次转起来', '一只手把糖放进杯子', '阶段 2：电源上桌、树莓派上线']);
+ const nextPlanned = xiaobu.placeholders.filter(p => p.chapter === 'next');
+ assert.ok(upcoming.every(e => e.kind === 'placeholder'));
+ assert.deepEqual(upcoming.map(e => e.title), nextPlanned.map(p => p.title.zh), 'no next-chapter post is published in this fixture, so every planned title is listed');
  assert.ok(upcoming.every(e => !('href' in e)), 'placeholders are not links');
  assert.deepEqual(outline.groups[4].entries.map(e => e.key), ['c']);
  assert.deepEqual(seriesOutline(xiaobu, posts, 'en', key => `/en/posts/${key}/`).posts, [], 'English outline has no Chinese posts');
