@@ -566,6 +566,20 @@
       "sha256": "4e1cadd1cfe200646c3bd337e1d12e697190f9faa4e14c2f03bf97799f72b713",
       "height": 320,
       "width": 568
+    },
+    {
+      "key": "make/2026/2026-12-12-xiaobu-16/00-cover.jpg",
+      "bytes": 84818,
+      "sha256": "2e41ac44f61ade899f63bad5bb9ec87afeda1bca6f01fc2a54ade2e1c4be8c6b",
+      "height": 720,
+      "width": 1280
+    },
+    {
+      "key": "make/2026/2026-12-12-xiaobu-16/02-bridge-strings.jpg",
+      "bytes": 173333,
+      "sha256": "6050b2e72bf3eb2ffe64a75e3ca75777e7979e4dcb95cc9beb0109f8cc4db6a6",
+      "height": 1400,
+      "width": 700
     }
   ],
   "publicBaseUrl": "https://img.haoqianglyu.com",
