@@ -538,6 +538,34 @@
       "sha256": "7f1758950e02989e707b50f64539a494a99bf8fe9d3012f96e88bd7f0c99c1a8",
       "height": 2103,
       "width": 968
+    },
+    {
+      "key": "make/2026/2026-12-11-xiaobu-15/00-cover.jpg",
+      "bytes": 184244,
+      "sha256": "6ae2edbdcd0085023696d81c4bde3e654fef89128a49b28ac89cff3837dd667d",
+      "height": 1400,
+      "width": 1050
+    },
+    {
+      "key": "make/2026/2026-12-11-xiaobu-15/01-flange-screws.jpg",
+      "bytes": 264512,
+      "sha256": "d0bac40fb6aca29e11000a29fc981c64a9a51d9eca92d19514951b1bcafa2e38",
+      "height": 1099,
+      "width": 1816
+    },
+    {
+      "key": "make/2026/2026-12-11-xiaobu-15/02-power.jpg",
+      "bytes": 347546,
+      "sha256": "c604d3391e46d134e5f7f78f120d2df316ec9ff0c5a695ee2d14d94ebb748558",
+      "height": 1200,
+      "width": 1816
+    },
+    {
+      "key": "make/2026/2026-12-11-xiaobu-15/03-first-run-poster.jpg",
+      "bytes": 27195,
+      "sha256": "4e1cadd1cfe200646c3bd337e1d12e697190f9faa4e14c2f03bf97799f72b713",
+      "height": 320,
+      "width": 568
     }
   ],
   "publicBaseUrl": "https://img.haoqianglyu.com",

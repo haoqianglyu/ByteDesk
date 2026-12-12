@@ -39,7 +39,7 @@ export const seriesDefinitions: SeriesDefinition[] = [
       { id: 'origin', title: { zh: '第一章 起因与设计', en: 'Chapter 1 · Origins and design' } },
       { id: 'plan', title: { zh: '第二章 计划与采购', en: 'Chapter 2 · Planning and parts' } },
       { id: 'print', title: { zh: '第三章 打印与公差', en: 'Chapter 3 · Printing and tolerances' } },
-      { id: 'next', title: { zh: '第四章 往后（还没写）', en: 'Chapter 4 · What comes next (not written yet)' } },
+      { id: 'next', title: { zh: '第四章 装起来，动起来', en: 'Chapter 4 · Putting it together and making it move' } },
     ],
     placeholders: [
       { chapter: 'origin', order: 2, title: { zh: '三个半小时，我把瓦力改没了', en: 'Three and a half hours, and WALL-E was gone' } },
@@ -55,7 +55,7 @@ export const seriesDefinitions: SeriesDefinition[] = [
       { chapter: 'print', order: 12, title: { zh: '一块试片，七个尺寸', en: 'One test coupon, seven sizes' } },
       { chapter: 'print', order: 13, title: { zh: '第一次用烙铁压铜螺母，和一晚上的拉丝', en: 'First heat-set inserts, and a night of stringing' } },
       { chapter: 'print', order: 14, title: { zh: '番外：错题本，我和两个 AI 各错了几回', en: 'Extra: the mistake log (me and two AIs)' } },
-      { chapter: 'next', title: { zh: '履带第一次转起来', en: 'The tracks turn for the first time' } },
+      { chapter: 'next', order: 15, title: { zh: '履带第一次转起来', en: 'The tracks turn for the first time' } },
       { chapter: 'next', title: { zh: '一只手把糖放进杯子', en: 'One hand drops a sweet into a cup' } },
       { chapter: 'next', title: { zh: '阶段 2：电源上桌、树莓派上线', en: 'Stage 2: power on the bench, Raspberry Pi online' } },
     ],

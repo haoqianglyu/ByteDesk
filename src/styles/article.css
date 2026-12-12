@@ -65,6 +65,7 @@
 .prose img{display:block;width:auto;max-width:100%;height:auto;max-height:min(78vh,48rem);margin:0 auto;border-radius:var(--r-md);background:var(--surface-raised);box-shadow:0 0 0 1px var(--hairline);cursor:zoom-in}
 .prose figure{border-radius:var(--r-md);overflow:hidden;background:var(--surface-raised);box-shadow:inset 0 0 0 1px var(--hairline)}
 .prose figure img{border-radius:0;box-shadow:none;width:100%}
+.prose video{display:block;width:100%;height:auto;max-height:min(78vh,48rem);margin:0 auto;border-radius:var(--r-md);background:#000;box-shadow:0 0 0 1px var(--hairline)}
 .prose figcaption{font-size:var(--fs-foot);line-height:1.6;color:var(--text-3);padding:.7rem 1rem .8rem;text-align:left}
 .prose hr{border:0;height:1px;background:var(--hairline);margin-block:2.4em}
 .prose table{width:100%;border-collapse:separate;border-spacing:0;font-size:var(--fs-sub);line-height:1.6;text-align:left;background:var(--surface-raised);border-radius:var(--r-md);overflow:hidden;box-shadow:inset 0 0 0 1px var(--hairline);font-variant-numeric:tabular-nums}
