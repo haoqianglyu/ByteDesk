@@ -622,6 +622,41 @@
       "sha256": "aa460c6144faca78f9447660beecae518bc1ab0425babe4005aa80b14a5123bb",
       "height": 1233,
       "width": 1400
+    },
+    {
+      "key": "make/2026/2026-12-13-xiaobu-18/00-cover.jpg",
+      "bytes": 144040,
+      "sha256": "ae9119845db1f451316a6693313dde91293260787b61615e803ebf61b26eaf05",
+      "height": 1400,
+      "width": 1050
+    },
+    {
+      "key": "make/2026/2026-12-13-xiaobu-18/01-palm-step.jpg",
+      "bytes": 138509,
+      "sha256": "423b416557554ab15f1e086529ffd809345cf1eed5641bef8a39c388d0e1ad21",
+      "height": 1400,
+      "width": 1050
+    },
+    {
+      "key": "make/2026/2026-12-13-xiaobu-18/02-screw-too-long.jpg",
+      "bytes": 162577,
+      "sha256": "4c3bbbeac5518a65e040b67dc094b5c393bb9b8d0f4dfbddf531404e5ae7bef8",
+      "height": 1400,
+      "width": 1050
+    },
+    {
+      "key": "make/2026/2026-12-13-xiaobu-18/03-link-jam.jpg",
+      "bytes": 149866,
+      "sha256": "b422df7c296acaaf1c426fac149a1de8042d994fe6806373e05660181cb76490",
+      "height": 1400,
+      "width": 1050
+    },
+    {
+      "key": "make/2026/2026-12-13-xiaobu-18/04-horns.jpg",
+      "bytes": 251274,
+      "sha256": "ef596ca95febc1ae9735e69ac4b40117fa075c26d3125ab3488fa7c65e866c26",
+      "height": 1200,
+      "width": 1600
     }
   ],
   "publicBaseUrl": "https://img.haoqianglyu.com",
