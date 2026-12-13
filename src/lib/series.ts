@@ -57,6 +57,7 @@ export const seriesDefinitions: SeriesDefinition[] = [
       { chapter: 'print', order: 14, title: { zh: '番外：错题本，我和两个 AI 各错了几回', en: 'Extra: the mistake log (me and two AIs)' } },
       { chapter: 'next', order: 15, title: { zh: '履带第一次转起来', en: 'The tracks turn for the first time' } },
       { chapter: 'next', order: 16, title: { zh: '手臂大件打出来了，背面一块拉丝', en: 'The big arm parts are printed, with one stringy patch' } },
+      { chapter: 'next', order: 17, title: { zh: '四个舵机改号，小臂打了三版', en: 'Four servos renumbered, a forearm printed three times' } },
       { chapter: 'next', title: { zh: '一只手把糖放进杯子', en: 'One hand drops a sweet into a cup' } },
       { chapter: 'next', title: { zh: '阶段 2：电源上桌、树莓派上线', en: 'Stage 2: power on the bench, Raspberry Pi online' } },
     ],

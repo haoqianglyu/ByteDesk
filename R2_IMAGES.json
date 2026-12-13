@@ -580,6 +580,48 @@
       "sha256": "6050b2e72bf3eb2ffe64a75e3ca75777e7979e4dcb95cc9beb0109f8cc4db6a6",
       "height": 1400,
       "width": 700
+    },
+    {
+      "key": "make/2026/2026-12-12-xiaobu-17/00-cover.jpg",
+      "bytes": 125958,
+      "sha256": "158071146c741ab3445e71a0f56181290ee9208e6e1044a46259da378ac1bb94",
+      "height": 1200,
+      "width": 1600
+    },
+    {
+      "key": "make/2026/2026-12-12-xiaobu-17/02-plug-vs-hole.jpg",
+      "bytes": 150878,
+      "sha256": "19b647f56990458ffafd5b4fc87bc35e436c842c79914fb7dcc2d2b025660d03",
+      "height": 1400,
+      "width": 1050
+    },
+    {
+      "key": "make/2026/2026-12-12-xiaobu-17/03-sc09-lead.jpg",
+      "bytes": 150741,
+      "sha256": "1087ca2d8334416817d3bdfc656c854ced4e3b9226672807cc3ad00ccf88c89c",
+      "height": 1400,
+      "width": 1050
+    },
+    {
+      "key": "make/2026/2026-12-12-xiaobu-17/05-forearm-v3.jpg",
+      "bytes": 238458,
+      "sha256": "dccd2796b8208af822a0d3e39ffb27f41d814c608841b805602684b2059967b5",
+      "height": 1200,
+      "width": 1600
+    },
+    {
+      "key": "make/2026/2026-12-12-xiaobu-17/04-forearm-v3-diagram.png",
+      "bytes": 238835,
+      "sha256": "284d359e37e366bc3e68c005c3dfc70debbca06a36e445ce0a9d773c44227102",
+      "width": 1074,
+      "height": 1296
+    },
+    {
+      "key": "make/2026/2026-12-12-xiaobu-17/01-dps-6v.jpg",
+      "bytes": 436548,
+      "sha256": "aa460c6144faca78f9447660beecae518bc1ab0425babe4005aa80b14a5123bb",
+      "height": 1233,
+      "width": 1400
     }
   ],
   "publicBaseUrl": "https://img.haoqianglyu.com",
