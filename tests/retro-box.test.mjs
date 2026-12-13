@@ -54,8 +54,8 @@ test('every series post that has a retro quote gets the card', () => {
 });
 
 // The built page lists the card in its table of contents once, with an id no slugged heading can take.
-test('built pages link the card from the table of contents exactly when it exists', { skip: !existsSync('dist/zh/posts/xiaobu-diary-03/index.html') }, () => {
- const page = readFileSync('dist/zh/posts/xiaobu-diary-03/index.html', 'utf8');
+test('built pages link the card from the table of contents exactly when it exists', { skip: !existsSync('dist/zh/posts/xiaobu-diary-01/index.html') }, () => {
+ const page = readFileSync('dist/zh/posts/xiaobu-diary-01/index.html', 'utf8');
  assert.equal(page.match(/id="Retro"/g)?.length, 1);
  assert.equal(page.match(/<nav><a [^]*?<\/nav>/)?.[0].match(/href="#Retro"/g)?.length, 1);
  assert.doesNotMatch(readFileSync('dist/en/posts/a-desktop-in-vue/index.html', 'utf8'), /#Retro/);

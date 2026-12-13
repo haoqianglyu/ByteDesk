@@ -1,11 +1,11 @@
 ---
-title: "小布同学 16｜右手臂装到一半：小臂打了三版，夹爪返工"
+title: "小布同学 06｜右手臂装到一半：小臂打了三版，夹爪返工"
 description: "右手臂零件打完开装。小臂出线口错了两次，第三版才装上；夹爪零件之间一点余量都没留，停下来定了新规矩：除了必须卡紧的地方，处处留余量。"
 locale: "zh"
 translationKey: "xiaobu-diary-16"
 category: "make"
 series: "xiaobu"
-seriesOrder: 16
+seriesOrder: 6
 seriesChapter: "next"
 date: "2026-12-12"
 tags: ["小布同学", "机器人", "3D打印", "舵机"]
