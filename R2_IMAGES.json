@@ -657,6 +657,27 @@
       "sha256": "ef596ca95febc1ae9735e69ac4b40117fa075c26d3125ab3488fa7c65e866c26",
       "height": 1200,
       "width": 1600
+    },
+    {
+      "key": "make/2026/2026-12-13-xiaobu-19/00-cover.jpg",
+      "bytes": 247447,
+      "sha256": "17c639351c4b4dbc831c84329a848ac5bb201f160568f812f8951e3ac630dc15",
+      "height": 1200,
+      "width": 1600
+    },
+    {
+      "key": "make/2026/2026-12-13-xiaobu-19/00-poster.jpg",
+      "bytes": 99615,
+      "sha256": "acca2f7152e8631f114da9c97c8391ef84e45a0beee7723ad5dce952137445aa",
+      "height": 720,
+      "width": 1280
+    },
+    {
+      "key": "make/2026/2026-12-13-xiaobu-19/02-top-view.jpg",
+      "bytes": 258985,
+      "sha256": "baeb33345042229bdee0da10a8f9c0dcba47225012c3555397c5098b02e49226",
+      "height": 1600,
+      "width": 996
     }
   ],
   "publicBaseUrl": "https://img.haoqianglyu.com",

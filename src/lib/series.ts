@@ -47,6 +47,7 @@ export const seriesDefinitions: SeriesDefinition[] = [
       { chapter: 'print', order: 4, title: { zh: '一块试片定尺寸，烙铁压铜螺母', en: 'A test coupon sets the sizes; first heat-set inserts' } },
       { chapter: 'next', order: 5, title: { zh: '履带第一次转起来', en: 'The tracks turn for the first time' } },
       { chapter: 'next', order: 6, title: { zh: '右手臂装到一半：小臂打了三版，夹爪返工', en: 'Right arm half built: three forearms and a gripper redo' } },
+      { chapter: 'next', order: 7, title: { zh: '右手臂装完，第一次整只动起来', en: 'Right arm finished, moving as a whole for the first time' } },
       { chapter: 'next', title: { zh: '一只手把糖放进杯子', en: 'One hand drops a sweet into a cup' } },
       { chapter: 'next', title: { zh: '阶段 2：电源上桌、树莓派上线', en: 'Stage 2: power on the bench, Raspberry Pi online' } },
     ],
