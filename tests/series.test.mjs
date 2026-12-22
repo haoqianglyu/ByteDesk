@@ -14,7 +14,7 @@ const decode = s => s.replaceAll('&#39;', "'").replaceAll('&quot;', '"').replace
 const xiaobu = seriesById('xiaobu');
 
 test('things being made come from their files, latest first, and a mistake names the file', () => {
- assert.deepEqual(seriesDefinitions.map(series => series.id).sort(), readdirSync('src/content/making').map(name => name.replace('.json', '')).sort());
+ assert.deepEqual(seriesDefinitions.map(series => series.id).sort(), readdirSync('src/content/making').filter(name => name.endsWith('.json')).map(name => name.replace('.json', '')).sort());
  assert.equal(xiaobu.name.zh, '小布同学'); assert.equal(xiaobu.title.en, 'Xiaobu Build Diary');
  const all = readMaking(['src/content/making', 'tests/placeholder/making'], makingSchema);
  assert.equal(all.length, seriesDefinitions.length + 3);

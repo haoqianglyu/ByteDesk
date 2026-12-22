@@ -95,7 +95,7 @@ main{flex:1 0 auto}
 .rows.trips{scroll-margin-top:3rem}
 .rows.none::before{display:none}
 .rows>li{position:relative;min-height:var(--gap);padding-bottom:1.25rem}
-.rows h2{font-size:var(--fs-t);line-height:var(--line)}
+.rows h2{font-size:var(--fs-t);overflow-wrap:anywhere;line-height:var(--line)}
 .rows .summary{margin-top:calc(var(--gap)/21);font-size:var(--fs-s);line-height:1.7143;color:var(--text-2);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .rows .places{margin-top:.25rem;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rows.dense>li{height:var(--gap);padding-bottom:0}
