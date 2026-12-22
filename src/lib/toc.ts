@@ -25,3 +25,11 @@ export function currentSection(tops: number[], y: number, max: number, height: n
  while (index >= 0 && tops[index]! > line + .5) index--;
  return index;
 }
+
+/**
+ * Scrolling down never steps back and scrolling up never steps forward, even when the page grows meanwhile (the
+ * comments load near the end). `moved` is how far the page went; 0 means something else changed, so nothing is held.
+ */
+export function follow(index: number, current: number, moved: number): number {
+ return moved > 0 ? Math.max(index, current) : moved < 0 ? Math.min(index, current) : index;
+}

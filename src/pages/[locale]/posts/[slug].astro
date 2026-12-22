@@ -50,7 +50,7 @@ const drawRoute = routeFitsScale(data.route), tight = !routeFitsPhone(data.route
     </header>
     {missing && <aside class="notice">{locale === 'en' ? t.missing : '这篇内容暂时没有中文译文，以下展示英文原文。'}<a href={postUrl(data.locale, data.translationKey)}>{locale === 'en' ? t.missingLink : '查看英文原文'}</a></aside>}
     <div class="prose" lang={lang} data-prose data-copy={t.copy} data-copied={t.copied} data-copy-failed={t.copyFailed}><Content/></div>
-    {sections.length > 1 && <aside class="toc"><nav aria-label={t.toc}><p>{t.toc}</p><ul lang={lang}>{sections.map(item => <li><a href={`#${item.slug}`} data-text={item.text}><span>{item.text}</span></a></li>)}</ul></nav></aside>}
+    {sections.length > 1 && <aside class="toc"><nav aria-label={t.toc}><p>{t.toc}</p><ul lang={lang}>{sections.map(item => <li><a href={`#${item.slug}`}>{item.text}</a></li>)}</ul></nav></aside>}
    </div>
    {data.tags.length > 0 && <p class="tags" aria-label={t.tags} lang={lang}>{data.tags.map(tag => <a href={`${categoryHref(locale, data.category)}?tag=${encodeURIComponent(tag)}`}>{tag}</a>)}</p>}
    {series && <nav class="pager" aria-label={t.seriesPager}>

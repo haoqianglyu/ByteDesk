@@ -75,12 +75,10 @@
  .toc nav{position:sticky;top:1.5rem;max-height:calc(100vh - 3rem);overflow-y:auto;margin-left:-1.5rem;padding-left:1.5rem}
  .toc p{line-height:2.5rem;color:var(--text-3)}
  .toc ul{margin-top:-.3125rem}
- .toc a{display:grid;position:relative;padding:.3125rem 0;color:var(--text-2)}
- /* A hidden bold copy holds the space, so nothing moves or wraps anew when a section becomes current. */
- .toc a span,.toc a::after{grid-area:1/1;min-width:0;overflow-wrap:anywhere}
- .toc a::after{content:attr(data-text);font-weight:600;visibility:hidden}
+ .toc a{display:block;position:relative;padding:.3125rem 0;color:var(--text-2)}
  .toc a::before{content:"";position:absolute;left:-1.5rem;top:.9375rem;width:var(--tick);height:1px;background:var(--text-1);transform:scaleX(0);transform-origin:left}
- .toc a[aria-current]{color:var(--text-1);font-weight:600}
+ /* Thickened with an outline, not a heavier font: that is wider, so words would shift and wrap at other places. */
+ .toc a[aria-current]{color:var(--text-1);-webkit-text-stroke:.035em currentColor}
  .toc a[aria-current]::before{transform:none}
  @media (prefers-reduced-motion:no-preference){.toc a{transition:color var(--dur-hover) var(--ease-out)}.toc a::before{transition:transform var(--dur-hover) var(--ease-out)}}
 }

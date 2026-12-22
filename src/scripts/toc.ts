@@ -1,5 +1,5 @@
 // Article contents: marks the section being read. Without this script the list is plain links.
-import { currentSection } from '../lib/toc';
+import { currentSection, follow } from '../lib/toc';
 
 const nav = document.querySelector<HTMLElement>('.toc nav');
 const items = [...(nav?.querySelectorAll<HTMLAnchorElement>('a') ?? [])].flatMap(link => {
@@ -8,7 +8,7 @@ const items = [...(nav?.querySelectorAll<HTMLAnchorElement>('a') ?? [])].flatMap
 });
 if (nav && items.length) {
  const top = (element: HTMLElement) => element.getBoundingClientRect().top;
- let current = -1, frame = 0;
+ let current = -1, frame = 0, lastY = scrollY, resized = false;
  // The section someone jumped to stays current until the page moves, even when the next heading is close behind it or
  // the page is too short to bring it to the top.
  let jumped: { index: number; top: number } | undefined;
@@ -17,16 +17,23 @@ if (nav && items.length) {
   if (!nav!.offsetHeight) return; // Narrow windows have no contents list.
   const root = document.documentElement;
   if (jumped && Math.abs(top(items[jumped.index]!.heading) - jumped.top) > 2) jumped = undefined;
-  mark(jumped?.index ?? currentSection(items.map(item => top(item.heading)), scrollY, root.scrollHeight - innerHeight, innerHeight));
+  const moved = resized ? 0 : scrollY - lastY;
+  lastY = scrollY;
+  mark(jumped?.index ?? follow(currentSection(items.map(item => top(item.heading)), scrollY, root.scrollHeight - innerHeight, innerHeight), current, moved));
+  if (resized) { resized = false; reveal(); }
  }
  function mark(index: number) {
   if (index === current) return;
   items[current]?.link.removeAttribute('aria-current');
   current = index;
   const link = items[index]?.link;
+  link?.setAttribute('aria-current', 'location');
+  reveal();
+ }
+ /** A list taller than the window scrolls by itself, never the page, and shows a neighbour on either side. */
+ function reveal() {
+  const link = items[current]?.link;
   if (!link) { nav!.scrollTop = 0; return; }
-  link.setAttribute('aria-current', 'location');
-  // A list taller than the window scrolls by itself, never the page, and shows a neighbour on either side.
   const start = link.getBoundingClientRect().top - nav!.getBoundingClientRect().top + nav!.scrollTop, room = 2 * link.offsetHeight;
   if (start - room < nav!.scrollTop) nav!.scrollTop = start - room;
   else if (start + link.offsetHeight + room > nav!.scrollTop + nav!.clientHeight) nav!.scrollTop = start + link.offsetHeight + room - nav!.clientHeight;
@@ -46,7 +53,7 @@ if (nav && items.length) {
  }
 
  addEventListener('scroll', schedule, { passive: true });
- addEventListener('resize', schedule);
+ addEventListener('resize', () => { resized = true; schedule(); });
  addEventListener('hashchange', () => requestAnimationFrame(landed));
  // The same link again changes no address, but does move the page.
  document.addEventListener('click', event => { if ((event.target as Element).closest('a[href^="#"]')) requestAnimationFrame(landed); });

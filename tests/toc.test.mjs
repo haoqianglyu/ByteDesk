@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { currentSection, READING_LINE } from '../src/lib/toc.ts';
+import { currentSection, follow, READING_LINE } from '../src/lib/toc.ts';
 import { posts } from './posts.mjs';
 
 /** A page: heading positions from its top, its length and the window height. */
@@ -42,11 +42,25 @@ test('the end of the page may bounce past its limits', () => {
  assert.equal(at(max + 80), 2); assert.equal(at(-80), -1);
 });
 
+test('the page growing at its end never moves the mark backwards while scrolling down', () => {
+ // xiaobu-diary-15 in a tall window: the comments add 305px once they are near.
+ const heads = [500, 1300, 1900, 2200, 2500], height = 1400;
+ let current = -1, seen = [];
+ for (let y = 0, last = 0; y <= 1700; y += 20) {
+  const length = y > 900 ? 3105 : 2800;
+  current = follow(page(heads, length, height).at(Math.min(y, length - height)), current, y - last); last = y;
+  seen.push(current);
+ }
+ assert.deepEqual(seen, [...seen].sort((a, b) => a - b));
+ assert.equal(seen.at(-1), 4);
+ assert.equal(follow(5, 3, -10), 3, 'nor forwards while scrolling up');
+ assert.equal(follow(2, 4, 0), 2, 'a resize starts afresh');
+});
+
 test('contents are plain links in the HTML and nothing is marked before the script runs', () => {
  for (const post of posts) {
   const toc = readFileSync(`dist/${post.locale}/posts/${post.key}/index.html`, 'utf8').match(/<aside class="toc">[\s\S]*?<\/aside>/)?.[0];
   if (!toc) continue;
   assert.doesNotMatch(toc, /aria-current/);
-  for (const [, text, shown] of toc.matchAll(/<a href="#[^"]+" data-text="([^"]*)"><span>([^<]*)<\/span>/g)) assert.equal(text, shown.replaceAll('"', '&quot;'));
  }
 });
