@@ -10,11 +10,13 @@ export const maxZoom = width => Math.max(2, MAX_WIDTH / width);
 
 const between = (/** @type {number} */ n, /** @type {number} */ low, /** @type {number} */ high) => Math.min(high, Math.max(low, n));
 /** @param {View} view @returns {View} */
-export const clamp = ({ k, x, y }) => k <= 1.02 ? WHOLE : { k, x: between(x, 0, 1 - 1 / k), y: between(y, 0, 1 - 1 / k) };
+export const clamp = ({ k, x, y }) => k <= 1 ? WHOLE : { k, x: between(x, 0, 1 - 1 / k), y: between(y, 0, 1 - 1 / k) };
 
 /** Zooms to `k` and keeps the place at (px, py) of the frame where it is. @param {View} view @param {number} k @param {number} max */
 export function zoomAt({ k: from, x, y }, k, max, px = .5, py = .5) {
   const to = between(k, 1, max);
+  // Zooming out ends at the whole map; zooming in may start as slowly as fingers do.
+  if (to < from && to < 1.02) return WHOLE;
   return clamp({ k: to, x: x + px / from - px / to, y: y + py / from - py / to });
 }
 

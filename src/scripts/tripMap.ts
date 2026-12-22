@@ -13,7 +13,7 @@ function start(map: HTMLElement) {
  const [, , mapWidth, mapHeight] = svg.getAttribute('viewBox')!.split(' ').map(Number) as [number, number, number, number];
  const phone = matchMedia('(max-width:679.98px)'), still = matchMedia('(prefers-reduced-motion:reduce)');
  const STEP = 2.5;
- let view: View = WHOLE, laidOut = 0;
+ let view: View = WHOLE, laidOut = 0, places: { x: number; y: number }[] = [], placing = false;
  const zoomed = () => view.k > 1;
  const max = () => maxZoom(frame.clientWidth);
 
@@ -43,23 +43,37 @@ function start(map: HTMLElement) {
  function layOut() {
   const width = (phone.matches ? 320 : 640) * view.k;
   const dots = layoutDots(data.cities, width, width * mapHeight / mapWidth, { apart: phone.matches ? 25 : 0, more: (name, n) => data.cluster.replace('{name}', name).replace('{n}', String(n - data.others)) });
-  const before = document.activeElement instanceof HTMLElement && live.contains(document.activeElement) ? document.activeElement.dataset.cities : undefined;
-  live.replaceChildren(...dots.map(dot => {
-   const { href, label, lang, number } = dotLink(dot, data.trips, data.text), link = document.createElement('a');
+  // Links are used again and never removed: a finger that rests on one would no longer be reported.
+  while (live.children.length < dots.length) {
+   const link = document.createElement('a');
+   link.append(document.createElement('b'), document.createElement('span')); live.append(link);
+  }
+  places = dots.map(({ left, top }) => ({ x: left, y: top }));
+  [...live.children as HTMLCollectionOf<HTMLAnchorElement>].forEach((link, i) => {
+   const dot = dots[i];
+   link.hidden = !dot;
+   if (!dot) return;
+   const { href, label, lang, number } = dotLink(dot, data.trips, data.text);
    link.href = href; link.className = dot.shown ? dot.side : `${dot.side} quiet`; link.setAttribute('aria-label', label);
-   if (lang) link.lang = lang;
+   link.lang = lang ?? ''; if (!lang) link.removeAttribute('lang');
    link.dataset.trips = dot.trips.join(' '); link.dataset.cities = JSON.stringify(dot.cities);
-   link.style.cssText = `left:${dot.left * view.k * 100}%;top:${dot.top * view.k * 100}%;--dot:${dot.r / 8}rem;--hit:${dot.hit / 16}rem`;
-   const point = document.createElement('b'), name = document.createElement('span');
-   point.textContent = number; name.textContent = dot.name; link.append(point, name);
-   return link;
-  }));
+   link.style.setProperty('--dot', `${dot.r / 8}rem`); link.style.setProperty('--hit', `${dot.hit / 16}rem`);
+   link.firstElementChild!.textContent = number; link.lastElementChild!.textContent = dot.name;
+  });
   laidOut = view.k;
-  // A focused dot may have come apart or joined another: stay on the one with its first city.
-  if (before) focusCity((JSON.parse(before) as string[])[0]!);
-  mark(lit);
  }
- const focusCity = (city: string) => [...live.children].find((link): link is HTMLElement => (JSON.parse((link as HTMLElement).dataset.cities!) as string[]).includes(city))?.focus({ preventScroll: true });
+ /** Puts the dots where they are now. Those out of view wait unseen at the edge, so that focusing one does not scroll the page. */
+ function place() {
+  const { k, x, y } = view, edge = .1;
+  places.forEach((at, i) => {
+   const link = live.children[i] as HTMLElement, left = (at.x - x) * k, top = (at.y - y) * k;
+   const away = left < -edge || left > 1 + edge || top < -edge || top > 1 + edge;
+   link.classList.toggle('away', away);
+   link.style.left = `${(away ? Math.min(1, Math.max(0, left)) : left) * 100}%`; link.style.top = `${(away ? Math.min(1, Math.max(0, top)) : top) * 100}%`;
+  });
+ }
+ const citiesOf = (link: HTMLElement) => JSON.parse(link.dataset.cities!) as string[];
+ const focusedDot = () => frame.contains(document.activeElement) ? dotAt(document.activeElement) : null;
 
  const coarse = land.getAttribute('d')!;
  let fine: string | undefined, loading = false;
@@ -74,15 +88,21 @@ function start(map: HTMLElement) {
  }
 
  function draw() {
-  const { k, x, y } = view, on = zoomed();
+  const { k, x, y } = view, on = zoomed(), focused = focusedDot(), city = focused && citiesOf(focused)[0];
   frame.classList.toggle('zoomed', on);
   live.hidden = !on;
   svg.setAttribute('viewBox', `${x * mapWidth} ${y * mapHeight} ${mapWidth / k} ${mapHeight / k}`);
   const coast = k >= 1.5 && fine || coarse;
   if (land.getAttribute('d') !== coast) land.setAttribute('d', coast);
-  if (on && laidOut !== k) layOut();
-  if (!on && laidOut) { live.replaceChildren(); laidOut = 0; mark(lit); }
-  live.style.transform = `translate(${-x * k * 100}%,${-y * k * 100}%)`;
+  const changed = on ? laidOut !== k : laidOut > 0;
+  if (on && changed) layOut();
+  if (on) place(); else laidOut = 0;
+  if (changed) {
+   // A focused dot may have come apart, joined another or moved between the two layers: stay on the one with its city.
+   const next = city && [...frame.querySelectorAll<HTMLElement>('a[data-cities]')].find(link => link.offsetParent && citiesOf(link).includes(city));
+   if (next && next !== document.activeElement) { placing = true; next.focus({ preventScroll: true }); placing = false; }
+   if (next) markDot(next); else mark(lit?.dot ? undefined : lit);
+  }
   if (!on && document.activeElement === reset) minus.focus({ preventScroll: true });
   reset.hidden = !on;
   minus.setAttribute('aria-disabled', String(!on));
@@ -90,11 +110,12 @@ function start(map: HTMLElement) {
   if (on) void loadCoast();
  }
 
- let frameId = 0;
- function show(next: View) { cancelAnimationFrame(frameId); view = next; draw(); }
+ let frameId = 0, goal: View | undefined;
+ function show(next: View) { cancelAnimationFrame(frameId); goal = undefined; view = next; draw(); }
  function glide(to: View) {
   cancelAnimationFrame(frameId);
   if (still.matches) return show(to);
+  goal = to;
   const from = view, began = performance.now();
   const step = (now: number) => {
    const t = Math.min(1, Math.max(0, (now - began) / 220)), eased = 1 - (1 - t) ** 3;
@@ -103,12 +124,17 @@ function start(map: HTMLElement) {
    const part = to.k === from.k ? eased : (1 / from.k - 1 / k) / (1 / from.k - 1 / to.k);
    view = t === 1 ? to : { k, x: from.x + (to.x - from.x) * part, y: from.y + (to.y - from.y) * part };
    draw();
-   if (t < 1) frameId = requestAnimationFrame(step);
+   if (t < 1) frameId = requestAnimationFrame(step); else goal = undefined;
   };
   frameId = requestAnimationFrame(step);
  }
 
- const zoomIn = () => glide(zoomToward(view, view.k * STEP, max(), data.cities)), zoomOut = () => glide(zoomAt(view, view.k / STEP, max()));
+ // Counted from where a running animation ends, so quick presses add up. A focused dot stays in view.
+ function zoomIn() {
+  const from = goal ?? view, focused = focusedDot(), city = focused && citiesOf(focused)[0];
+  glide(zoomToward(from, from.k * STEP, max(), city ? data.cities.filter(({ name }) => name === city) : data.cities));
+ }
+ const zoomOut = () => { const from = goal ?? view; glide(zoomAt(from, from.k / STEP, max())); };
  plus.addEventListener('click', zoomIn);
  minus.addEventListener('click', zoomOut);
  reset.addEventListener('click', () => glide(WHOLE));
@@ -119,17 +145,18 @@ function start(map: HTMLElement) {
   if (event.key === '+' || event.key === '=') zoomIn();
   else if (event.key === '-') zoomOut();
   else if (event.key === '0') glide(WHOLE);
-  else if (move && zoomed()) glide(panBy(view, move[0]!, move[1]!));
+  else if (move && zoomed()) glide(panBy(goal ?? view, move[0]!, move[1]!));
   else return;
   event.preventDefault();
  });
  // Tabbing to a dot outside the view brings it in.
  live.addEventListener('focusin', event => {
-  const link = dotAt(event.target);
-  if (!link?.matches(':focus-visible')) return;
-  const place = { x: parseFloat(link.style.left) / 100 / laidOut, y: parseFloat(link.style.top) / 100 / laidOut };
-  if (!inView(place, view)) show(centreOn(view, place));
+  const link = dotAt(event.target), at = link && places[[...live.children].indexOf(link)];
+  if (placing || !at || !link.matches(':focus-visible')) return;
+  if (!inView(at, view)) show(centreOn(view, at));
  });
+ // Older browsers without overflow: clip may still scroll inside the frame.
+ frame.addEventListener('scroll', () => { frame.scrollLeft = frame.scrollTop = 0; });
 
  /** Position in the frame, 0 to 1. */
  function at(x: number, y: number): [number, number] {
@@ -140,25 +167,26 @@ function start(map: HTMLElement) {
  // A plain wheel scrolls the page. A trackpad pinch arrives as a wheel with ctrlKey.
  frame.addEventListener('wheel', event => {
   if (!event.ctrlKey && !event.metaKey) return;
-  event.preventDefault();
+  event.preventDefault(); clearTimeout(opening);
   const delta = Math.max(-25, Math.min(25, event.deltaY * (event.deltaMode ? 16 : 1)));
   show(zoomAt(view, view.k * Math.exp(-delta * .01), max(), ...at(event.clientX, event.clientY)));
  }, { passive: false });
  // Safari on the Mac has its own events for the pinch. On an iPhone they come with touches, which are handled below.
- let pinchFrom = 1, touching = false;
+ let pinchFrom = 1, opening = 0;
+ const touching = new Set<number>();
  type Pinch = UIEvent & { scale: number; clientX: number; clientY: number };
- frame.addEventListener('gesturestart', event => { event.preventDefault(); pinchFrom = view.k; });
+ frame.addEventListener('gesturestart', event => { event.preventDefault(); clearTimeout(opening); pinchFrom = view.k; });
  frame.addEventListener('gesturechange', event => {
   event.preventDefault();
   const { scale, clientX, clientY } = event as Pinch;
-  if (!touching) show(zoomAt(view, pinchFrom * scale, max(), ...at(clientX, clientY)));
+  if (!touching.size) show(zoomAt(view, pinchFrom * scale, max(), ...at(clientX, clientY)));
  });
 
  // Mouse: hold and drag.
  let held: { x: number; y: number; moved: boolean } | undefined, dragged = false;
  frame.addEventListener('dragstart', event => event.preventDefault());
  frame.addEventListener('pointerdown', event => {
-  dragged = false;
+  dragged = false; clearTimeout(opening);
   if (event.pointerType !== 'touch' && event.button === 0 && zoomed()) held = { x: event.clientX, y: event.clientY, moved: false };
  });
  addEventListener('pointermove', event => {
@@ -171,22 +199,28 @@ function start(map: HTMLElement) {
   held.x = event.clientX; held.y = event.clientY;
  });
  const release = () => { held = undefined; frame.classList.remove('held'); };
- addEventListener('pointerup', release);
+ // The click that follows a drag comes right after; one that ends outside the map brings none.
+ addEventListener('pointerup', () => { release(); setTimeout(() => { dragged = false; }); });
  addEventListener('pointercancel', release);
 
  // Touch: two fingers zoom and move. One finger scrolls the page; on a zoomed map it moves the map, unless the map is
  // already at its edge in that direction. A touch the page has taken for scrolling is left to it.
  let fingers: { x: number; y: number; gap: number; count: number } | undefined, mine: boolean | undefined;
- const read = (touches: TouchList) => {
-  const [a, b] = [touches[0]!, touches[1] ?? touches[0]!];
+ // Fingers may be on different dots, so all that began in the frame are counted, not only those on one element.
+ const read = (event: TouchEvent) => {
+  const touches = [...event.touches].filter(touch => touching.has(touch.identifier)), a = touches[0]!, b = touches[1] ?? a;
   return { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2, gap: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), count: Math.min(2, touches.length) };
  };
  frame.addEventListener('touchstart', event => {
-  touching = true; fingers = read(event.targetTouches);
-  if (event.targetTouches.length === 1) mine = undefined;
+  clearTimeout(opening);
+  for (const id of touching) if (![...event.touches].some(touch => touch.identifier === id)) touching.delete(id);
+  for (const touch of event.changedTouches) touching.add(touch.identifier);
+  fingers = read(event);
+  if (touching.size === 1) mine = undefined;
  }, { passive: true });
  frame.addEventListener('touchmove', event => {
-  const now = read(event.targetTouches), last = fingers;
+  if (![...event.touches].some(touch => touching.has(touch.identifier))) return;
+  const now = read(event), last = fingers;
   if (!last || now.count !== last.count) { fingers = now; return; }
   const dx = now.x - last.x, dy = now.y - last.y;
   if (now.count === 1) {
@@ -205,27 +239,32 @@ function start(map: HTMLElement) {
   fingers = now;
  }, { passive: false });
  const lift = (event: TouchEvent) => {
-  touching = event.touches.length > 0;
-  fingers = event.targetTouches.length ? read(event.targetTouches) : undefined;
+  for (const touch of event.changedTouches) touching.delete(touch.identifier);
+  fingers = touching.size ? read(event) : undefined;
+  if (!touching.size && view.k < 1.02) show(WHOLE);
  };
  frame.addEventListener('touchend', lift);
  frame.addEventListener('touchcancel', lift);
 
- // Two clicks or taps zoom in where they are. So a single one on a dot waits a moment before it opens the link.
- let first: { x: number; y: number; time: number } | undefined, opening = 0;
+ // Two clicks or taps zoom in where they are. So a single one on a dot waits before it opens the link, as long as a
+ // second press may still make it a double click (half a second from press to press); any new press calls it off.
+ let first: { x: number; y: number; time: number } | undefined, zoomedAt = -1e4;
  frame.addEventListener('click', event => {
-  if (dragged) { event.preventDefault(); dragged = false; return; }
-  if (!event.detail || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; // Keyboard, or a new tab.
+  if (!event.detail) return; // Keyboard.
+  if (dragged) { event.preventDefault(); return; }
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; // A new tab.
   const link = dotAt(event.target);
-  clearTimeout(opening);
-  if (first && event.timeStamp - first.time < 300 && Math.hypot(event.clientX - first.x, event.clientY - first.y) < 24) {
-   event.preventDefault(); first = undefined;
+  if (link) event.preventDefault();
+  if (event.timeStamp - zoomedAt < 500) return; // A third click.
+  if (first && (event.detail === 2 || event.timeStamp - first.time < 500) && Math.hypot(event.clientX - first.x, event.clientY - first.y) < 24) {
+   first = undefined; zoomedAt = event.timeStamp;
    glide(zoomAt(view, view.k * STEP, max(), ...at(event.clientX, event.clientY)));
    return;
   }
   first = { x: event.clientX, y: event.clientY, time: event.timeStamp };
-  if (link) { event.preventDefault(); opening = window.setTimeout(() => location.assign(link.href), 300); }
+  if (link && event.detail === 1) opening = window.setTimeout(() => location.assign(link.href), 420);
  });
+ addEventListener('pagehide', () => clearTimeout(opening));
 
  new ResizeObserver(() => { if (!zoomed()) return; laidOut = 0; show(zoomAt(view, view.k, max())); }).observe(frame);
 }

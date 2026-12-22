@@ -131,6 +131,7 @@ main{flex:1 0 auto}
 .trip-map .zoomed.held,.trip-map .held a{cursor:grabbing}
 .trip-map .zoomed :is(.broad,.narrow){display:none}
 .trip-map .live{position:absolute;left:0;top:0;width:100%;height:100%}
+.trip-map .live .away{opacity:0;pointer-events:none}
 .trip-map .zoom{position:absolute;right:0;bottom:0;display:flex;gap:.25rem}
 .trip-map .zoom button{min-width:2.25rem;height:2.25rem;padding:0 .625rem;border:1px solid var(--hairline-strong);border-radius:var(--r-xs);background:var(--surface-reading);color:var(--text-2)}
 .trip-map .zoom button:hover{color:var(--text-1)}

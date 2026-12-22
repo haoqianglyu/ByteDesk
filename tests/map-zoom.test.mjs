@@ -118,6 +118,54 @@ describe('the map zooms', { skip }, () => {
   assert.ok(await page.evaluate(`document.activeElement.matches('[data-zoom-out]')`));
  });
 
+ test('a slow second click, a third one and a drag right after a click open nothing', async () => {
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const at = `(() => { const r = (${dot}).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`;
+  await open(desktop);
+  const address = await page.evaluate('location.href');
+  let [x, y] = await page.evaluate(at);
+  await page.click(x, y); await wait(300);
+  for (const type of ['mousePressed', 'mouseReleased']) await page.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 2 });
+  await wait(600);
+  assert.equal(await page.evaluate('location.href'), address);
+  assert.ok(await page.evaluate(zoom) > 2);
+  [x, y] = await page.evaluate(at);
+  await page.click(x, y, 3); await wait(600);
+  assert.equal(await page.evaluate('location.href'), address);
+ });
+
+ test('a slow pinch works, also with the fingers on dots', async () => {
+  await open(phone);
+  const [x, y] = await page.evaluate(`(() => { const r = (${dot}).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+  await page.touch(Array.from({ length: 61 }, (_, i) => [[x, y], [x + 40 + i, y]]));
+  assert.ok(await page.evaluate(zoom) > 2, 'one finger on a dot');
+  const spot = await page.evaluate(`(() => { const r = (${dot}).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+  await page.touch(Array.from({ length: 30 }, (_, i) => [[spot[0] - 6 - i * 4, spot[1]], [spot[0] + 6 + i * 4, spot[1]]]));
+  assert.ok(await page.evaluate(zoom) > 12, 'both on a dot that is laid out again');
+ });
+
+ test('a focused city keeps the focus and stays in view and in place', async () => {
+  await open({ ...desktop, reducedMotion: false });
+  await page.evaluate(`(${dot}).focus()`);
+  const settled = () => new Promise(resolve => setTimeout(resolve, 400));
+  await page.key('+', 'Equal'); await page.key('+', 'Equal'); await settled();
+  assert.ok(Math.abs(await page.evaluate(zoom) - 6.25) < .01, 'quick presses add up');
+  const inside = `(() => { const a = document.activeElement, r = a.getBoundingClientRect(), f = document.querySelector('[data-frame]').getBoundingClientRect(); return a.matches('.live a') && r.left > f.left && r.right < f.right && r.top > f.top && r.bottom < f.bottom; })()`;
+  assert.ok(await page.evaluate(inside));
+  const before = await page.evaluate('scrollY');
+  // Far away, then on to a dot out of view.
+  for (let i = 0; i < 4; i++) await page.key('ArrowRight', 'ArrowRight');
+  await settled();
+  await page.evaluate(`document.activeElement.blur()`);
+  await page.key('Tab', 'Tab');
+  await page.evaluate(`document.querySelector('.live a').focus()`);
+  await settled();
+  assert.ok(await page.evaluate(inside), 'brought into view');
+  assert.equal(await page.evaluate('scrollY'), before);
+  await page.key('0', 'Digit0'); await settled();
+  assert.ok(await page.evaluate(`document.activeElement === ${dot}`), 'back on the whole map');
+ });
+
  test('without JavaScript the whole map is there, with links and no buttons', async () => {
   await open({ ...desktop, script: false });
   const { root } = await page.send('DOM.getDocument');

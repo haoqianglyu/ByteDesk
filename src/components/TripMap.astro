@@ -24,7 +24,7 @@ const data = JSON.stringify({ cities: mapCities(trips), trips: links, text, clus
  <div class="frame" data-frame>
   <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} aria-hidden="true"><path d={landPath()}/></svg>
   {views.map(({ name, dots }) => <div class={name}>
-   {dots.map(dot => <a href={dot.href} class:list={[dot.side, { quiet: !dot.shown }]} data-trips={dot.trips.join(' ')} lang={dot.lang} aria-label={dot.label}
+   {dots.map(dot => <a href={dot.href} class:list={[dot.side, { quiet: !dot.shown }]} data-trips={dot.trips.join(' ')} data-cities={JSON.stringify(dot.cities)} lang={dot.lang} aria-label={dot.label}
     style={`left:${percent(dot.left)};top:${percent(dot.top)};--dot:${dot.r / 8}rem;--hit:${dot.hit / 16}rem`}><b>{dot.number}</b><span>{dot.name}</span></a>)}
   </div>)}
   <div class="live" data-live hidden></div>
