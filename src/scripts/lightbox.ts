@@ -10,10 +10,10 @@ let thumbs = all, index = 0;
 let image: HTMLImageElement;
 let closing = false;
 
-/** The text of an element; links in it still work. */
+/** The text of an element. Links to other pages still work; what a link on this page points to is behind the photo. */
 const words = (node: Node): (string | Node)[] => [...node.childNodes].flatMap(child => {
  if (child instanceof HTMLButtonElement) return []; // The copy button of a code block.
- if (!(child instanceof HTMLAnchorElement)) return child.nodeType === Node.TEXT_NODE ? child.textContent! : words(child);
+ if (!(child instanceof HTMLAnchorElement) || child.getAttribute('href')?.startsWith('#')) return child.nodeType === Node.TEXT_NODE ? child.textContent! : words(child);
  const link = document.createElement('a'); link.href = child.href; link.textContent = child.textContent;
  return link;
 });
