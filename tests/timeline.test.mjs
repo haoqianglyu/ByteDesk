@@ -6,7 +6,7 @@ import { chromePath, launch, serve } from './chrome.mjs';
 const skip = !chromePath && !process.env.CI && 'Chrome not found';
 // The first place gets twelve photos, upright and lying, drawn here so that nothing depends on the network.
 const picture = (w, h) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"/>`)}`;
-const twelve = html => html.replace(/(<div class="stop-photos">)\s*<figure[\s\S]*?<\/figure>/, (_, open) => open + Array.from({ length: 12 }, (_, i) => { const [w, h] = i % 2 ? [900, 1200] : [1500, 1000]; return `<figure class="photo"><img src="${picture(w, h)}" width="${w}" height="${h}" alt="图 ${i + 1}" loading="lazy"><figcaption>图 ${i + 1}</figcaption></figure>`; }).join(''));
+const twelve = html => html.replace(/(data-prose[^>]*>)/, `$1<figure class="photo"><img src="${picture(900, 600)}" width="900" height="600" alt="开头"></figure>`).replace('落地当天就去打靶。', '$&<a href="/zh/about/">链接</a>').replace(/(<div class="stop-photos">)\s*<figure[\s\S]*?<\/figure>/, (_, open) => open + Array.from({ length: 12 }, (_, i) => { const [w, h] = i % 2 ? [900, 1200] : [1500, 1000]; return `<figure class="photo"><img src="${picture(w, h)}" width="${w}" height="${h}" alt="图 ${i + 1}" loading="lazy"><figcaption>图 ${i + 1}</figcaption></figure>`; }).join(''));
 
 describe('the timeline of a trip', { skip }, () => {
  let site, chrome;
@@ -35,6 +35,7 @@ describe('the timeline of a trip', { skip }, () => {
   await page.evaluate(`document.querySelectorAll('.stop img')[5].click()`);
   assert.deepEqual(await state(), ['6 / 12', '图 6', false]);
   assert.ok((await page.evaluate(`document.querySelector('[data-caption]').textContent`)).startsWith('落地当天就去打靶。'));
+  assert.equal(await page.evaluate(`document.querySelector('[data-caption] a')?.getAttribute('href').endsWith('/zh/about/')`), true, 'a link in the words still works');
   assert.ok(Math.abs(await page.evaluate(`(() => { const r = document.querySelector('[data-stage] img').getBoundingClientRect(); return r.width / r.height; })()`) - .75) < .01, 'whole, not cropped');
   for (let i = 0; i < 9; i++) await page.key('ArrowRight', 'ArrowRight');
   assert.deepEqual(await state(), ['12 / 12', '图 12', true]);
@@ -42,6 +43,10 @@ describe('the timeline of a trip', { skip }, () => {
   await page.until(`!document.querySelector('[data-lightbox]').open`);
   await page.evaluate(`document.querySelectorAll('.stop')[1].querySelector('img').click()`);
   assert.ok(await page.evaluate(`document.querySelector('[data-count]').hidden`), 'the next place has one photo');
+  await page.evaluate(`document.querySelector('[data-close]').click()`);
+  await page.until(`!document.querySelector('[data-lightbox]').open`);
+  await page.evaluate(`document.querySelector('.prose>.photo img').click()`);
+  assert.ok(await page.evaluate(`document.querySelector('[data-count]').hidden`), 'a photo before the first place stays by itself');
  });
 
  test('a swipe turns to the next photo on a phone', async () => {

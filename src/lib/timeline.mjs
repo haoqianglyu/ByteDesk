@@ -21,6 +21,10 @@ const has = (node, name) => [node.properties?.className ?? []].flat().includes(n
 /** The figures of a photo or of a pair, see photos.mjs. */
 const figures = node => has(node, 'photo') ? [node] : has(node, 'photo-pair') ? node.children.filter(child => has(child, 'photo')) : [];
 
+/** A photo inside other text would be hidden with it. */
+const holdsPhoto = node => node.tagName === 'img' || (node.type === 'raw' && /<img\b/i.test(node.value)) || (node.children ?? []).some(holdsPhoto);
+const isFootnotes = node => has(node, 'footnotes') || node.properties?.dataFootnotes !== undefined;
+
 /** City and dates for each heading that is a stop. @returns {Map<any, { label: string, day: string }>} */
 function stopsOf(headings, stops, english) {
   const out = new Map();
@@ -30,7 +34,7 @@ function stopsOf(headings, stops, english) {
     if (found.length !== 1 && found.length !== visits.length) throw new Error(`Stop "${name}" needs one "## ${name}" heading (or one per visit), found ${found.length}`);
     found.forEach((heading, i) => {
       const here = found.length === 1 ? visits : [visits[i]], days = [...new Set(here.map(stop => dayLabel(stop.date, english)))];
-      out.set(heading, { label: [here[0].city, days.join(english ? ', ' : '、')].filter(Boolean).join(' · '), day: days[0] });
+      out.set(heading, { label: [here[0].city, days.join(english ? ', ' : '、')].filter(Boolean).join(' · '), day: new Date(here[0].date).toISOString().slice(0, 10) });
     });
   }
   return out;
@@ -43,10 +47,12 @@ export const timeline = () => ({ fileURL }) => ({
     if (category !== 'travel') return;
     const nodes = root.children.map(copy), headings = nodes.filter(node => node.type === 'element' && node.tagName === 'h2');
     const places = stopsOf(headings, Array.isArray(stops) ? stops : [], !!fileURL?.pathname.includes('/en/'));
+    const notes = nodes.findIndex(isFootnotes), last = notes < 0 ? nodes.length : notes;
     let day;
     headings.forEach((heading, i) => {
-      const start = nodes.indexOf(heading) + 1, end = headings[i + 1] ? nodes.indexOf(headings[i + 1]) : nodes.length;
+      const start = nodes.indexOf(heading) + 1, end = headings[i + 1] ? nodes.indexOf(headings[i + 1]) : last;
       const rest = nodes.slice(start, end), photos = rest.flatMap(figures), words = rest.filter(node => !figures(node).length && (node.type !== 'text' || node.value.trim()));
+      if (words.some(holdsPhoto)) throw new Error(`"## ${text(heading)}" has a photo inside other text: put every photo on a line of its own, with an empty line before and after`);
       const place = places.get(heading);
       // The long tick marks the first place of each day.
       const first = i === 0 || (place && place.day !== day);

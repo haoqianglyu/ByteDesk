@@ -10,9 +10,16 @@ let thumbs = all, index = 0;
 let image: HTMLImageElement;
 let closing = false;
 
+/** The text of an element; links in it still work. */
+const words = (node: Node): (string | Node)[] => [...node.childNodes].flatMap(child => {
+ if (child instanceof HTMLButtonElement) return []; // The copy button of a code block.
+ if (!(child instanceof HTMLAnchorElement)) return child.nodeType === Node.TEXT_NODE ? child.textContent! : words(child);
+ const link = document.createElement('a'); link.href = child.href; link.textContent = child.textContent;
+ return link;
+});
 // In a travel post the words about the place come first: the page itself only shows its name and photos.
 const captionOf = (thumb: HTMLImageElement) => [...(thumb.closest('.stop')?.querySelectorAll('.stop-text>*') ?? []), thumb.closest('figure')?.querySelector('figcaption')]
- .map(part => part?.textContent?.trim()).filter(Boolean).join('\n');
+ .filter(part => part?.textContent?.trim()).flatMap((part, i) => [i ? '\n' : '', ...words(part!)]);
 const naturalSize = (thumb: HTMLImageElement) => ({ width: thumb.naturalWidth || Number(thumb.getAttribute('width')) || 3, height: thumb.naturalHeight || Number(thumb.getAttribute('height')) || 2 });
 
 /** Largest size that shows the whole photo inside the stage. */
@@ -27,7 +34,7 @@ function show(i: number) {
  image = new Image();
  image.src = thumb.currentSrc || thumb.src; image.alt = thumb.alt; image.draggable = false;
  stage.replaceChildren(image);
- caption.textContent = captionOf(thumb);
+ caption.replaceChildren(...captionOf(thumb));
  count.textContent = `${index + 1} / ${thumbs.length}`;
  original.href = image.src;
  previous.disabled = index === 0; next.disabled = index === thumbs.length - 1;
@@ -44,7 +51,7 @@ function fromThumb() {
 function open(thumb: HTMLImageElement) {
  if (dialog.open) return;
  const place = thumb.closest('.stop');
- thumbs = place ? all.filter(other => place.contains(other)) : all;
+ thumbs = all.filter(other => other.closest('.stop') === place);
  const i = thumbs.indexOf(thumb);
  dialog.showModal(); document.documentElement.classList.add('locked');
  show(i);
@@ -73,6 +80,8 @@ function step(by: number) {
 for (const thumb of all) {
  thumb.tabIndex = 0; thumb.setAttribute('role', 'button'); thumb.setAttribute('aria-haspopup', 'dialog');
  thumb.setAttribute('aria-label', `${thumb.alt} · ${dialog.getAttribute('aria-label')}`);
+ // Moving the focus would hide the words of a place that were shown for a link in them, and move the photo away from the click.
+ thumb.addEventListener('mousedown', event => event.preventDefault());
  thumb.addEventListener('click', () => open(thumb));
  thumb.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(thumb); } });
 }

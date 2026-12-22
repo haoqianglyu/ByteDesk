@@ -97,6 +97,9 @@ test('a cell holds the words, then every photo in order; the first place of a da
  assert.deepEqual([...out.matchAll(/<figcaption>([^<]*)</g)].map(m => m[1]), ['图 1', '图 2', '图 3', '图 4']);
  assert.equal((out.match(/loading="lazy"/g) || []).length, 4);
  assert.doesNotMatch(out, /photo-pair/);
+ for (const mixed of [`- ${p(1)}`, `> ${p(1)}`, `一句 ${p(1)} 话`, `[${p(1)}](https://a.b)`, '<figure><img src="/a.jpg" alt=""></figure>']) assert.throws(() => page(`## 甲\n\n${mixed}\n\n${p(2)}`), /line of its own/, mixed);
+ const noted = page(`## 甲\n\n文字[^1]\n\n${p(1)}\n\n[^1]: 注`);
+ assert.match(noted, /<\/section><section[^>]*footnotes/, 'footnotes stay outside the last place');
  assert.doesNotMatch(page(`## 甲\n\n${p(1)}`, undefined, 'daily'), /section/, 'other posts stay as they are');
 });
 
