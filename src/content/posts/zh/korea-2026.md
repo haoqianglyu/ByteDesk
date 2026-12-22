@@ -4,7 +4,7 @@ description: "10 月 29 日到 11 月 2 日，四个人。打了靶，坐了海�
 locale: "zh"
 translationKey: "korea-2026"
 category: "travel"
-date: "2026-12-21"
+date: "2026-12-22"
 tags: ["韩国"]
 cover: "travel/2026/2026-10-29-korea/04-palace.jpg"
 coverAlt: "雨里的勤政殿"
