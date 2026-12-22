@@ -4,7 +4,7 @@
 //
 // A paragraph that only holds images becomes figures: one image per figure, two images on adjacent lines
 // become a side-by-side pair. The alt text is also the caption; `![描述](url "说明")` gives a separate caption;
-// `![](url)` shows none.
+// `![](url)` shows none, and `![描述](url " ")` neither, but keeps the description for screen readers.
 // A photo on its own line directly under a line of text works too. An image inside a sentence, a list or a quote
 // stays where it is, at most as wide as the text.
 // Images are never cropped: width and height come from R2_IMAGES.json, so the page also reserves the space.
@@ -59,7 +59,7 @@ export function photos({ manifest = JSON.parse(readFileSync(new URL('../../R2_IM
     function photo(node) {
       const { alt = '', title, ...rest } = node.properties;
       const image = resolve(String(rest.src ?? ''));
-      const caption = title ?? alt;
+      const caption = title?.trim() ?? alt;
       const ratio = image.width && image.height ? image.width / image.height : undefined;
       const img = el('img', { ...rest, src: image.src, alt: alt || caption || (english ? 'Photo' : '照片'),
         ...(ratio && { width: String(image.width), height: String(image.height) }), loading: rest.loading ?? 'lazy', decoding: rest.decoding ?? 'async' });

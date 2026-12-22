@@ -24,6 +24,7 @@
 .prose>:first-child{margin-top:1.75rem}
 .prose>p:first-child{margin-top:0}
 .trip .prose h2{margin:2.75rem 0 .625rem;font-size:var(--fs-read);line-height:2rem}
+.prose h2+.stop-meta{margin:-.375rem 0 .75rem;font-size:var(--fs-foot);line-height:1.25rem;color:var(--text-2)}
 .prose strong{font-weight:600}
 /* Underlined: in the dark theme the link colour alone is too close to the text. */
 .prose a{color:var(--accent);overflow-wrap:anywhere;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);text-underline-offset:.25em}

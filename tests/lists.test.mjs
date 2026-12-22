@@ -37,6 +37,7 @@ test('a route that is too tight for a phone is marked', () => {
 
 test('the long tick marks the first entry of each month', () => {
  assert.deepEqual(monthStarts(['2026-12-13', '2026-12-11', '2026-10-20', '2025-10-01'].map(d => new Date(d))), [true, false, true, true]);
+ assert.deepEqual(monthStarts(['2026-12-13', '2026-02-11', '2025-10-20'].map(d => new Date(d)), 'year'), [true, false, true]);
  assert.deepEqual(splitTitle('小布同学 03｜履带转起来'), { prefix: '小布同学 03', title: '履带转起来' });
  assert.deepEqual(splitTitle('没有前缀'), { title: '没有前缀' });
 });

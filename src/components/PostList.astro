@@ -1,24 +1,30 @@
 ---
-// Posts on the caliper scale: one row and one tick per post, a long tick for the first post of each month.
+// Posts on the caliper scale: one row and one tick per post, a long tick for the first post of each month (trips: of each year).
 import Readings from './Readings.astro';
 import { placeholderImage } from '../lib/placeholder.mjs';
 import { imageUrl } from '../lib/images';
-import { postUrl, type Post } from '../lib/content';
+import { postUrl, tripCityNames, tripStart, type Post } from '../lib/content';
 import { langTag, isoDate, type Locale } from '../lib/i18n';
 import { DENSE_FROM, monthStarts, splitTitle } from '../lib/scale';
 interface Props { locale: Locale; posts: Post[]; /** Posts on the whole site (or trips, on the travel page): sets the spacing, so filtering does not change it. */ total: number; travel?: boolean }
 const { locale, posts, total, travel = false } = Astro.props;
-const months = monthStarts(posts.map(post => post.data.date));
+// Trips are dated by their first day and grouped by year.
+const day = (post: Post) => travel ? tripStart(post) : post.data.date;
+const months = monthStarts(posts.map(day), travel ? 'year' : 'month');
+const head = travel ? 4 : 7;
 ---
-<ol class:list={['rows', { dense: total >= DENSE_FROM && !travel, trips: travel }]} style={`--n:${Math.max(1, total)}`} data-rows>
- {posts.map(({ data }, i) => {
+<ol class:list={['rows', { dense: total >= DENSE_FROM && !travel, trips: travel }]} style={`--n:${Math.max(1, total)}`} data-rows id={travel ? 'trips' : undefined}>
+ {posts.map((post, i) => {
+  const { data } = post, cities = travel ? tripCityNames(post) : [];
+  // A trip without stops still shows its route.
+  const places = cities.length ? cities : data.route;
   const { prefix, title } = splitTitle(data.title);
-  const date = isoDate(data.date);
-  return <li class:list={{ month: months[i] }} data-month={date.slice(0, 7)} data-tags={JSON.stringify(data.tags)} lang={data.locale === locale ? undefined : langTag(data.locale)}>
-   <time class="when" datetime={date}><span>{date.slice(0, 7)}<i>-</i></span>{date.slice(8)}</time>
+  const date = isoDate(day(post));
+  return <li class:list={{ month: months[i] }} data-month={date.slice(0, head)} data-tags={JSON.stringify(data.tags)} data-cities={travel ? JSON.stringify(cities) : undefined} data-trip={travel ? data.translationKey : undefined} lang={data.locale === locale ? undefined : langTag(data.locale)}>
+   <time class="when" datetime={date}><span>{date.slice(0, head)}<i>-</i></span>{date.slice(head + 1)}</time>
    <div class="entry">
     <h2><a href={postUrl(locale, data.translationKey)}>{prefix && <span class="prefix">{prefix}<i>｜</i></span>}{title}</a></h2>
-    {travel && data.route.length > 0 && <p class="places">{data.route.join(data.locale === 'zh' ? '、' : ', ')}</p>}
+    {travel && places.length > 0 && <p class="places">{places.join(data.locale === 'zh' ? '、' : ', ')}</p>}
     <p class="summary"><Readings text={data.description}/></p>
    </div>
    {travel && data.cover && <img class="cover" src={data.cover.startsWith('placeholder:') ? placeholderImage(data.cover).src : imageUrl(data.cover)} alt={data.coverAlt || data.title} width="180" height="120" loading="lazy" decoding="async"/>}

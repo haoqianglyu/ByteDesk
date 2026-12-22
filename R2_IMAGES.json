@@ -678,6 +678,48 @@
       "sha256": "baeb33345042229bdee0da10a8f9c0dcba47225012c3555397c5098b02e49226",
       "height": 1600,
       "width": 996
+    },
+    {
+      "key": "travel/2026/2026-10-29-korea/01-shooting.jpg",
+      "bytes": 438048,
+      "sha256": "a73fd7b3a9dea647961cc041f75156666dc3b0b52aafad9ef1c2d239df92530b",
+      "width": 1280,
+      "height": 1280
+    },
+    {
+      "key": "travel/2026/2026-10-29-korea/02-mipo.jpg",
+      "bytes": 399499,
+      "sha256": "4710fcc5689efcfb354077715b09d8d12778eccab07dfaef1be38440f7459308",
+      "width": 2000,
+      "height": 1500
+    },
+    {
+      "key": "travel/2026/2026-10-29-korea/03-capsule.jpg",
+      "bytes": 579678,
+      "sha256": "fa1886b5ac8c7d9b019a4b9b1ead50dcab4567ab4ca49cc8214502571d584dea",
+      "width": 1500,
+      "height": 2000
+    },
+    {
+      "key": "travel/2026/2026-10-29-korea/04-palace.jpg",
+      "bytes": 564243,
+      "sha256": "4f870f274a64bc486ace4c7992354f81acf0c0a0df554135e71c7f223a506f70",
+      "width": 2000,
+      "height": 1500
+    },
+    {
+      "key": "travel/2026/2026-10-29-korea/05-bluehouse.jpg",
+      "bytes": 594728,
+      "sha256": "1739c11d91782592a065d9ea6b9a257a48a612d334823eefb046713c4359ef5d",
+      "width": 1500,
+      "height": 2000
+    },
+    {
+      "key": "travel/2026/2026-10-29-korea/06-chicken.jpg",
+      "bytes": 343243,
+      "sha256": "f6c9431ee87490b3a6377449c64d16a6ad77bd5cd6a1995ab1c9619d9d3e54e4",
+      "width": 1500,
+      "height": 2000
     }
   ],
   "publicBaseUrl": "https://img.haoqianglyu.com",

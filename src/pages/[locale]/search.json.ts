@@ -10,7 +10,7 @@ export const GET: APIRoute = async ({ params }) => {
  const items: SearchItem[] = [
   ...forLocale(await publishedPosts(), locale).map(({ data, body }) => ({
    title: data.title, href: postUrl(locale, data.translationKey), date: isoDate(data.date), description: data.description,
-   tags: [...data.tags, ...data.route], body: plainText(body ?? ''), ...(data.locale !== locale && { lang: langTag(data.locale) }),
+   tags: [...new Set([...data.tags, ...data.route, ...data.stops.flatMap(stop => stop.city ?? [])])], body: plainText(body ?? ''), ...(data.locale !== locale && { lang: langTag(data.locale) }),
   })),
   ...seriesDefinitions.map(series => ({ title: series.title[locale], href: seriesUrl(locale, series.id), description: series.intro[locale], tags: [series.shortTitle[locale]] })),
   ...showcaseItems(locale).map(({ title, href, description, tags }) => ({ title, href, description, tags })),

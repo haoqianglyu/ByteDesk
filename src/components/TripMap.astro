@@ -1,0 +1,28 @@
+---
+// All trips on one world map, above the list on the travel page. Everything is drawn while building; every dot is a link.
+import { categoryHref, langTag, ui, type Locale } from '../lib/i18n';
+import { postUrl, type Post } from '../lib/content';
+import { HEIGHT, WIDTH, landPath, mapDots } from '../lib/tripMap.mjs';
+interface Props { locale: Locale; posts: Post[] }
+const { locale, posts } = Astro.props;
+const t = ui(locale);
+const trips = posts.filter(post => post.data.stops.length).map(post => ({ key: post.data.translationKey, stops: post.data.stops }));
+const byKey = new Map(posts.map(post => [post.data.translationKey, post.data]));
+// Names are laid out for the text column, and for a narrow phone (360px less the margins).
+const layouts = [['broad', 640], ['narrow', 320]] as const;
+const more = (name: string, n: number) => t.cityCluster.replace('{name}', name).replace('{n}', String(locale === 'zh' ? n : n - 1));
+const views = layouts.map(([name, width]) => ({ name, dots: mapDots(trips, width, { more }).map(dot => {
+ const several = dot.trips.length > 1, trip = byKey.get(dot.trips[0]!)!;
+ return { ...dot, several, lang: trip.locale === locale ? undefined : langTag(trip.locale),
+  href: several ? `${categoryHref(locale, 'travel')}?${dot.cities.map(city => `city=${encodeURIComponent(city)}`).join('&')}#trips` : postUrl(locale, trip.translationKey),
+  label: several ? t.tripCount.replace('{name}', dot.name).replace('{n}', String(dot.trips.length)) : `${dot.name}: ${trip.title}` };
+}) }));
+const percent = (n: number) => `${(n * 100).toFixed(2)}%`;
+---
+{trips.length > 0 && <nav class="trip-map" aria-label={t.tripMap} data-trip-map>
+ <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} aria-hidden="true"><path d={landPath()}/></svg>
+ {views.map(({ name, dots }) => <div class={name}>
+  {dots.map(dot => <a href={dot.href} class:list={[dot.side, { quiet: !dot.shown }]} data-trips={dot.trips.join(' ')} lang={dot.lang} aria-label={dot.label}
+   style={`left:${percent(dot.left)};top:${percent(dot.top)};--dot:${dot.r / 8}rem;--hit:${dot.hit / 16}rem`}><b>{dot.several && dot.trips.length}</b><span>{dot.name}</span></a>)}
+ </div>)}
+</nav>}

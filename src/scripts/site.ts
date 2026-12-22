@@ -93,20 +93,42 @@ document.addEventListener('keydown', event => {
 // Following a result to an anchor on this same page, or coming back from the page cache, must not leave the panel open.
 list.addEventListener('click', event => { if (!(event.metaKey || event.ctrlKey || event.shiftKey)) setTimeout(() => dialog.close()); });
 
-// Category pages accept ?tag=…: only the posts with that tag stay, and month marks follow what is left.
-const tag = new URLSearchParams(location.search).get('tag');
+// Category pages accept ?tag=…, the travel page also ?city=… (more than once for cities that share a dot): only matching
+// posts stay, and month marks follow what is left.
+const query = new URLSearchParams(location.search);
+const wanted = query.has('tag') ? [query.get('tag')!] : query.getAll('city');
 const rows = document.querySelector<HTMLElement>('[data-rows]');
 const tagLine = document.querySelector<HTMLElement>('[data-tag-line]');
-if (tag && rows && tagLine) {
+if (wanted.some(Boolean) && rows && tagLine) {
+ const field = query.has('tag') ? 'tags' : 'cities';
  let month = '';
  for (const item of [...rows.children] as HTMLElement[]) {
-  item.hidden = !(JSON.parse(item.dataset.tags!) as string[]).includes(tag);
+  item.hidden = !(JSON.parse(item.dataset[field] ?? '[]') as string[]).some(value => wanted.includes(value));
   if (item.hidden) continue;
   item.classList.toggle('month', item.dataset.month !== month);
   month = item.dataset.month!;
  }
  rows.classList.toggle('none', !month);
- tagLine.querySelector('b')!.textContent = tag;
+ tagLine.querySelector('b')!.textContent = wanted.join(' · ');
+ if (field === 'cities') tagLine.querySelector('[data-tag-kind]')!.textContent = tagLine.dataset.city!;
  tagLine.querySelector<HTMLElement>('[data-tag-empty]')!.hidden = !!month;
  tagLine.hidden = false;
+}
+
+// Travel page: pointing at a dot marks its trips in the list, pointing at a trip marks its dots.
+const tripMap = document.querySelector<HTMLElement>('[data-trip-map]');
+if (tripMap && rows) {
+ const dots = [...tripMap.querySelectorAll<HTMLElement>('[data-trips]')], trips = [...rows.querySelectorAll<HTMLElement>('[data-trip]')];
+ const keys = (item: Element | null) => item instanceof HTMLElement ? (item.dataset.trips ?? item.dataset.trip ?? '').split(' ').filter(Boolean) : [];
+ const mark = (from: Element | null) => {
+  const on = keys(from);
+  for (const item of dots) item.classList.toggle('lit', item === from || (!!from && !dots.includes(from as HTMLElement) && keys(item).some(key => on.includes(key))));
+  for (const item of trips) item.classList.toggle('lit', item === from || keys(item).some(key => on.includes(key)));
+ };
+ for (const item of [...dots, ...trips]) {
+  item.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') mark(item); });
+  item.addEventListener('pointerleave', () => mark(null));
+  item.addEventListener('focusin', () => mark(item));
+  item.addEventListener('focusout', () => mark(null));
+ }
 }

@@ -18,9 +18,10 @@ export const routeFitsPhone = (places: string[]) => places.every(name => nameWid
 
 /** From this many posts on, rows are under 90px apart and titles and summaries stay on one line. */
 export const DENSE_FROM = 6;
-/** Marks the first entry of each month in list order: it gets the long tick and the month label. */
-export function monthStarts(dates: Date[]): boolean[] {
- return dates.map((date, i) => i === 0 || date.toISOString().slice(0, 7) !== dates[i - 1]!.toISOString().slice(0, 7));
+/** Marks the first entry of each month (of each year for trips) in list order: it gets the long tick and the label. */
+export function monthStarts(dates: Date[], by: 'month' | 'year' = 'month'): boolean[] {
+ const group = (date: Date) => date.toISOString().slice(0, by === 'year' ? 4 : 7);
+ return dates.map((date, i) => i === 0 || group(date) !== group(dates[i - 1]!));
 }
 
 /** 「小布同学 03｜标题」 → the series part and the title proper. Titles without 「｜」 have no prefix. */
