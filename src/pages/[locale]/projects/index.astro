@@ -1,8 +1,30 @@
 ---
 import Base from '../../../layouts/Base.astro';
-import Showcase from '../../../components/Showcase.astro';
-import { locales, ui, type Locale } from '../../../lib/i18n';
+import WorkList from '../../../components/WorkList.astro';
+import Scene from '../../../components/Scene.astro';
+import { showcaseItems } from '../../../lib/showcase';
+import { zojiContent } from '../../../lib/zoji';
+import { letterfoldContent } from '../../../lib/letterfold';
+import { locales, type Locale } from '../../../lib/i18n';
 export function getStaticPaths() { return locales.map(locale => ({ params: { locale } })); }
 const locale = Astro.params.locale as Locale;
+const zh = locale === 'zh';
+const all = showcaseItems(locale);
+const store = (app: ReturnType<typeof zojiContent> | ReturnType<typeof letterfoldContent>) => ({ icon: app.icon, meta: 'iPhone', links: [{ href: app.storeUrl, label: 'App Store', name: `App Store · ${app.title}${zh ? '（在新标签页打开）' : ' (opens in a new tab)'}` }] });
+const apps = [{ ...all.find(item => item.slug === 'zoji')!, ...store(zojiContent(locale)) }, { ...all.find(item => item.slug === 'letterfold')!, ...store(letterfoldContent(locale)) }];
+const lab = all.filter(item => item.category === 'lab');
+const site = all.filter(item => item.slug === 'bytedesk');
 ---
-<Base locale={locale} active="projects" title={`${ui(locale).projects} · ByteDesk`} description={locale === 'zh' ? '个人项目与作品，记录实现的过程。' : 'Personal projects and the stories behind them.'} alternateHref={`/${locale === 'zh' ? 'en' : 'zh'}/projects/`}><Showcase locale={locale} kind="projects"/></Base>
+<Base locale={locale} active="projects" title={`${zh ? '项目' : 'Projects'} · ByteDesk`} description={zh ? '两个 iOS App，两个会动的小场景，和几个小工具。' : 'Two iOS apps, two moving scenes and a few small tools.'} alternateHref={`/${zh ? 'en' : 'zh'}/projects/`}>
+ <div class="col works-page">
+  <h1 class="vh">{zh ? '项目' : 'Projects'}</h1>
+  <h2>App</h2><WorkList items={apps}/>
+  <h2>{zh ? '场景' : 'Scenes'}</h2>
+  <ul class="scenes">
+   <Scene locale={locale} id="solar" title={zh ? '太阳系' : 'Solar system'} description={zh ? '太阳和八颗行星，全用代码画出来，没有一张贴图。距离和转速压缩过，不是真实比例。' : 'The Sun and eight planets, drawn entirely in code without a single texture. Distances and speeds are compressed.'}/>
+   <Scene locale={locale} id="earth" title={zh ? '地球' : 'Earth'} description={zh ? '白天的地表、夜里的灯光和会动的云影。运行时才下载贴图。素材：' : 'Daylight, city lights and moving cloud shadows. Textures download only when you run it. Imagery: '}><a href={`/${locale}/about/#earth-credits`}>Solar System Scope, CC BY 4.0</a></Scene>
+  </ul>
+  <h2><a href={`/${locale}/lab/`}>{zh ? '实验室' : 'Lab'}</a></h2><WorkList items={lab}/>
+  <h2>{zh ? '这个网站' : 'This site'}</h2><WorkList items={site}/>
+ </div>
+</Base>

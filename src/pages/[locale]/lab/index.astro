@@ -1,8 +1,17 @@
 ---
 import Base from '../../../layouts/Base.astro';
-import Showcase from '../../../components/Showcase.astro';
-import { locales, ui, type Locale } from '../../../lib/i18n';
+import Back from '../../../components/Back.astro';
+import WorkList from '../../../components/WorkList.astro';
+import { showcaseItems } from '../../../lib/showcase';
+import { locales, type Locale } from '../../../lib/i18n';
 export function getStaticPaths() { return locales.map(locale => ({ params: { locale } })); }
 const locale = Astro.params.locale as Locale;
+const zh = locale === 'zh';
 ---
-<Base locale={locale} active="lab" title={`${ui(locale).lab} · ByteDesk`} description={locale === 'zh' ? '新奇想法、界面与可交互的小实验。' : 'Ideas, interfaces and interactive experiments.'} alternateHref={`/${locale === 'zh' ? 'en' : 'zh'}/lab/`}><Showcase locale={locale} kind="lab"/></Base>
+<Base locale={locale} active="projects" title={`${zh ? '实验室' : 'Lab'} · ByteDesk`} description={zh ? '可以直接在网页里用的小实验和小工具。' : 'Small experiments and tools that run in the page.'} alternateHref={`/${zh ? 'en' : 'zh'}/lab/`}>
+ <div class="col works-page">
+  <Back href={`/${locale}/projects/`} label={zh ? '所有项目' : 'All projects'}/>
+  <header class="page-head"><h1>{zh ? '实验室' : 'Lab'}</h1><p class="lead">{zh ? '可以直接在网页里用的小实验和小工具。' : 'Small experiments and tools that run in the page.'}</p></header>
+  <WorkList items={showcaseItems(locale).filter(item => item.category === 'lab')} level={2}/>
+ </div>
+</Base>

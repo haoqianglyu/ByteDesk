@@ -2,7 +2,8 @@ import { defineConfig } from 'astro/config';
 import vue from '@astrojs/vue';
 import { existsSync } from 'node:fs';
 import { satteri } from '@astrojs/markdown-satteri';
-import { r2ImageSizes } from './src/lib/r2ImageSizes.mjs';
+import { photos } from './src/lib/photos.mjs';
+import { tables } from './src/lib/tables.mjs';
 import { retroBox } from './src/lib/retroBox.mjs';
 
 // Astro's config is evaluated before application environment variables are loaded.
@@ -12,6 +13,8 @@ if (existsSync('.env')) process.loadEnvFile('.env');
 export default defineConfig({
   site: process.env.SITE_URL || 'http://localhost:4321',
   output: 'static',
+  // The placeholder build never lands in the folder that is deployed.
+  outDir: process.env.BYTEDESK_PLACEHOLDERS === '1' ? './tmp/placeholder-dist' : './dist',
   vite: {
     // The scanner loads only after a user selects files. Discovering these
     // dependencies then triggers a Vite full reload and loses the selection.
@@ -38,6 +41,6 @@ export default defineConfig({
     },
   }],
   trailingSlash: 'always',
-  markdown: { processor: satteri({ hastPlugins: [r2ImageSizes(), retroBox()] }), shikiConfig: { themes: { light: 'github-light', dark: 'github-dark' } } },
+  markdown: { processor: satteri({ hastPlugins: [photos(), tables(), retroBox()] }), shikiConfig: { theme: 'css-variables' } },
   devToolbar: { enabled: false },
 });

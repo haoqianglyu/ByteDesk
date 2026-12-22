@@ -2,20 +2,19 @@
 
 记录代码，也记录灵感。A home for code and ideas.
 
-一个以「液态玻璃」为界面风格的个人博客，使用 Astro、Vue 3 和 TypeScript 构建。文章在构建时生成静态 HTML，导航外壳、地图和实验由 Vue 提供交互，照片与壁纸素材托管在 Cloudflare R2。
+一栏文字的个人博客，左边一条卡尺刻度就是时间轴。使用 Astro 和 TypeScript 构建，文章在构建时生成静态 HTML；只有评论和实验室的小工具用 Vue 3。照片托管在 Cloudflare R2。
 
-线上网站：[中文](https://haoqianglyu.com/zh/) · [English](https://haoqianglyu.com/en/)。网站部署到 Cloudflare Workers Static Assets，图片和壁纸通过 `img.haoqianglyu.com` 从 R2 加载。仓库附带 6 篇中英文示例文章，示例图片和旅行地点不代表作者的真实经历。
+线上网站：[中文](https://haoqianglyu.com/zh/) · [English](https://haoqianglyu.com/en/)。网站部署到 Cloudflare Workers Static Assets，图片通过 `img.haoqianglyu.com` 从 R2 加载。
 
 ## 功能
 
-- 桌面端左侧悬浮玻璃侧栏，正文在近乎不透明的阅读面上；手机端为底部 Tab 栏、搜索按钮和「⋯」设置面板。
-- 中英文、浅色/深色/跟随系统、全站搜索、分类和标签。
-- Markdown 文章、目录、代码高亮与复制、图片查看、RSS 和 sitemap。
+- 文章列表、专题进度和旅行路线共用一套刻度（见 [设计与开发记录](docs/DEVELOPMENT.md)）。
+- 中英文、浅色/深色/跟随系统、全站搜索（⌘K）、分类和标签。
+- Markdown 文章、目录、代码高亮与复制、看大图、RSS 和 sitemap。
+- 游记按多照片设计：横竖都不裁，手机上顶边。写法见 [加一篇游记](docs/加一篇游记.md)。
 - Waline 文章评论：游客留言默认直接显示，中英文共用评论，支持管理后台和邮件通知。
-- 旅行地图、地点聚合、同地点多篇游记、图片加载失败重试。
-- 实验室、项目展示、Zoji 应用截图与交互式手机模型。
 - 实验室「报告拆分台」：选择单个、多个 PDF 或文件夹，默认智能识别同一 PDF 中不同页数的报告，也可切换为统一页数（初始 2 页），再按报告编号命名并下载 ZIP；扫描识别在浏览器本地完成。
-- 太阳系、地球日夜景和篝火动态壁纸：平时只把所选壁纸化为背景氛围色，点「欣赏壁纸」才全屏运行 three.js 场景（手机显示静态氛围色），支持暂停与减少动态效果。
+- 项目页有太阳系和地球两个 three.js 场景，点「运行」才下载代码和贴图。
 
 ## 启动
 
@@ -68,38 +67,40 @@ PDF 识别先补齐 `Promise.withResolvers`、`structuredClone`、数组访问�
 | 变量 | 用途 |
 | --- | --- |
 | `SITE_URL` | 网站完整地址；默认是本地预览。正式构建设置真实 HTTPS 域名。 |
-| `PUBLIC_IMAGE_BASE_URL` | 照片、应用截图与地球/篝火壁纸共用的公开图片地址。默认使用 `https://img.haoqianglyu.com`。 |
+| `PUBLIC_IMAGE_BASE_URL` | 照片、应用截图与地球贴图共用的公开图片地址。默认使用 `https://img.haoqianglyu.com`。 |
 | `PUBLIC_WALINE_SERVER_URL` | 可选，覆盖默认的 `https://comments.haoqianglyu.com`；数据库与邮件密钥仅保存在后端。 |
 
 `PUBLIC_` 变量会出现在浏览器端，不能用于保存密钥。项目无需 R2 写入凭据即可本地构建；上传图片时单独管理凭据。本地 `.env`、`.dev.vars`、依赖、构建产物及运行缓存已加入 `.gitignore`。
 
-以本地 HTTP/回环地址、`*.workers.dev` 或 `*.pages.dev` 作为 `SITE_URL` 构建时，不生成可索引页面；正式域名构建启用 canonical 与 robots。通过其他入口访问同一份正式构建时，canonical 仍指向正式域名。示例文章和缺少译文的回退页始终保持 noindex。
+以本地 HTTP/回环地址、`*.workers.dev` 或 `*.pages.dev` 作为 `SITE_URL` 构建时，不生成可索引页面；正式域名构建启用 canonical 与 robots。通过其他入口访问同一份正式构建时，canonical 仍指向正式域名。缺少译文的回退页始终保持 noindex。
 
 ## 项目结构
 
 ```text
-src/pages/          页面、双语路由、RSS、sitemap
-src/components/     Vue 交互和页面组件
-src/content/posts/  中英文 Markdown 文章
-src/lib/            内容、地图、窗口和 Three.js 场景
-src/data/           世界地图矢量数据
+src/pages/          页面、双语路由、RSS、sitemap、搜索索引
+src/layouts/        页面外框（导航、页脚、搜索面板）
+src/components/     列表、刻度、看大图；评论和小工具的 Vue 组件
+src/scripts/        普通页面的脚本
+src/content/posts/  Markdown 文章
+src/lib/            内容、专题、照片排版、刻度规则、three.js 场景
 src/styles/         样式
-public/             SVG 标志和 favicon
-tests/             几何、路由、图片、SEO 等检查
+public/             标志、favicon、重定向、折信页面
+tests/              检查；tests/placeholder/ 是只在本地看版式用的占位文章
 ```
 
 ## 文档
 
 - [内容更新与图片管理](CONTENT_GUIDE.md)
+- [加一篇游记](docs/加一篇游记.md)
 - [Git 提交、发布流程与待改进事项](GIT_GUIDE.md)
 - [Cloudflare 部署与网站更新](DEPLOYMENT.md)
 - [评论管理与邮件通知](COMMENTS.md)
 - [设计与开发记录](docs/DEVELOPMENT.md)
-- [示例素材来源](ASSETS.md)、[地图与壁纸素材说明](ASSET_CREDITS.md)
-- [R2 素材清单](R2_IMAGES.json)、[篝火生成提示](CAMPFIRE_PROMPTS.md)
+- [素材来源](ASSETS.md)、[地球贴图来源](ASSET_CREDITS.md)
+- [R2 素材清单](R2_IMAGES.json)
 
 ## 当前限制
 
-真实内容和个人介绍仍待补充。网站和图片已使用自定义域名，大陆直连表现需要实测。图片尚未自动生成缩略图，Three.js 共享模块仍有体积提示；移动设备的耗电、帧率和真实触屏手势需要实机验收。
+网站和图片已使用自定义域名，大陆直连表现需要实测。图片尚未自动生成缩略图，Three.js 共享模块仍有体积提示；移动设备的耗电、帧率和真实触屏手势需要实机验收。
 
-目前没有为项目代码选定开源许可证。第三方地图、照片及纹理的来源和授权说明见素材文档；不应将它们视为已由本项目重新授权。
+目前没有为项目代码选定开源许可证。第三方照片及纹理的来源和授权说明见素材文档；不应将它们视为已由本项目重新授权。

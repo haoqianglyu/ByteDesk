@@ -1,4 +1,4 @@
-// Procedural surfaces keep the wallpaper independent of image downloads.
+// Procedural surfaces keep the scene independent of image downloads.
 export const noiseGLSL = /* glsl */`
 float hash3(vec3 p) { p=fract(p*.3183099+vec3(.1,.2,.3)); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
 float noise3(vec3 x) {

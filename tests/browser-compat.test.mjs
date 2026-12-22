@@ -9,7 +9,7 @@ function walk(dir) {
  return readdirSync(dir, { withFileTypes: true }).flatMap(entry => entry.isDirectory() ? walk(join(dir, entry.name)) : [join(dir, entry.name)]);
 }
 
-test('all bundled and inline browser scripts parse as ES2020, including lazy wallpaper and PDF modules', () => {
+test('all bundled and inline browser scripts parse as ES2020, including the lazy scene and PDF modules', () => {
  const assets = walk('dist/_astro').filter(file => file.endsWith('.js'));
  assert.ok(assets.some(file => /three\.module\./.test(file)), 'Three.js must be checked');
  assert.ok(assets.some(file => /\/pdf\./.test(file)), 'PDF.js must be checked');

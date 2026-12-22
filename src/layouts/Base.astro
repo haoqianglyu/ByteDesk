@@ -1,55 +1,68 @@
 ---
-import '../styles/global.css';
-import '../styles/glass.css';
-import '../styles/desktop.css';
-import '../styles/showcase.css';
-import '../styles/zoji.css';
-import DesktopShell from '../components/DesktopShell.vue';
-import { ClientRouter } from 'astro:transitions';
+import '../styles/site.css';
 import { isIndexableSite } from '../lib/site';
-import { publishedPosts, forLocale, card } from '../lib/content';
-import { type Locale } from '../lib/i18n';
-import { wallpapers, savedWallpaper, ambientStyle } from '../lib/wallpapers';
-interface Props { locale: Locale; title?: string; description?: string; active?: string; alternateHref?: string; noindex?: boolean }
-const { locale, title = 'ByteDesk · 字节桌面', description = locale === 'zh' ? '记录代码，也记录灵感。记录宠物、日常、旅游、代码和造物，也展示界面实验与个人项目。' : 'A home for code and ideas. Stories, interface experiments and personal projects.', active, alternateHref = `/${locale === 'zh' ? 'en' : 'zh'}/`, noindex = false } = Astro.props;
-const posts = forLocale(await publishedPosts(), locale).map(card);
+import { categoryHref, langTag, otherLocale, ui, type Locale } from '../lib/i18n';
+import { seriesDefinitions, seriesUrl } from '../lib/series';
+interface Props { locale: Locale; title?: string; description?: string; active?: 'posts' | 'travel' | 'series' | 'projects' | 'about'; alternateHref?: string; noindex?: boolean; /** Off for the 404 page, which serves both languages. */ rememberLocale?: boolean }
+const { locale, title = 'ByteDesk · 字节桌面', description = locale === 'zh' ? '记录代码，也记录灵感。记录宠物、日常、旅游、代码和造物，也展示界面实验与个人项目。' : 'A home for code and ideas. Stories, interface experiments and personal projects.', active, alternateHref = `/${otherLocale(locale)}/`, noindex = false, rememberLocale = true } = Astro.props;
+const t = ui(locale);
 const production = isIndexableSite(Astro.site);
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const ambient = Object.fromEntries(wallpapers.map(item => [item.id, ambientStyle(item.id)]));
-const defaultAmbient = ambientStyle(savedWallpaper(null));
+const nav = [
+ { id: 'posts', href: `/${locale}/` },
+ { id: 'travel', href: categoryHref(locale, 'travel') },
+ { id: 'series', href: seriesUrl(locale, seriesDefinitions[0]!.id) },
+ { id: 'projects', href: `/${locale}/projects/` },
+ { id: 'about', href: `/${locale}/about/` },
+] as const;
 ---
 <!doctype html>
-<html lang={locale === 'zh' ? 'zh-CN' : 'en'} transition:animate="none">
+<html lang={langTag(locale)} data-locale={rememberLocale ? locale : undefined}>
  <head>
   <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <ClientRouter fallback="swap" />
   <title>{title}</title><meta name="description" content={description}/><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=bytedesk-2"/>
-  <meta name="theme-color" content="#0b0d14"/>
+  <meta name="theme-color" content="#fdfdfe"/>
   {(!production || noindex) && <meta name="robots" content="noindex, follow"/>}
   {production && <link rel="canonical" href={canonical}/>}
-  {production && !noindex && <><link rel="alternate" hreflang={locale === 'zh' ? 'zh-CN' : 'en'} href={canonical}/><link rel="alternate" hreflang={locale === 'zh' ? 'en' : 'zh-CN'} href={new URL(alternateHref, Astro.site)}/></>}
+  {production && !noindex && <><link rel="alternate" hreflang={langTag(locale)} href={canonical}/><link rel="alternate" hreflang={langTag(otherLocale(locale))} href={new URL(alternateHref, Astro.site)}/></>}
   <meta property="og:title" content={title}/><meta property="og:description" content={description}/><meta property="og:type" content="website"/>
   <link rel="alternate" type="application/rss+xml" title={`ByteDesk ${locale}`} href={`/${locale}/rss.xml`}/>
   <script is:inline>
-   (() => { try { const p = localStorage.getItem('bytedesk-theme') || 'system'; document.documentElement.dataset.theme = p === 'dark' || (p === 'system' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; } catch { document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } })();
-  </script>
-  <script is:inline define:vars={{ ambient, defaultAmbient }}>
-   // Paint the chosen wallpaper's ambient colour before the shell hydrates.
-   try { for (const [name, color] of Object.entries(ambient[localStorage.getItem('bytedesk-wallpaper')] || defaultAmbient)) document.documentElement.style.setProperty(name, color); } catch {}
+   // Before first paint: the saved appearance, or the system's.
+   (() => {
+    const system = matchMedia('(prefers-color-scheme: dark)');
+    window.bytedeskTheme = () => {
+     let saved = null;
+     try { saved = localStorage.getItem('bytedesk-theme'); } catch {}
+     const dark = saved === 'dark' || (saved !== 'light' && system.matches);
+     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+     document.querySelector('meta[name=theme-color]').content = dark ? '#101218' : '#fdfdfe';
+    };
+    window.bytedeskTheme();
+    system.addEventListener('change', window.bytedeskTheme);
+    const { locale } = document.documentElement.dataset;
+    if (locale) try { localStorage.setItem('bytedesk-locale', locale); } catch {}
+   })();
   </script>
  </head>
- <body><DesktopShell client:load transition:persist="desktop-shell" locale={locale} active={active} alternateHref={alternateHref} posts={posts} path={Astro.url.pathname}><slot/></DesktopShell>
-  <script>
-   import '../lib/navigation';
-  </script>
-  <script is:inline>
-   // Restore the server-rendered menu before hydration to avoid a visible jump to its top.
-   try {
-    const position = JSON.parse(sessionStorage.getItem(`bytedesk-sidebar-scroll-${innerWidth <= 760 ? 'mobile' : 'desktop'}`) || 'null');
-    if (Array.isArray(position) && position.length === 2 && position.every(value => Number.isFinite(value) && value >= 0)) {
-     document.querySelector('.side-nav')?.scrollTo({ left: position[0], top: position[1], behavior: 'instant' });
-    }
-   } catch {}
-  </script>
+ <body>
+  <a class="skip" href="#main-content">{t.skip}</a>
+  <header class="head">
+   <a class="site" href={`/${locale}/`}>{t.brand}</a>
+   <nav class="nav" aria-label={t.navigation}>{nav.map(item => <a href={item.href} aria-current={active === item.id ? (Astro.url.pathname === item.href ? 'page' : 'true') : undefined}>{t[item.id]}</a>)}</nav>
+   <div class="controls">
+    <button type="button" data-search-open aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K">{t.search}<kbd aria-hidden="true">⌘K</kbd></button>
+    <a class="lang" href={alternateHref} hreflang={langTag(otherLocale(locale))} aria-label={t.language}><span class:list={{ on: locale === 'en' }}>EN</span> / <span class:list={{ on: locale === 'zh' }}>中</span></a>
+    <button type="button" class="theme" data-theme-toggle aria-label={t.theme}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>
+   </div>
+  </header>
+  <main id="main-content" tabindex="-1"><slot/></main>
+  <footer class="foot"><a href={`/${locale}/rss.xml`}>{t.rss}</a><span>{t.since}</span></footer>
+  <dialog class="search" data-search data-index={`/${locale}/search.json`} data-empty={t.searchEmpty} data-failed={t.searchFailed} data-recent={t.searchRecent} aria-label={t.search}>
+   <div class="search-head"><input type="search" role="combobox" aria-expanded="true" aria-controls="search-results" aria-autocomplete="list" aria-label={t.search} placeholder={t.searchPlaceholder} autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"/><button type="button" data-search-close>{t.cancel}</button></div>
+   <div id="search-results" role="listbox" aria-label={t.search}></div>
+   <p class="search-status" role="status"></p>
+  </dialog>
+  <script>import '../scripts/site';</script>
  </body>
 </html>

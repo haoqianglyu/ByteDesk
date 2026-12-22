@@ -1,15 +1,24 @@
 ---
 import Base from '../../../layouts/Base.astro';
-import Feed from '../../../components/Feed.vue';
-import TravelJournal from '../../../components/TravelJournal.vue';
-import { publishedPosts, forLocale, card, imageUrl } from '../../../lib/content';
-import { seriesCards } from '../../../lib/series';
-import { locales, categoryIds, ui, type Locale, type Category } from '../../../lib/i18n';
+import PostList from '../../../components/PostList.astro';
+import Filter from '../../../components/Filter.astro';
+import { publishedPosts, forLocale } from '../../../lib/content';
+import { locales, categoryIds, categoryHref, otherLocale, ui, type Locale, type Category } from '../../../lib/i18n';
 export function getStaticPaths() { return locales.flatMap(locale => categoryIds.map(category => ({ params: { locale, category } }))); }
 const locale = Astro.params.locale as Locale;
 const category = Astro.params.category as Category;
-const all = await publishedPosts();
-const posts = forLocale(all, locale).map(card);
-const series = seriesCards(category, all.map(p => p.data), locale, key => imageUrl(key)!);
+const t = ui(locale);
+const all = forLocale(await publishedPosts(), locale);
+const posts = all.filter(post => post.data.category === category);
+const travel = category === 'travel';
 ---
-<Base locale={locale} active={category} title={`${ui(locale)[category]} · ByteDesk`} description={ui(locale).categoryDescription[category]} alternateHref={`/${locale === 'zh' ? 'en' : 'zh'}/category/${category}/`}>{category === 'travel' ? <TravelJournal locale={locale} posts={posts.filter(p=>p.category==='travel')} client:load/> : <Feed locale={locale} category={category} posts={posts} series={series} client:load/>}</Base>
+<Base locale={locale} active={travel ? 'travel' : 'posts'} title={`${t[category]} · ByteDesk`} description={t.categoryDescription[category]} alternateHref={categoryHref(otherLocale(locale), category)}>
+ <div class="col list-page">
+  <h1 class="vh">{t[category]}</h1>
+  {posts.length > 0 ? <>
+   {!travel && <Filter locale={locale} posts={all} current={category}/>}
+   <p class="tag-line" data-tag-line hidden>{t.tag} <b></b><a href={categoryHref(locale, category)}>{t.clearTag}</a><span data-tag-empty hidden>{t.noPosts}</span></p>
+   <PostList locale={locale} posts={posts} total={travel ? posts.length : all.length} travel={travel}/>
+  </> : <p class="empty">{travel ? t.noTravel : t.noPosts}<a href={`/${locale}/`}>{t.backHome}</a></p>}
+ </div>
+</Base>

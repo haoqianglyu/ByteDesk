@@ -1,0 +1,6 @@
+---
+// Grey summary text with its readings in the body colour (switch: src/lib/readings.ts).
+import { splitReadings } from '../lib/readings';
+interface Props { text: string }
+---
+{splitReadings(Astro.props.text).map(part => part.reading ? <span class="reading">{part.text}</span> : part.text)}

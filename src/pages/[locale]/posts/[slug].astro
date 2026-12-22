@@ -1,16 +1,16 @@
 ---
+import '../../../styles/article.css';
 import { render } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
-import ArticleEnhancements from '../../../components/ArticleEnhancements.vue';
 import ArticleComments from '../../../components/ArticleComments.vue';
-import SeriesNav from '../../../components/SeriesNav.astro';
-import Icon from '../../../components/Icon.vue';
-import BrandMark from '../../../components/BrandMark.vue';
+import Readings from '../../../components/Readings.astro';
+import Lightbox from '../../../components/Lightbox.astro';
+import Scale from '../../../components/Scale.astro';
 import { commentsServerURL } from '../../../lib/comments';
-import { publishedPosts, imageUrl, postUrl, type Post } from '../../../lib/content';
-import { imageSize } from '../../../lib/images';
+import { publishedPosts, postUrl, type Post } from '../../../lib/content';
+import { routeFitsPhone, routeFitsScale, seriesTicks, splitTitle } from '../../../lib/scale';
 import { seriesNavigation, seriesPositionLabel, seriesUrl } from '../../../lib/series';
-import { locales, ui, dateLabel, type Locale } from '../../../lib/i18n';
+import { categoryHref, isoDate, langTag, locales, otherLocale, ui, type Locale } from '../../../lib/i18n';
 export async function getStaticPaths() {
  const posts = await publishedPosts();
  const keys = [...new Set(posts.map(p => p.data.translationKey))];
@@ -21,67 +21,46 @@ const locale = Astro.params.locale as Locale;
 const t = ui(locale);
 const { Content, headings } = await render(post);
 const { data } = post;
-const cover = imageUrl(data.cover);
-// Portrait covers keep their whole frame (no 2:1 crop) over a blurred fill of the same photo.
-const coverSize = imageSize(data.cover) ?? { width: 1200, height: 800 };
-const tallCover = coverSize.height > coverSize.width;
+const travel = data.category === 'travel';
 const missing = locale !== data.locale;
-const lang = data.locale === 'zh' ? 'zh-CN' : 'en';
-const categoryHref = `/${locale}/category/${data.category}/`;
+const lang = langTag(data.locale);
+const { prefix, title } = splitTitle(data.title);
 // Series members come from the language the post is written in; links stay on this page's locale.
-const series = seriesNavigation(posts.map(p => p.data), data, locale, key => postUrl(locale, key));
-const part = series && seriesPositionLabel(t.seriesPart, series.position);
-const steps = series ? Array.from({ length: series.planned }, (_, i) => i + 1 < series.position ? 'on' : i + 1 === series.position ? 'now' : '') : [];
-// Includes the 「这一篇的错和对」 card's own h2 when src/lib/retroBox.mjs built one.
-const toc = headings.filter(h => h.depth === 2).map(h => ({ href: `#${h.slug}`, text: h.text }));
+const series = seriesNavigation(posts.map(p => p.data), data, key => postUrl(locale, key));
+const position = series && seriesPositionLabel(t.seriesPosition, series.position, series.total);
+const sections = headings.filter(h => h.depth === 2);
+// Places link to the section with the same name, when there is one.
+const route = data.route.map(name => ({ label: name, href: sections.filter(h => h.text.trim() === name).map(h => `#${h.slug}`)[0] }));
+const drawRoute = routeFitsScale(data.route), tight = !routeFitsPhone(data.route);
 ---
-<Base locale={locale} active={data.category} title={`${data.title} · ByteDesk`} description={data.description} alternateHref={`/${locale === 'zh' ? 'en' : 'zh'}/posts/${data.translationKey}/`} noindex={missing || data.sample}>
- <article class="post">
-  <div class="post-bar">
-   <nav class="post-crumb glass pill sm" aria-label={locale === 'zh' ? '位置' : 'Breadcrumb'}>
-    <a href={categoryHref}>{t[data.category]}</a><Icon name="chevron" size={12}/>
-    {series
-     ? <><a href={seriesUrl(locale, series.series.id)}>{series.series.shortTitle[locale]}</a><Icon name="chevron" size={12}/><b aria-current="page">{part}</b></>
-     : <b aria-current="page" lang={lang}>{data.title}</b>}
-   </nav>
-   <div class="post-tools glass pill sm">
-    {series && <>
-     <span class="post-pos num">{series.position} / {series.planned}</span>
-     {series.previous ? <a class="ibtn" href={series.previous.href} aria-label={`${t.seriesPrev}: ${series.previous.title}`}><Icon name="chevronLeft" size={17}/></a> : <span class="ibtn" aria-hidden="true"><Icon name="chevronLeft" size={17}/></span>}
-     {series.next ? <a class="ibtn" href={series.next.href} aria-label={`${t.seriesNext}: ${series.next.title}`}><Icon name="chevron" size={17}/></a> : <span class="ibtn" aria-hidden="true"><Icon name="chevron" size={17}/></span>}
-     <a class="ibtn" href="#series-nav" data-series-toc aria-label={t.seriesToc}><Icon name="list" size={17}/></a>
-    </>}
-    {toc.length > 0 && <button class="ibtn post-toc-open" type="button" data-toc-open aria-label={t.toc}><Icon name="toc" size={17}/></button>}
-    <button class="ibtn" type="button" data-share aria-label={t.share}><Icon name="share" size={17}/></button>
-   </div>
-  </div>
-  {series && <a class="post-mpill" href={seriesUrl(locale, series.series.id)}>{series.series.shortTitle[locale]} · <span class="num">{series.position} / {series.planned}</span></a>}
-  <div class="post-layout">
-   <div class="post-main">
-    <header class="post-head" lang={lang}>
-     <div class="post-kick">
-      {series
-       ? <a class="chip series" href={seriesUrl(locale, series.series.id)}><Icon name="book" size={13}/>{series.series.title[locale]} · {part}</a>
-       : <a class="chip series" href={categoryHref}>{t[data.category]}</a>}
-      {data.tags.map(tag => <a class="chip" href={`${categoryHref}?tag=${encodeURIComponent(tag)}`}>{tag}</a>)}
-      {data.sample && <span class="chip">{t.sample}</span>}
-     </div>
-     <h1>{data.title}</h1>
-     <p class="post-lead">{data.description}</p>
-     <div class="post-by"><BrandMark variant="tile" size="1.6rem"/><b>ByteDesk</b><span>·</span><time datetime={data.date.toISOString()}>{dateLabel(data.date, locale)}</time><span>·</span><span>{data.minutes} {t.minutes}</span></div>
+<Base locale={locale} active={travel ? 'travel' : 'posts'} title={`${data.title} · ByteDesk`} description={data.description} alternateHref={postUrl(otherLocale(locale), data.translationKey)} noindex={missing}>
+ <div class="col">
+  <article class:list={['article', { trip: travel }]}>
+   <div class="article-main">
+    <header class="article-head" lang={lang}>
+     <h1>{prefix && <span class="prefix">{series ? <a href={seriesUrl(locale, series.series.id)}>{prefix}</a> : prefix}<i>｜</i></span>}{title}</h1>
+     <p class="meta" lang={langTag(locale)}><time datetime={isoDate(data.date)}>{isoDate(data.date)}</time><span>{data.minutes} {t.minutes}</span></p>
+     {series && series.total > 1 && <Scale kind="series" label={`${series.series.title[locale]}，${position}`} ticks={seriesTicks(series.total, series.position).map(({ n, current, labelled }) => {
+      const label = labelled ? String(n).padStart(2, '0') : undefined, entry = series.posts[n - 1]!;
+      return { label, current, href: current ? undefined : entry.href, name: entry.title };
+     })}/>}
+     {route.length > 0 && drawRoute && <Scale kind="route" label={t.route} ticks={route} tight={tight}/>}
+     {route.length > 0 && (!drawRoute || tight) && <p class:list={['route-text', { tight: drawRoute }]} aria-label={t.route}>{route.map((place, i) => <>{i > 0 && ' → '}{place.href ? <a href={place.href}>{place.label}</a> : place.label}</>)}</p>}
+     <p class="lead"><Readings text={data.description}/></p>
     </header>
-    {missing && <aside class="translation-notice">{locale === 'en' ? t.missing : '这篇内容暂时没有中文译文，以下展示英文原文。'}<a href={`/${data.locale}/posts/${data.translationKey}/`}>{locale === 'en' ? t.missingLink : '查看英文原文'} ↗</a></aside>}
-    {cover && <figure class:list={['post-cover', { tall: tallCover }]} style={tallCover ? `--cover-bg:url(${cover})` : undefined}><button data-lightbox aria-label={`${t.imageHint} — ${data.coverAlt || data.title}`}><img src={cover} alt={data.coverAlt || data.title} width={coverSize.width} height={coverSize.height} fetchpriority="high"/></button></figure>}
-    <div class="prose" lang={lang}><Content/></div>
-    <div class="post-tags" aria-label={t.tags}>{data.tags.map(tag => <a class="chip" href={`${categoryHref}?tag=${encodeURIComponent(tag)}`}># {tag}</a>)}</div>
-    {series && <SeriesNav locale={locale} nav={series} lang={lang}/>}
-    {commentsServerURL && <ArticleComments client:visible={{ rootMargin: '300px' }} locale={locale} translationKey={data.translationKey} serverURL={commentsServerURL}/>}
+    {missing && <aside class="notice">{locale === 'en' ? t.missing : '这篇内容暂时没有中文译文，以下展示英文原文。'}<a href={postUrl(data.locale, data.translationKey)}>{locale === 'en' ? t.missingLink : '查看英文原文'}</a></aside>}
+    <div class="prose" lang={lang} data-prose data-copy={t.copy} data-copied={t.copied} data-copy-failed={t.copyFailed}><Content/></div>
+    {sections.length > 1 && <aside class="toc"><nav aria-label={t.toc}><p>{t.toc}</p><ul lang={lang}>{sections.map(item => <li><a href={`#${item.slug}`}>{item.text}</a></li>)}</ul></nav></aside>}
    </div>
-   {(toc.length > 0 || series) && <aside class="post-toc" aria-label={t.toc}>
-    {toc.length > 0 && <><h2>{t.toc}</h2><nav>{toc.map(item => <a href={item.href} lang={lang}>{item.text}</a>)}</nav></>}
-    {series && <a class="toc-series" href={seriesUrl(locale, series.series.id)}><small>{t.series} · {seriesPositionLabel(t.seriesPosition, series.position, series.planned)}</small><b>{series.series.title[locale]}</b><span class="progress" aria-hidden="true">{steps.map(step => <i class={step || undefined}></i>)}</span></a>}
-   </aside>}
-  </div>
- </article>
- <ArticleEnhancements client:load locale={locale}/>
+   {data.tags.length > 0 && <p class="tags" aria-label={t.tags} lang={lang}>{data.tags.map(tag => <a href={`${categoryHref(locale, data.category)}?tag=${encodeURIComponent(tag)}`}>{tag}</a>)}</p>}
+   {series && <nav class="pager" aria-label={t.seriesPager}>
+    {series.previous ? <a href={series.previous.href} rel="prev" title={series.previous.title}>{t.seriesPrev}</a> : <span>{t.seriesPrev}</span>}
+    {series.next ? <a href={series.next.href} rel="next" title={series.next.title}>{t.seriesNext}</a> : <span>{t.seriesNext}</span>}
+    <b data-series-position>{position}</b>
+   </nav>}
+  </article>
+  {commentsServerURL && <ArticleComments client:visible={{ rootMargin: '300px' }} locale={locale} translationKey={data.translationKey} serverURL={commentsServerURL}/>}
+ </div>
+ <Lightbox locale={locale}/>
 </Base>
+<script>import '../../../scripts/article';</script>
