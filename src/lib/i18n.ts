@@ -19,7 +19,6 @@ export const messages = {
     seriesNoPosts: '这个专题还没有中文文章。', seriesOtherLanguage: '查看英文版',
     copy: '复制', copied: '已复制', copyFailed: '复制失败',
     imageOpen: '看大图', imageClose: '关闭', imagePrev: '上一张', imageNext: '下一张', original: '打开原图',
-    sceneRun: '运行', scenePause: '暂停', sceneResume: '继续', sceneFullscreen: '全屏', sceneLoading: '正在加载…', sceneFailed: '这台设备暂时跑不起来，上面是静态图。', sceneReduced: '系统开了「减少动态效果」，这里只显示静止画面。',
     categoryDescription: { pets: '柔软的小伙伴，和那些被治愈的瞬间。', daily: '平凡日子里，也有闪闪发光的小事。', travel: '走远一点，让世界成为灵感。', code: '把问题拆开，把想法写成代码。', make: '自己动手造东西：机器人、打印件和一路上的错。' },
   },
   en: {
@@ -35,7 +34,6 @@ export const messages = {
     seriesNoPosts: 'There are no English posts in this series yet. The diary is being written in Chinese first.', seriesOtherLanguage: 'Read the Chinese edition',
     copy: 'Copy', copied: 'Copied', copyFailed: 'Copy failed',
     imageOpen: 'Enlarge', imageClose: 'Close', imagePrev: 'Previous image', imageNext: 'Next image', original: 'Open original',
-    sceneRun: 'Run', scenePause: 'Pause', sceneResume: 'Resume', sceneFullscreen: 'Full screen', sceneLoading: 'Loading…', sceneFailed: 'It could not run on this device. The picture above is a still.', sceneReduced: 'Reduced motion is on, so this shows a still frame.',
     categoryDescription: { pets: 'Little companions. A softer way to see the world.', daily: 'Finding something lovely in the ordinary.', travel: 'A little further from home, a little closer to wonder.', code: 'Breaking down problems. Bringing ideas to life.', make: 'Building things by hand: robots, prints, and the mistakes along the way.' },
   },
 };

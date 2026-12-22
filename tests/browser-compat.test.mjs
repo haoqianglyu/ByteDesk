@@ -11,7 +11,7 @@ function walk(dir) {
 
 test('all bundled and inline browser scripts parse as ES2020, including the lazy scene and PDF modules', () => {
  const assets = walk('dist/_astro').filter(file => file.endsWith('.js'));
- assert.ok(assets.some(file => /three\.module\./.test(file)), 'Three.js must be checked');
+ assert.ok(assets.some(file => /logoScene\./.test(file)), 'Three.js must be checked');
  assert.ok(assets.some(file => /\/pdf\./.test(file)), 'PDF.js must be checked');
  assets.push(`dist${PDF_ASSETS}/${PDF_WORKER_FILE}`);
  for (const file of assets) {

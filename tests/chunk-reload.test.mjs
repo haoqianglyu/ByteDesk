@@ -5,7 +5,7 @@ import { isChunkLoadError, reloadForStaleChunk, importFresh } from '../src/lib/c
 const memory = () => { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) }; };
 
 test('recognises stale-chunk errors from each browser', () => {
- assert.ok(isChunkLoadError(new TypeError('Failed to fetch dynamically imported module: https://x/_astro/earthScene.abc.js')));
+ assert.ok(isChunkLoadError(new TypeError('Failed to fetch dynamically imported module: https://x/_astro/logoScene.abc.js')));
  assert.ok(isChunkLoadError(new TypeError('Importing a module script failed.')));
  assert.ok(isChunkLoadError(new TypeError('error loading dynamically imported module')));
  assert.ok(!isChunkLoadError(new Error('WebGL context lost')));

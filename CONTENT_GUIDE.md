@@ -149,7 +149,7 @@ CI 已设置正式 `SITE_URL`，构建时生成正式 canonical、RSS 和 sitema
 
 - `src/lib/showcase.ts` 管理作品标题、描述、标签、状态与详情地址，同时用于列表和全站搜索。中英文都在这里填写。
 - 实验详情在 `src/pages/[locale]/lab/`，交互用独立 Vue 组件实现。`glass-playground.astro` / `GlassPlayground.vue` 可调整模糊、不透明度和颜色；`logo-study.astro` / `LogoStudy.vue` 提供 Three.js 立体标志实验。
-- 项目详情在 `src/pages/[locale]/projects/`。太阳系和地球场景在项目页，脚本为 `src/scripts/scene.ts`，静态图在 `public/scenes/`。
+- 项目详情在 `src/pages/[locale]/projects/`。
 - 新增作品时，同步补齐作品清单与双语详情页，sitemap 会从作品清单自动收录详情地址。文章和作品是两种内容：作品暂不进入文章 RSS。
 - 新项目截图仍上传 R2，推荐对象键 `projects/项目名/文件名`；实验配图推荐 `lab/实验名/文件名`。不需要提前创建文件夹。Zoji 使用 R2 上的真实上架素材。
 
