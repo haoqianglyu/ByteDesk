@@ -24,6 +24,7 @@ test('the Pacific is in the middle and the land is small enough to put in the pa
 test('a city is the middle of its stops, whatever trip they belong to', () => {
  const cities = tripCities([{ key: 'a', stops: [stop('甲', 10, 20, 'x'), stop('甲', 20, 40, 'y')] }, { key: 'b', stops: [{ name: '乙', lat: 0, lon: 0 }] }]);
  assert.deepEqual(cities, [{ name: '甲', trips: ['a'], lat: 15, lon: 30 }, { name: '乙', trips: ['b'], lat: 0, lon: 0 }]);
+ assert.equal(Math.abs(tripCities([{ key: 'a', stops: [stop('斐济', -17, 179, 'x'), stop('斐济', -17, -179, 'y')] }])[0].lon), 180);
 });
 
 test('close cities share a dot, a city seen on several trips counts them', () => {
@@ -38,7 +39,8 @@ test('close cities share a dot, a city seen on several trips counts them', () =>
 test('dots, touch areas and names never overlap, however many trips', () => {
  const trips = Array.from({ length: 40 }, (_, i) => ({ key: `t${i}`, stops: [stop(`城市${i}`, (i * 37) % 110 - 45, (i * 71) % 360 - 180)] }));
  for (const width of [320, 640]) {
-  const dots = mapDots(trips, width);
+  const apart = width === 320 ? 25 : 0, dots = mapDots(trips, width, { apart });
+  assert.ok(dots.every(dot => dot.hit >= apart));
   assert.equal(dots.flatMap(dot => dot.cities).length, 40, 'no city is lost');
   for (const [i, a] of dots.entries()) for (const b of dots.slice(i + 1)) {
    const dx = Math.abs(a.left - b.left) * width, dy = Math.abs(a.top - b.top) * width * HEIGHT / WIDTH;
@@ -56,7 +58,11 @@ test('each stop puts its city and date under the heading of the same name', () =
   return added;
  };
  assert.deepEqual(run([{ name: '甲', city: '乙', date: '2026-10-29' }], [heading('甲'), heading('别的')]), [['甲', '乙 · 10 月 29 日']]);
- assert.throws(() => run([{ name: '甲', date: '2026-10-29' }], [heading('乙')]), /needs exactly one/);
+ assert.deepEqual(run([{ name: "Fisherman's Wharf", date: '2026-10-29' }], [heading('Fisherman’s Wharf')]), [['Fisherman’s Wharf', '10 月 29 日']]);
+ const twice = [{ name: '甲', city: '乙', date: '2026-10-20' }, { name: '甲', city: '乙', date: '2026-10-22' }];
+ assert.deepEqual(run(twice, [heading('甲')]), [['甲', '乙 · 10 月 20 日、10 月 22 日']]);
+ assert.deepEqual(run(twice, [heading('甲'), heading('甲')]), [['甲', '乙 · 10 月 20 日'], ['甲', '乙 · 10 月 22 日']]);
+ assert.throws(() => run([{ name: '甲', date: '2026-10-29' }], [heading('乙')]), /needs one/);
  assert.equal(dayLabel(new Date('2026-11-01'), true), 'Nov 1');
 });
 
@@ -66,7 +72,9 @@ test('the travel page shows the map with working links before any script runs', 
   const map = html.match(/<nav class="trip-map"[\s\S]*?<\/nav>/)?.[0];
   assert.ok(map, locale);
   assert.ok(html.indexOf(map) < html.indexOf('data-rows'), 'above the list');
-  assert.ok(map.includes(`href="/${locale}/posts/korea-2026/"`));
+  // One trip on a dot links to its post, several to the filtered list.
+  assert.ok([...map.matchAll(/data-trips="([^"]*)"/g)].some(m => m[1].split(' ').includes('korea-2026')));
+  for (const [, href] of map.matchAll(/href="([^"]*)"/g)) assert.match(href, new RegExp(`^/${locale}/(posts/[^/]+/$|category/travel/\\?city=.+#trips$)`));
   assert.ok(html.includes('id="trips"'));
  }
 });

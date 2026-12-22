@@ -23,7 +23,7 @@ const posts = defineCollection({
     // first day, and gives each `##` heading of the same name its city and date. `trip` is the first and last day, travel included.
     stops: z.array(z.strictObject({
       name: z.string().min(1), city: z.string().min(1).optional(),
-      lat: z.number().min(-60).max(80), lon: z.number().min(-180).max(180),
+      lat: z.number().min(-55).max(80), lon: z.number().min(-180).max(180),
       date: z.coerce.date(), by: z.enum(['flight', 'train', 'car', 'bus', 'ferry']).optional(),
     })).default([]),
     trip: z.tuple([z.coerce.date(), z.coerce.date()]).optional(),

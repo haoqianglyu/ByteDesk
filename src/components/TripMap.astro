@@ -9,9 +9,10 @@ const t = ui(locale);
 const trips = posts.filter(post => post.data.stops.length).map(post => ({ key: post.data.translationKey, stops: post.data.stops }));
 const byKey = new Map(posts.map(post => [post.data.translationKey, post.data]));
 // Names are laid out for the text column, and for a narrow phone (360px less the margins).
-const layouts = [['broad', 640], ['narrow', 320]] as const;
+// On the phone every dot gets at least 24px to tap, also where the map is only 310px wide.
+const layouts = [['broad', 640, 0], ['narrow', 320, 25]] as const;
 const more = (name: string, n: number) => t.cityCluster.replace('{name}', name).replace('{n}', String(locale === 'zh' ? n : n - 1));
-const views = layouts.map(([name, width]) => ({ name, dots: mapDots(trips, width, { more }).map(dot => {
+const views = layouts.map(([name, width, apart]) => ({ name, dots: mapDots(trips, width, { apart, more }).map(dot => {
  const several = dot.trips.length > 1, trip = byKey.get(dot.trips[0]!)!;
  return { ...dot, several, lang: trip.locale === locale ? undefined : langTag(trip.locale),
   href: several ? `${categoryHref(locale, 'travel')}?${dot.cities.map(city => `city=${encodeURIComponent(city)}`).join('&')}#trips` : postUrl(locale, trip.translationKey),

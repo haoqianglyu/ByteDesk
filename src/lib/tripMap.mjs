@@ -48,7 +48,9 @@ export function tripCities(trips) {
     city.trips.add(trip.key); city.stops.push(stop); cities.set(name, city);
   }
   const mean = (list, pick) => list.reduce((sum, item) => sum + pick(item), 0) / list.length;
-  return [...cities.values()].map(({ name, trips: keys, stops }) => ({ name, trips: [...keys], lat: mean(stops, s => s.lat), lon: mean(stops, s => s.lon) }));
+  // Counted from the first stop, so stops on both sides of the date line average to a place near it.
+  const middle = lons => { const turn = lon => ((lon + 540) % 360) - 180; return turn(lons[0] + mean(lons, lon => turn(lon - lons[0]))); };
+  return [...cities.values()].map(({ name, trips: keys, stops }) => ({ name, trips: [...keys], lat: mean(stops, s => s.lat), lon: middle(stops.map(s => s.lon)) }));
 }
 
 const DOT = 5, GAP = 4, TEXT = 13, LINE = 18;
@@ -57,13 +59,14 @@ const textWidth = text => [...text].reduce((sum, char) => sum + (char.codePointA
 const radius = trips => trips.length < 2 ? DOT : trips.length < 10 ? 9 : 11;
 
 /**
- * Dots and labels for a map `width` pixels wide. Cities whose dots would touch share one. A label takes the first free
- * place to the right, left, above or below; where there is none, it only shows while its dot is pointed at.
+ * Dots and labels for a map `width` pixels wide. Cities whose dots would touch, or are
+ * less than `apart` from each other (room for a finger), share one. A label takes the first
+ * free place to the right, left, above or below; where there is none, it only shows while its dot is pointed at.
  * @param {Trip[]} trips
  * @param {number} width
- * @param {{ more?: (name: string, n: number) => string }} [options]
+ * @param {{ apart?: number, more?: (name: string, n: number) => string }} [options]
  */
-export function mapDots(trips, width, { more = (name, n) => `${name}等 ${n} 城` } = {}) {
+export function mapDots(trips, width, { apart = 0, more = (name, n) => `${name}等 ${n} 城` } = {}) {
   const height = width * HEIGHT / WIDTH;
   let dots = tripCities(trips).map(city => {
     const [x, y] = position(city.lon, city.lat);
@@ -72,7 +75,8 @@ export function mapDots(trips, width, { more = (name, n) => `${name}等 ${n} 城
   for (;;) {
     let best;
     for (let i = 0; i < dots.length; i++) for (let j = i + 1; j < dots.length; j++) {
-      const over = dots[i].r + dots[j].r + GAP - Math.hypot(dots[i].x - dots[j].x, dots[i].y - dots[j].y);
+      const dx = Math.abs(dots[i].x - dots[j].x), dy = Math.abs(dots[i].y - dots[j].y);
+      const over = Math.max(dots[i].r + dots[j].r + GAP - Math.hypot(dx, dy), apart - Math.max(dx, dy));
       if (over > 0 && (!best || over > best.over)) best = { over, i, j };
     }
     if (!best) break;
