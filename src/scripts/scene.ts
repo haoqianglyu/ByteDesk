@@ -20,7 +20,7 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-scene]')) {
   function fail() {
     controller.abort(); controller = new AbortController();
     scene?.dispose(); scene = undefined; paused = false;
-    root.classList.remove('live'); full.hidden = true;
+    root.classList.remove('live'); full.hidden = true; run.hidden = false;
     label(run.dataset.runLabel!); status.textContent = status.dataset.failed!;
   }
   function onState(state: string) {

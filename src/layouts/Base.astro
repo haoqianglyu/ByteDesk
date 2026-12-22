@@ -3,8 +3,8 @@ import '../styles/site.css';
 import { isIndexableSite } from '../lib/site';
 import { categoryHref, langTag, otherLocale, ui, type Locale } from '../lib/i18n';
 import { seriesDefinitions, seriesUrl } from '../lib/series';
-interface Props { locale: Locale; title?: string; description?: string; active?: 'posts' | 'travel' | 'series' | 'projects' | 'about'; alternateHref?: string; noindex?: boolean }
-const { locale, title = 'ByteDesk · 字节桌面', description = locale === 'zh' ? '记录代码，也记录灵感。记录宠物、日常、旅游、代码和造物，也展示界面实验与个人项目。' : 'A home for code and ideas. Stories, interface experiments and personal projects.', active, alternateHref = `/${otherLocale(locale)}/`, noindex = false } = Astro.props;
+interface Props { locale: Locale; title?: string; description?: string; active?: 'posts' | 'travel' | 'series' | 'projects' | 'about'; alternateHref?: string; noindex?: boolean; /** Off for the 404 page, which serves both languages. */ rememberLocale?: boolean }
+const { locale, title = 'ByteDesk · 字节桌面', description = locale === 'zh' ? '记录代码，也记录灵感。记录宠物、日常、旅游、代码和造物，也展示界面实验与个人项目。' : 'A home for code and ideas. Stories, interface experiments and personal projects.', active, alternateHref = `/${otherLocale(locale)}/`, noindex = false, rememberLocale = true } = Astro.props;
 const t = ui(locale);
 const production = isIndexableSite(Astro.site);
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -17,7 +17,7 @@ const nav = [
 ] as const;
 ---
 <!doctype html>
-<html lang={langTag(locale)}>
+<html lang={langTag(locale)} data-locale={rememberLocale ? locale : undefined}>
  <head>
   <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
   <title>{title}</title><meta name="description" content={description}/><link rel="icon" type="image/svg+xml" href="/favicon.svg?v=bytedesk-2"/>
@@ -40,7 +40,8 @@ const nav = [
     };
     window.bytedeskTheme();
     system.addEventListener('change', window.bytedeskTheme);
-    try { localStorage.setItem('bytedesk-locale', document.documentElement.lang.slice(0, 2)); } catch {}
+    const { locale } = document.documentElement.dataset;
+    if (locale) try { localStorage.setItem('bytedesk-locale', locale); } catch {}
    })();
   </script>
  </head>

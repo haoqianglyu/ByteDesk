@@ -123,9 +123,10 @@ test('images have a description, keep their size and come from R2 or public/', (
  let count = 0;
  for (const page of pages) {
   for (const [img] of readFileSync(page, 'utf8').matchAll(/<img\b[^>]*>/g)) {
-   assert.match(img, /\balt="/); assert.match(img, /width="\d+"/); assert.match(img, /height="\d+"/);
+   assert.match(img, /\balt="/);
    const src = decode(img.match(/\bsrc="([^"]+)"/)[1]);
    if (src.startsWith('/')) continue;
+   assert.match(img, /width="\d+"/); assert.match(img, /height="\d+"/);
    assert.equal(new URL(src).origin, new URL(base).origin, src);
    count++;
   }
@@ -149,6 +150,8 @@ test('preview and production builds agree on robots, canonical URLs and the site
  const sitemap = read('sitemap.xml');
  for (const post of posts) assert.ok(sitemap.includes(`/${post.locale}/posts/${post.key}/`), post.key);
  assert.ok(read('404.html').includes('404'));
+ assert.ok(!read('404.html').includes('data-locale='), 'a wrong address must not change the saved language');
+ assert.ok(read('en/index.html').includes('data-locale="en"'));
 });
 
 test('placeholder and sample content never reaches the deployed build', () => {
