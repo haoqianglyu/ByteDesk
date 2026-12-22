@@ -34,7 +34,7 @@ body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:col
 h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0}
 ul,ol{list-style:none}
 /* Not for Chinese: Safari leaves a wide gap at the right to avoid a short last line. */
-p:lang(en),li:lang(en){text-wrap:pretty}
+p:lang(en),li:lang(en){text-wrap-style:pretty}
 h1,h2,h3{font-weight:600}
 i{font-style:normal}
 img,svg,video{display:block}

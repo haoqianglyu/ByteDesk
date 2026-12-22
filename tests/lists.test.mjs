@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { splitReadings } from '../src/lib/readings.ts';
-import { monthStarts, routeFitsScale, seriesTicks, splitTitle } from '../src/lib/scale.ts';
+import { monthStarts, routeFitsPhone, routeFitsScale, seriesTicks, splitTitle } from '../src/lib/scale.ts';
 import { plainText, search } from '../src/lib/search.ts';
 
 const readings = text => splitReadings(text, true).filter(p => p.reading).map(p => p.text);
@@ -17,6 +17,7 @@ test('readings are numbers with a physical unit, not plain counts', () => {
 test('series scale labels every part up to twelve, then only first, current and last', () => {
  assert.ok(seriesTicks(12, 3).every(t => t.labelled));
  assert.deepEqual(seriesTicks(13, 5).filter(t => t.labelled).map(t => t.n), [1, 5, 13]);
+ assert.deepEqual(seriesTicks(20, 2).filter(t => t.labelled).map(t => t.n), [2, 20], 'neighbouring numbers would touch');
  assert.deepEqual(seriesTicks(3, 2).map(t => t.current), [false, true, false]);
 });
 
@@ -27,6 +28,11 @@ test('a route falls back to text for more than six places or a long name', () =>
  assert.equal(routeFitsScale(['六个字的地名', '乙']), false);
  assert.equal(routeFitsScale(['Reykjavik1', 'B']), true);
  assert.equal(routeFitsScale(['Reykjavik12', 'B']), false);
+});
+
+test('a route that is too tight for a phone is marked', () => {
+ assert.equal(routeFitsPhone(['甲镇', '乙湖', '丙山', '丁村', '戊港']), true);
+ assert.equal(routeFitsPhone(Array(6).fill('五个字地名')), false);
 });
 
 test('the long tick marks the first entry of each month', () => {
@@ -45,5 +51,5 @@ test('search needs every term and ranks title over summary over body', () => {
  assert.deepEqual(search(items, '舵机 履带').map(h => h.item.href), ['/2']);
  assert.deepEqual(search(items, '  '), []);
  assert.match(search(items, '舵机')[2].snippet, /舵机/);
- assert.equal(plainText('## 标题\n\n![说明](https://a.b/c.jpg)\n\n- **粗**体 [链接](https://a.b)\n'), '标题 说明 粗 体 链接');
+ assert.equal(plainText('## 标题\n\n![说明](https://a.b/c.jpg)\n\n- **粗**体 [链接](https://a.b)\n'), '标题 说明 粗体 链接');
 });

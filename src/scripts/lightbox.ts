@@ -1,9 +1,9 @@
-// Enlarged photos. Every `figure.photo img` on the page (and `[data-photo] img`) opens here, in page order.
+// Enlarged photos. Every photo on the page opens here, in page order.
 const dialog = document.querySelector<HTMLDialogElement>('[data-lightbox]')!;
 const part = <T extends HTMLElement>(name: string) => dialog.querySelector<T>(`[data-${name}]`)!;
 const stage = part('stage'), count = part('count'), caption = part('caption'), original = part<HTMLAnchorElement>('original');
 const previous = part<HTMLButtonElement>('prev'), next = part<HTMLButtonElement>('next');
-const thumbs = [...document.querySelectorAll<HTMLImageElement>('.photo img')].filter(image => !image.closest('a'));
+const thumbs = [...document.querySelectorAll<HTMLImageElement>('.photo img, .prose img')].filter(image => !image.closest('a'));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const DURATION = 220, EASE = 'cubic-bezier(.22,.61,.36,1)';
 let index = 0;
@@ -90,6 +90,7 @@ window.addEventListener('resize', () => { if (dialog.open) fit(); });
 // Touch: the photo follows the finger. Sideways changes the photo, down closes; anything short springs back.
 let pointer: number | undefined, startX = 0, startY = 0, startTime = 0, axis: 'x' | 'y' | undefined, moved = false;
 const zoomed = () => (visualViewport?.scale ?? 1) > 1.01;
+visualViewport?.addEventListener('resize', () => stage.classList.toggle('zoomed', zoomed()));
 stage.addEventListener('pointerdown', event => {
  if (!event.isPrimary) { release(); return; } // A second finger means pinch zoom.
  moved = false;

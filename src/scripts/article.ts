@@ -1,5 +1,11 @@
 // Article pages: a copy button on each code block.
 const prose = document.querySelector<HTMLElement>('[data-prose]')!;
+// A table or code block that scrolls sideways must be reachable with the keyboard.
+function reachable() {
+ for (const box of prose.querySelectorAll<HTMLElement>('.table,pre')) {
+  if (box.scrollWidth > box.clientWidth) box.tabIndex = 0; else box.removeAttribute('tabindex');
+ }
+}
 const { copy, copied, copyFailed } = prose.dataset;
 for (const pre of prose.querySelectorAll('pre')) {
  const code = pre.textContent ?? '';
@@ -12,3 +18,4 @@ for (const pre of prose.querySelectorAll('pre')) {
  });
  pre.replaceWith(block); block.append(pre, button);
 }
+reachable(); addEventListener('resize', reachable);

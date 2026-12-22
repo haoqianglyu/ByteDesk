@@ -32,6 +32,7 @@ export function plainText(markdown: string): string {
   .replace(/^\s*\|?[\s:|-]+\|?\s*$/gm, ' ')
   .replace(/^\s*(?:#{1,6}|>+|[-*+]|\d+\.)\s+/gm, '')
   .replace(/^\s*>\s*$/gm, '')
-  .replace(/[*`|]|❌|✅|^-{3,}$/gm, ' ')
+  .replace(/[*`]/g, '')
+  .replace(/[|]|❌|✅|^-{3,}$/gm, ' ')
   .replace(/\s+/g, ' ').trim();
 }

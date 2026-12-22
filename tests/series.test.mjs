@@ -100,8 +100,11 @@ test('article pages show the scale and the pager exactly for posts in a series',
   const pager = html.match(/<nav class="pager"[\s\S]*?<\/nav>/)?.[0];
   if (!post.series) { assert.equal(scale ?? pager, undefined, post.key); continue; }
   const total = sources.filter(p => p.series === post.series && p.locale === post.locale).length;
-  assert.equal((scale.match(/<li/g) || []).length, total, 'one tick per part');
-  assert.equal((scale.match(/aria-current="page"/g) || []).length, 1);
+  if (total === 1) assert.equal(scale, undefined, 'a single part needs no scale');
+  else {
+   assert.equal((scale.match(/<li/g) || []).length, total, 'one tick per part');
+   assert.equal((scale.match(/aria-current="page"/g) || []).length, 1);
+  }
   assert.match(pager, post.locale === 'zh' ? /第 \d+ 篇，共 \d+ 篇/ : /Part \d+ of \d+/);
   assert.ok(html.indexOf('class="prose"') < html.indexOf('class="pager"'));
  }

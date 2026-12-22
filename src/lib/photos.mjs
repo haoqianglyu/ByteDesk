@@ -5,6 +5,8 @@
 // A paragraph that only holds images becomes figures: one image per figure, two images on adjacent lines
 // become a side-by-side pair. The alt text is also the caption; `![描述](url "说明")` gives a separate caption;
 // `![](url)` shows none.
+// A photo on its own line directly under a line of text works too. An image inside a sentence, a list or a quote
+// stays where it is, at most as wide as the text.
 // Images are never cropped: width and height come from R2_IMAGES.json, so the page also reserves the space.
 // An R2 image missing from the manifest fails the build; record it with
 // `node scripts/r2-manifest-add.mjs <key-prefix> <files…>` after uploading.
@@ -18,6 +20,21 @@ const el = (tagName, properties, children = []) => ({ type: 'element', tagName, 
 const text = value => ({ type: 'text', value });
 const blank = node => node.type === 'text' ? !node.value.trim() : node.type === 'element' && node.tagName === 'br';
 const isImage = node => node.type === 'element' && node.tagName === 'img';
+const hasImage = node => isImage(node) || (node.children ?? []).some(hasImage);
+const lineStart = node => !node || (node.type === 'text' ? /\n[ \t]*$/.test(node.value) : isImage(node) || node.tagName === 'br');
+const lineEnd = node => !node || (node.type === 'text' ? /^[ \t]*\n/.test(node.value) : isImage(node) || node.tagName === 'br');
+
+/** Cuts a paragraph into runs of text and of photos that stand on their own lines. */
+function runs(children) {
+  const out = [];
+  children.forEach((child, i) => {
+    if (blank(child) && out.at(-1)?.photos) return;
+    const photo = isImage(child) && lineStart(children[i - 1]) && lineEnd(children[i + 1]);
+    if (out.at(-1)?.photos !== photo) out.push({ photos: photo, nodes: [] });
+    out.at(-1).nodes.push(child);
+  });
+  return out.filter(run => run.photos || !run.nodes.every(blank));
+}
 
 export function photos({ manifest = JSON.parse(readFileSync(new URL('../../R2_IMAGES.json', import.meta.url), 'utf8')), placeholders = process.env.BYTEDESK_PLACEHOLDERS === '1' } = {}) {
   const origins = new Set([manifest.publicBaseUrl, process.env.PUBLIC_IMAGE_BASE_URL].filter(Boolean).map(u => new URL(u).origin));
@@ -55,6 +72,21 @@ export function photos({ manifest = JSON.parse(readFileSync(new URL('../../R2_IM
       return el('figure', { className: ['photo', ...kind.split(' ')], ...(ratio && { style: `--ratio:${Number(ratio.toFixed(4))}` }) },
         [img, ...(caption ? [el('figcaption', {}, [text(caption)])] : [])]);
     }
+    /** Images that stay inline still get their size, so a missing R2 record fails the build here as well. */
+    function sizeInline(node, ctx) {
+      if (isImage(node)) { ctx.replaceNode(node, photo(node).img); return; }
+      for (const child of node.children ?? []) if (hasImage(child)) sizeInline(child, ctx);
+    }
+    function figures(nodes) {
+      const items = nodes.map(photo), out = [];
+      for (let i = 0; i < items.length; i += 2) {
+        const pair = items.slice(i, i + 2);
+        out.push(pair.length === 2
+          ? el('div', { className: ['photo-pair', ...(pair.every(p => p.ratio < 1) ? ['portraits'] : [])] }, pair.map(p => figure(p, { paired: true })))
+          : figure(pair[0]));
+      }
+      return out;
+    }
     return {
       name: 'bytedesk-photos',
       before(root, ctx) {
@@ -62,18 +94,13 @@ export function photos({ manifest = JSON.parse(readFileSync(new URL('../../R2_IM
         for (const node of root.children) {
           if (node.type !== 'element') continue;
           if (node.tagName === 'h2') { wideUsed = false; continue; }
-          if (node.tagName !== 'p') continue;
+          if (!hasImage(node)) continue;
+          if (node.tagName !== 'p') { sizeInline(node, ctx); continue; }
           const content = node.children.filter(child => !blank(child));
-          if (!content.length || !content.every(isImage)) continue;
-          const items = content.map(photo);
-          const out = [];
-          for (let i = 0; i < items.length; i += 2) {
-            const pair = items.slice(i, i + 2);
-            out.push(pair.length === 2
-              ? el('div', { className: ['photo-pair', ...(pair.every(p => p.ratio < 1) ? ['portraits'] : [])] }, pair.map(p => figure(p, { paired: true })))
-              : figure(pair[0]));
-          }
-          ctx.replaceNode(node, out);
+          const parts = content.every(isImage) ? [{ photos: true, nodes: content }] : runs(node.children);
+          if (!parts.some(part => part.photos)) { sizeInline(node, ctx); continue; }
+          ctx.replaceNode(node, parts.flatMap(part => part.photos ? figures(part.nodes)
+            : [el('p', {}, part.nodes.map(child => isImage(child) ? photo(child).img : child))]));
         }
       },
     };

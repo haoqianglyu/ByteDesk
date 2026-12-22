@@ -47,9 +47,9 @@ PDF.js 主程序和 Worker 一起改用官方 `legacy` 构建，为其支持范�
 
 使用 Astro + Vue 3 + TypeScript + CSS + Markdown，交互组件采用 Vue。
 
-Astro 预生成文章 HTML；通过官方 `@astrojs/vue` 集成，让 Vue 负责窗口、Dock、搜索和图片查看等交互。Vue 组件使用单文件组件（`.vue`）、组合式 API 和 `<script setup lang="ts">`。文章使用 `.md`，内容加载器尚未接入 MDX；如需支持，需另行配置集成与加载器。依赖版本通过锁文件固定。
+Astro 预生成文章 HTML；通过官方 `@astrojs/vue` 集成，让 Vue 负责评论和实验室的小工具，其余交互是 `src/scripts/` 里的普通脚本。Vue 组件使用单文件组件（`.vue`）、组合式 API 和 `<script setup lang="ts">`。文章使用 `.md`，内容加载器尚未接入 MDX；如需支持，需另行配置集成与加载器。依赖版本通过锁文件固定。
 
-文章存入项目，使用 Git 管理；推送或合并到 `main` 后由 GitHub Actions 检查并发布。文章配图和日常照片存入 Cloudflare R2，网站图标等界面资源随项目管理。第一版暂不规划数据库、登录、评论、点赞或网页写作后台。
+文章存入项目，使用 Git 管理；推送或合并到 `main` 后由 GitHub Actions 检查并发布。文章配图和日常照片存入 Cloudflare R2，网站图标等界面资源随项目管理。评论由独立的 Waline 服务提供。
 
 ## 图片存储
 
@@ -85,7 +85,7 @@ bytedesk-images/
 
 ## 本地预览与内容更新
 
-第一版已经实现，使用 Astro 7.3.1、Vue 3.5.42、TypeScript 6.0.3，依赖版本已锁定。
+使用 Astro 7.3.1、Vue 3.5.42、TypeScript 6.0.3，依赖版本已锁定。
 
 ```sh
 npm ci
@@ -95,13 +95,11 @@ npm run dev
 本地首页：`http://127.0.0.1:4321/zh/`；英文首页：`http://127.0.0.1:4321/en/`。
 
 
-当前有 6 篇示例内容及对应英文版本，正文和图片均明确标注为示例。三张照片已上传到 R2 并开启公开读取，上传时已通过完整性校验。中英文页面通过 `img.haoqianglyu.com` 加载照片，本地与构建产物不保存照片。出处见 [ASSETS.md](../ASSETS.md)，上传清单见 [R2_IMAGES.json](../R2_IMAGES.json)。自动缩略图流程尚未接通。
-
-详细启动、写文章、双语关联与图片引用见 [CONTENT_GUIDE.md](../CONTENT_GUIDE.md)，上线维护见 [DEPLOYMENT.md](../DEPLOYMENT.md)。运行 `npm run verify` 完成类型检查、构建和测试。已在桌面 Chrome 核对窗口内滚动、固定菜单栏与 Dock，以及窗口收起、重新打开、双击放大/还原、绿色按钮全屏、Esc 退出和全屏状态下切换分类；手机真机测试仍待进行。
+详细启动、写文章、双语关联与图片引用见 [CONTENT_GUIDE.md](../CONTENT_GUIDE.md)，上线维护见 [DEPLOYMENT.md](../DEPLOYMENT.md)。运行 `npm run verify` 完成类型检查、构建和测试。
 
 ## 开发记录（2026-09-08）
 
-以下为开发期间的实现记录和当时的验证结果，当前状态以仓库首页为准。
+以下为当时的实现记录和验证结果，其中的首页、侧栏和窗口已在 2026-12-21 的改版中删除。
 
 ### 爪记 Zoji
 

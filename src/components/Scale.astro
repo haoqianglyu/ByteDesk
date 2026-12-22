@@ -1,10 +1,10 @@
 ---
 // A horizontal scale across the text column, divided evenly: parts of a series, or places of a route.
 interface Tick { label?: string; href?: string; current?: boolean; name?: string }
-interface Props { ticks: Tick[]; label: string; kind: 'series' | 'route' }
-const { ticks, label, kind } = Astro.props;
+interface Props { ticks: Tick[]; label: string; kind: 'series' | 'route'; /** Hidden on phones, where a line of text takes its place. */ tight?: boolean }
+const { ticks, label, kind, tight = false } = Astro.props;
 ---
-<ol class:list={['scale', kind]} aria-label={label}>
+<ol class:list={['scale', kind, { tight }]} aria-label={label}>
  {ticks.map(tick => <li class:list={{ current: tick.current }}>{tick.href
   ? <a href={tick.href} aria-label={tick.name}>{tick.label}</a>
   : <span aria-current={tick.current ? 'page' : undefined}>{tick.label}</span>}</li>)}

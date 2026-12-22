@@ -13,7 +13,7 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-scene]')) {
   let controller = new AbortController();
   const label = (text: string) => { run.textContent = text; run.setAttribute('aria-label', `${text} · ${title}`); };
   const sync = () => scene?.setState(paused, !visible, true);
-  const pause = () => { if (!scene || paused) return; paused = true; label(run.dataset.resumeLabel!); sync(); };
+  const pause = () => { if (paused || !(scene || loading)) return; paused = true; if (scene) label(run.dataset.resumeLabel!); sync(); };
   running.add(pause);
   new IntersectionObserver(([entry]) => { visible = entry!.isIntersecting; sync(); }).observe(stage);
 
@@ -35,12 +35,12 @@ for (const root of document.querySelectorAll<HTMLElement>('[data-scene]')) {
     // Two scenes at once would only fight over the graphics chip.
     for (const other of running) if (other !== pause) other();
     if (scene) { paused = !paused; label(paused ? run.dataset.resumeLabel! : run.dataset.pauseLabel!); sync(); return; }
-    loading = true; status.textContent = status.dataset.loading!;
+    loading = true; paused = false; status.textContent = status.dataset.loading!;
     try {
       scene = root.dataset.scene === 'solar'
         ? (await importFresh(() => import('../lib/solarScene'))).createSolarScene(host, onState)
         : await (await importFresh(() => import('../lib/earthScene'))).createEarthScene(host, onState, controller.signal);
-      label(run.dataset.pauseLabel!); onState('running'); sync();
+      label(paused ? run.dataset.resumeLabel! : run.dataset.pauseLabel!); onState('running'); sync();
       root.classList.add('live');
       full.hidden = !stage.requestFullscreen;
     } catch (error) { console.error('Scene failed to start', error); fail(); }

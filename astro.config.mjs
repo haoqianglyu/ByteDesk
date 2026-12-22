@@ -3,6 +3,7 @@ import vue from '@astrojs/vue';
 import { existsSync } from 'node:fs';
 import { satteri } from '@astrojs/markdown-satteri';
 import { photos } from './src/lib/photos.mjs';
+import { tables } from './src/lib/tables.mjs';
 import { retroBox } from './src/lib/retroBox.mjs';
 
 // Astro's config is evaluated before application environment variables are loaded.
@@ -40,6 +41,6 @@ export default defineConfig({
     },
   }],
   trailingSlash: 'always',
-  markdown: { processor: satteri({ hastPlugins: [photos(), retroBox()] }), shikiConfig: { theme: 'css-variables' } },
+  markdown: { processor: satteri({ hastPlugins: [photos(), tables(), retroBox()] }), shikiConfig: { theme: 'css-variables' } },
   devToolbar: { enabled: false },
 });

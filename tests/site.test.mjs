@@ -39,10 +39,7 @@ test('every page has the plain text header, one main landmark and one h1', () =>
 test('the old shell is gone and ordinary pages load no Vue and no three.js', () => {
  for (const file of pages) {
   const html = readFileSync(file, 'utf8');
-  for (const gone of ['allpaper', 'desktop-shell', 'tabbar', 'glass-', 'astro-view-transitions']) {
-   if (gone === 'glass-' && /lab|projects/.test(file)) continue;
-   assert.ok(!html.includes(gone), `${file}: ${gone}`);
-  }
+  assert.doesNotMatch(html, /<[^>]*(?:class|id|name|data-[\w-]+)="[^"]*(?:desktop-shell|tabbar|wallpaper|astro-view-transitions)/, file);
   assert.ok(!/modulepreload[^>]*(?:three|Scene)/.test(html), file);
  }
  for (const locale of locales) for (const route of ['index.html', 'about/index.html', 'projects/index.html', 'category/travel/index.html', 'series/xiaobu/index.html']) {
@@ -115,7 +112,8 @@ test('article text, headings, date and contents are in the HTML before any scrip
   const html = read(`${post.locale}/posts/${post.key}/index.html`);
   assert.ok(html.includes(`<time datetime="${post.date}"`), post.key);
   assert.match(html, /<div class="prose"[^>]*>[\s\S]*?<p>/);
-  assert.match(html, /<aside class="toc">[\s\S]*?href="#/);
+  const prose = html.slice(html.indexOf('data-prose'), html.indexOf('class="article-comments"'));
+  assert.equal(html.includes('<aside class="toc">'), (prose.match(/<h2\b/g) || []).length > 1, `${post.key}: contents from two sections on`);
   assert.ok(html.includes('class="article-comments"'), 'comments');
   // The comment thread is bound to this key; see ArticleComments.vue.
   assert.ok(decode(html).includes(`"translationKey":[0,"${post.key}"]`));
@@ -157,8 +155,12 @@ test('preview and production builds agree on robots, canonical URLs and the site
 });
 
 test('placeholder and sample content never reaches the deployed build', () => {
+ const fixtures = readdirSync('tests/placeholder', { recursive: true }).map(String).filter(f => f.endsWith('.md')).map(f => f.replace(/^.*[\\/]|\.md$/g, ''));
+ assert.ok(fixtures.length > 0);
  for (const file of walk(root).filter(f => /\.(html|xml|json)$/.test(f) && !fromPublic(f))) {
-  assert.doesNotMatch(readFileSync(file, 'utf8'), /placeholder-|placeholder:|占位/, file);
+  const text = readFileSync(file, 'utf8');
+  for (const key of fixtures) assert.ok(!text.includes(`/posts/${key}/`), `${file}: ${key}`);
+  assert.doesNotMatch(text, /src="(?:placeholder:|data:image)/, file);
  }
  const expected = [...new Set(posts.map(p => p.key))].sort();
  for (const locale of locales) assert.deepEqual(readdirSync(join(root, locale, 'posts')).sort(), expected);

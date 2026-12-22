@@ -47,6 +47,5 @@ function reset() { blur.value = 16; opacity.value = 18; hue.value = 265; }
 .glass-swatches button[aria-pressed=true]{border-color:var(--accent);background:var(--selection)}
 .glass-swatches i{width:12px;height:12px;border-radius:50%}
 .glass-controls>p{grid-column:1/-1;color:var(--muted);font-size:12px;margin-top:8px}
-.preview-logo{background:radial-gradient(ellipse at 45% 30%,#fff,#e2edf6);color:#8bb8da}
 @container content (max-width:600px){.glass-controls{padding:18px}.live-glass h2{font-size:28px}}
 </style>

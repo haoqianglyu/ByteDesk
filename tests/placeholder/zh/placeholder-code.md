@@ -34,3 +34,12 @@ export async function load(path: string, limit = 12): Promise<string> {
 ### 小标题
 
 占位文字，[一个链接](https://example.com/a/very/long/path/that/has/to/wrap/on/a/phone)。
+
+| 第一列标题 | 第二列标题 | 第三列标题 | Fourth column | Fifth column |
+| --- | --- | --- | --- | --- |
+| 12.39 毫米 | 0.128 安 | 五十五度 | international | configuration |
+
+紧跟在文字下面的照片：
+![占位说明：上面没有空行](placeholder:1500x1000)
+
+- 列表里的照片 ![占位说明](placeholder:1500x1000)

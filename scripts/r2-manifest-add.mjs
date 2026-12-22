@@ -9,14 +9,25 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { basename } from 'node:path';
 
+// Browsers turn a photo by its EXIF orientation, so 5 to 8 (a phone held upright) swap width and height.
+function exifOrientation(app1) {
+  if (app1.toString('latin1', 0, 6) !== 'Exif\0\0') return undefined;
+  const tiff = app1.subarray(6), little = tiff.toString('latin1', 0, 2) === 'II';
+  const u16 = at => little ? tiff.readUInt16LE(at) : tiff.readUInt16BE(at);
+  const ifd = little ? tiff.readUInt32LE(4) : tiff.readUInt32BE(4);
+  for (let n = 0, at = ifd + 2; n < u16(ifd); n++, at += 12) if (u16(at) === 0x0112) return u16(at + 8);
+}
+
 function jpegSize(buf) {
-  let i = 2;
+  let i = 2, turned = false;
   while (i < buf.length) {
     if (buf[i] !== 0xff) throw new Error('Invalid JPEG marker');
     const marker = buf[i + 1];
     const len = buf.readUInt16BE(i + 2);
+    if (marker === 0xe1) turned ||= exifOrientation(buf.subarray(i + 4, i + 2 + len)) >= 5;
     if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
-      return { height: buf.readUInt16BE(i + 5), width: buf.readUInt16BE(i + 7) };
+      const height = buf.readUInt16BE(i + 5), width = buf.readUInt16BE(i + 7);
+      return turned ? { width: height, height: width } : { width, height };
     }
     i += 2 + len;
   }
