@@ -54,9 +54,9 @@ draft: true
 - 游记必须写 `trip` 或 `stops`，写法见 [加一篇游记](docs/加一篇游记.md)。
 - `sample: true` 与草稿一样，不会发布。
 
-## 专题（文章系列）
+## 制造和专题（文章系列）
 
-专题统一定义在 `src/lib/series.ts` 的 `seriesDefinitions`，文章用 frontmatter 加入专题。
+做的每样东西是一个专题，数据在 `src/content/making/`，一样一个文件；文章用 frontmatter 加入专题。
 
 ### 文章加入专题
 
@@ -66,7 +66,7 @@ series: "xiaobu"
 seriesOrder: 3
 ```
 
-- `series` 写专题 id（不是标题），必须是 `series.ts` 中已定义的 id；文章 `category` 必须与专题所属类目一致。
+- `series` 写专题 id（不是标题），也就是数据的文件名；文章 `category` 必须是 `make`。
 - `seriesOrder` 是正整数，决定专题内的阅读顺序，通常从 1 依次递增；`series` 与 `seriesOrder` 必须同时填写。「第 N 篇」按排序后的实际位置计算，中间留空不影响显示。
 - 以上字段写错时构建直接报错，不会静默生成错误页面。
 - 中英文各自成列：英文文章设 `locale: "en"`、保留同样的 `series`、`seriesOrder`。只统计同一语言、`draft: false` 的文章；草稿不计入篇数，也不会被链接。
@@ -75,20 +75,9 @@ seriesOrder: 3
 
 ### 专题页
 
-地址为 `/zh/series/<id>/`、`/en/series/<id>/`，显示介绍、当前阶段与目标、按顺序排的文章、还没写的篇目和封面。某语言还没有文章时列出中文原文并说明。专题页自动进入 sitemap 和站内搜索。
+地址为 `/zh/making/<id>/`、`/en/making/<id>/`（旧的 `/series/xiaobu/` 会转过来），上一级是「制造」页。显示介绍、当前阶段与目标、按顺序排的文章、还没写的篇目和封面。某语言还没有文章时列出中文原文并说明。专题页自动进入 sitemap 和站内搜索。
 
-### 新增专题和占位
-
-在 `seriesDefinitions` 中追加一项（中英文字段都要填，测试会检查）：
-
-- `id`：小写英文、数字和连字符，发布后不要改（它是专题页地址，也被文章 frontmatter 引用）。
-- `category`：所属文章类目，例如 `make`。
-- `title` / `shortTitle`：完整标题和短名，`intro`：一句话介绍，`note`：可选，专题页介绍后的补充一句。
-- `cover`、`coverWidth`、`coverHeight`、`coverAlt`：封面的 R2 对象键、像素尺寸和描述。例：`make/2026/xiaobu/series-cover.jpg`（1800 × 862）。
-- `progress.stage` / `progress.goal`：当前阶段与目标，进展变化时直接修改。
-- `placeholders`：还没写的篇目 `{ title, order? }`。填了 `order`（计划的 `seriesOrder`）的，同一序号的文章发布后自动隐藏；没填的要手动删。
-
-排序逻辑在 `src/lib/series.ts`，专题页在 `src/pages/[locale]/series/[id].astro`，界面文案在 `src/lib/i18n.ts`。
+新增一个专题、改介绍和进度：见 [加一样东西](docs/加一样东西.md)。排序逻辑在 `src/lib/series.ts`，界面文案在 `src/lib/i18n.ts`。
 
 ## 游记
 

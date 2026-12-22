@@ -1,28 +1,31 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { seriesDefinitions, seriesById, seriesNavigation, seriesUpcoming, seriesPositionLabel, seriesUrl, seriesSourceLocale } from '../src/lib/series.ts';
+import { readMaking } from '../src/lib/making.mjs';
+import { makingSchema, seriesDefinitions, seriesById, seriesNavigation, seriesUpcoming, seriesPositionLabel, seriesUrl, seriesSourceLocale } from '../src/lib/series.ts';
 import { posts as sources } from './posts.mjs';
-import { categoryIds, messages } from '../src/lib/i18n.ts';
+import { messages } from '../src/lib/i18n.ts';
 
 const post = (key, order, extra = {}) => ({ translationKey: key, locale: 'zh', title: `T-${key}`, description: `D-${key}`, minutes: 4, date: new Date(`2026-12-0${order}`), series: 'xiaobu', seriesOrder: order, ...extra });
 const href = key => `/zh/posts/${key}/`;
 const decode = s => s.replaceAll('&#39;', "'").replaceAll('&quot;', '"').replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
 const xiaobu = seriesById('xiaobu');
 
-test('series definitions are complete and bilingual', () => {
- const ids = new Set();
- for (const series of seriesDefinitions) {
-  assert.match(series.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
-  assert.ok(!ids.has(series.id), `duplicate series ${series.id}`); ids.add(series.id);
-  assert.ok(categoryIds.includes(series.category));
-  for (const locale of ['zh', 'en']) for (const text of [series.title, series.shortTitle, series.intro, series.coverAlt, series.progress.stage, series.progress.goal, ...series.placeholders.map(p => p.title)]) assert.ok(text[locale]?.trim(), `${series.id} needs ${locale} text`);
-  assert.ok(series.coverWidth > 0 && series.coverHeight > 0);
+test('things being made come from their files, latest first, and a mistake names the file', () => {
+ assert.deepEqual(seriesDefinitions.map(series => series.id).sort(), readdirSync('src/content/making').map(name => name.replace('.json', '')).sort());
+ assert.equal(xiaobu.name.zh, '小布同学'); assert.equal(xiaobu.title.en, 'Xiaobu Build Diary');
+ const four = readMaking(['src/content/making', 'tests/placeholder/making'], makingSchema);
+ assert.equal(four.length, 4);
+ assert.deepEqual(four.map(thing => thing.started), four.map(thing => thing.started).sort().reverse());
+ const dir = mkdtempSync(join(tmpdir(), 'making-')), good = readFileSync('src/content/making/xiaobu.json', 'utf8');
+ for (const [name, content, message] of [['a.json', '{', /a\.json/], ['a.json', good.replace('2026-12"', '2026-13"'), /a\.json: started/], ['a.json', good.replace(', "en": "Xiaobu" }', ' }'), /a\.json: name\.en/], ['A b.json', good, /file name/]]) {
+  writeFileSync(join(dir, name), content);
+  assert.throws(() => readMaking([dir], makingSchema), message);
+  rmSync(join(dir, name));
  }
- assert.equal(xiaobu.category, 'make');
- assert.equal(xiaobu.title.zh, '小布同学造机日记');
- assert.equal(xiaobu.title.en, 'Xiaobu Build Diary');
+ rmSync(dir, { recursive: true });
 });
 
 test('series navigation orders posts by seriesOrder and links previous and next', () => {
@@ -63,10 +66,10 @@ test('a page without its own posts falls back to the Chinese originals', () => {
 
 test('planned parts disappear once a post with their order is published', () => {
  const titles = orders => seriesUpcoming(xiaobu, orders).map(p => p.title.zh);
- const ordered = xiaobu.placeholders.find(p => p.order);
+ const ordered = xiaobu.upcoming.find(p => p.order);
  assert.ok(titles([1]).includes(ordered.title.zh));
  assert.ok(!titles([1, ordered.order]).includes(ordered.title.zh));
- assert.equal(titles([]).length, xiaobu.placeholders.length);
+ assert.equal(titles([]).length, xiaobu.upcoming.length);
 });
 
 test('series position text is localized', () => {
@@ -79,13 +82,27 @@ test('series pages are built in both languages and list every part in order', ()
  for (const series of seriesDefinitions) for (const locale of ['zh', 'en']) {
   const url = seriesUrl(locale, series.id);
   const html = readFileSync(join('dist', url, 'index.html'), 'utf8');
-  for (const text of [series.title, series.intro, series.progress.stage, series.progress.goal]) assert.ok(decode(html).includes(text[locale]), text[locale]);
+  for (const text of [series.title, series.intro, ...Object.values(series.progress ?? {})]) assert.ok(decode(html).includes(text[locale]), text[locale]);
   assert.ok(html.includes(series.cover));
   assert.ok(html.includes(seriesUrl(locale === 'zh' ? 'en' : 'zh', series.id)), 'language switch keeps the series');
   assert.ok(sitemap.includes(url));
+  assert.ok(html.includes(`<a class="back" href="/${locale}/making/"`), 'a way back to the list');
   const own = sources.filter(p => p.series === series.id && p.locale === locale);
   const shown = (own.length ? own : sources.filter(p => p.series === series.id && p.locale === 'zh')).sort((a, b) => a.order - b.order);
   assert.deepEqual([...html.matchAll(/<h2><a href="\/\w+\/posts\/([^/]+)\//g)].map(m => m[1]), shown.map(p => p.key));
+ }
+});
+
+test('the making page lists every thing; while there is one, its diary follows', () => {
+ const redirects = readFileSync('public/_redirects', 'utf8');
+ for (const locale of ['zh', 'en']) {
+  const html = readFileSync(`dist/${locale}/making/index.html`, 'utf8');
+  const links = [...html.matchAll(/<h2><a href="([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(links.slice(0, seriesDefinitions.length), seriesDefinitions.map(series => seriesUrl(locale, series.id)));
+  assert.equal(links.length > seriesDefinitions.length, seriesDefinitions.length === 1);
+  assert.ok(html.includes(`<a href="/${locale}/making/" aria-current="page">${messages[locale].making}</a>`), 'in the menu');
+  assert.ok(readFileSync(`dist/${locale}/index.html`, 'utf8').includes(`<a href="/${locale}/making/">`));
+  for (const old of [`/${locale}/series/xiaobu/`, `/${locale}/series/xiaobu`]) assert.ok(redirects.includes(`${old} /${locale}/making/xiaobu/ 301\n`), old);
  }
 });
 

@@ -1,9 +1,10 @@
 ---
 import Base from '../../../layouts/Base.astro';
+import Back from '../../../components/Back.astro';
 import PostList from '../../../components/PostList.astro';
 import { publishedPosts, forLocale } from '../../../lib/content';
-import { imageUrl } from '../../../lib/images';
-import { seriesDefinitions, seriesMembers, seriesSourceLocale, seriesUpcoming, seriesUrl, type SeriesDefinition } from '../../../lib/series';
+import { coverImage } from '../../../lib/images';
+import { makingUrl, seriesDefinitions, seriesMembers, seriesSourceLocale, seriesUpcoming, seriesUrl, type SeriesDefinition } from '../../../lib/series';
 import { langTag, locales, otherLocale, ui, type Locale } from '../../../lib/i18n';
 export function getStaticPaths() { return locales.flatMap(locale => seriesDefinitions.map(series => ({ params: { locale, id: series.id }, props: { series } }))); }
 const { series } = Astro.props as { series: SeriesDefinition };
@@ -17,16 +18,17 @@ const members = seriesMembers(all.map(p => p.data), series.id, source);
 const posts = members.map(data => all.find(p => p.data === data)!);
 const upcoming = seriesUpcoming(series, members.map(p => p.seriesOrder));
 ---
-<Base locale={locale} active="series" title={`${series.title[locale]} · ByteDesk`} description={series.intro[locale]} alternateHref={seriesUrl(other, series.id)}>
+<Base locale={locale} active="making" title={`${series.title[locale]} · ByteDesk`} description={series.intro[locale]} alternateHref={seriesUrl(other, series.id)}>
  <div class="col series-page">
+  <Back href={makingUrl(locale)} label={t.making}/>
   <header class="page-head">
    <h1>{series.title[locale]}</h1>
    <p class="lead">{series.intro[locale]}</p>
-   <dl class="facts"><div><dt>{t.seriesStage}</dt><dd>{series.progress.stage[locale]}</dd></div><div><dt>{t.seriesGoal}</dt><dd>{series.progress.goal[locale]}</dd></div></dl>
+   {series.progress && <dl class="facts"><div><dt>{t.seriesStage}</dt><dd>{series.progress.stage[locale]}</dd></div><div><dt>{t.seriesGoal}</dt><dd>{series.progress.goal[locale]}</dd></div></dl>}
    {source !== locale && <p class="notice" data-series-empty>{t.seriesNoPosts} <a href={seriesUrl(other, series.id)}>{t.seriesOtherLanguage}</a></p>}
   </header>
-  <PostList locale={locale} posts={posts} total={forLocale(all, locale).length}/>
+  {posts.length > 0 && <PostList locale={locale} posts={posts} total={forLocale(all, locale).length}/>}
   {upcoming.length > 0 && <section class="upcoming"><h2>{t.seriesUpcoming}</h2><ul lang={source === locale ? undefined : langTag(source)}>{upcoming.map(item => <li>{item.title[source]}</li>)}</ul></section>}
-  <figure class="photo"><img src={imageUrl(series.cover)} alt={series.coverAlt[locale]} width={series.coverWidth} height={series.coverHeight} loading="lazy" decoding="async"/>{series.note && <figcaption>{series.note[locale]}</figcaption>}</figure>
+  <figure class="photo"><img {...coverImage(series.cover)} alt={series.coverAlt[locale]} loading="lazy" decoding="async"/>{series.note && <figcaption>{series.note[locale]}</figcaption>}</figure>
  </div>
 </Base>

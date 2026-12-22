@@ -25,6 +25,8 @@
 
 **游记正文**（`src/lib/timeline.mjs`，样式在 `article.css` 的 `.stop`）：每个 `##` 小节是时间轴的一格，只表示拍照的先后；地点是挑出来的几个，不画也不写成路线。左边地点和日期，右边 4:3 的格子（电脑 3 列、手机 2 列，单张占两格）。文字和图注留在 HTML 里给读屏，由 `lightbox.ts` 显示在大图下面；大图只在同一个地点里翻。不开 JS 时文字和图注直接显示。`#50,80` 这样的裁切位置由 `photos.mjs` 变成 `object-position`。
 
+**制造**（`src/content/making/*.json`、`making.mjs`、`series.ts`）：一样东西一个数据文件，`/making/` 是列表，`/making/名字/` 是它的页面。按开始年月倒排，每年第一样是长刻度；只有一样时，它的日记列在下面。怎么加见 [加一样东西](加一样东西.md)。
+
 **照片**（`src/lib/photos.mjs`）：其他文章不裁，和正文一样宽；竖图居中，最高 37.5rem。手机上顶边，两张竖图并排。
 
 **脚本**：普通页面只有 `src/scripts/` 里的几 KB。Vue 只用在评论和三个小工具；three.js 只在立体标志实验里加载。`npm run dev:placeholder` 会加入 `tests/placeholder/` 的占位文章，用来看多照片、长列表和代码块；普通构建不读它们，测试也会检查。

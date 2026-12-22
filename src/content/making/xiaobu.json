@@ -1,0 +1,23 @@
+{
+  "started": "2026-12",
+  "name": { "zh": "小布同学", "en": "Xiaobu" },
+  "summary": { "zh": "自己设计的 30 厘米履带机器人。", "en": "A 30 cm tracked robot of my own design." },
+  "title": { "zh": "小布同学造机日记", "en": "Xiaobu Build Diary" },
+  "intro": {
+    "zh": "从一个坏掉的二手玩具开始，自学做一台 30 厘米的履带机器人。对的错的都记下来。",
+    "en": "It started with a broken second-hand toy. Now I am teaching myself to build a 30 cm tracked robot, and writing down what goes right and what goes wrong."
+  },
+  "note": { "zh": "名字来自我家金毛吕布，小名布布。", "en": "Named after our golden retriever, Lü Bu — Bubu for short." },
+  "cover": "make/2026/xiaobu/series-cover.jpg",
+  "coverAlt": { "zh": "左边是金毛布布，右边是小布同学的渲染图", "en": "Bubu the golden retriever on the left, and a render of Xiaobu the robot on the right" },
+  "progress": {
+    "stage": { "zh": "阶段 1：公差试片、履带小样、一只手臂", "en": "Stage 1: tolerance test prints, a track prototype, one arm" },
+    "goal": { "zh": "v1 验收 2027-03-28", "en": "v1 sign-off: 2027-03-28" }
+  },
+  "upcoming": [
+    { "order": 2, "title": { "zh": "先量实物、打试片，再打正式件", "en": "Measure, print test pieces, then the real parts" } },
+    { "order": 3, "title": { "zh": "履带转起来，右手臂也动了", "en": "The tracks turn and the right arm moves" } },
+    { "title": { "zh": "一只手把糖放进杯子", "en": "One hand drops a sweet into a cup" } },
+    { "title": { "zh": "阶段 2：电源上桌、树莓派上线", "en": "Stage 2: power on the bench, Raspberry Pi online" } }
+  ]
+}

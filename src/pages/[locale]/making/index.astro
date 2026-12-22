@@ -1,0 +1,34 @@
+---
+// Things being made, one row and one tick each, dated by the month they were started. While there is only one, its diary
+// follows right below.
+import Base from '../../../layouts/Base.astro';
+import PostList from '../../../components/PostList.astro';
+import { publishedPosts, forLocale } from '../../../lib/content';
+import { coverImage } from '../../../lib/images';
+import { makingUrl, seriesDefinitions, seriesMembers, seriesSourceLocale, seriesUrl } from '../../../lib/series';
+import { locales, otherLocale, ui, type Locale } from '../../../lib/i18n';
+export function getStaticPaths() { return locales.map(locale => ({ params: { locale } })); }
+const locale = Astro.params.locale as Locale;
+const t = ui(locale);
+const things = seriesDefinitions;
+const all = await publishedPosts(), sources = all.map(post => post.data);
+const only = things.length === 1 ? things[0]! : undefined;
+const diary = only ? seriesMembers(sources, only.id, seriesSourceLocale(sources, only.id, locale)).map(data => all.find(post => post.data === data)!) : [];
+const names = things.map(thing => thing.name[locale]).join(locale === 'zh' ? '、' : ', ');
+---
+<Base locale={locale} active="making" title={`${t.making} · ByteDesk`} description={locale === 'zh' ? `自己动手做的东西：${names}。` : `Things I am building: ${names}.`} alternateHref={makingUrl(otherLocale(locale))}>
+ <div class="col list-page making-page">
+  <h1 class="vh">{t.making}</h1>
+  <ol class="rows trips" style={`--n:${Math.max(1, things.length)}`}>
+   {things.map((thing, i) => {
+    const year = thing.started.slice(0, 4) !== things[i - 1]?.started.slice(0, 4);
+    return <li class:list={{ month: year }}>
+     <time class="when" datetime={thing.started}>{year ? <b>{thing.started}</b> : thing.started}</time>
+     <div class="entry"><h2><a href={seriesUrl(locale, thing.id)}>{thing.name[locale]}</a></h2><p class="summary">{thing.summary[locale]}</p></div>
+     <img class="cover" {...coverImage(thing.cover)} alt={thing.coverAlt[locale]} loading="lazy" decoding="async"/>
+    </li>;
+   })}
+  </ol>
+  {diary.length > 0 && <PostList locale={locale} posts={diary} total={forLocale(all, locale).length}/>}
+ </div>
+</Base>

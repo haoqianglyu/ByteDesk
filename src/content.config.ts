@@ -25,12 +25,12 @@ const posts = defineCollection({
       date: z.coerce.date(), by: z.enum(['flight', 'train', 'car', 'bus', 'ferry']).optional(),
     })).default([]),
     trip: z.tuple([z.coerce.date(), z.coerce.date()]).optional(),
-    // Optional series (专题, defined in src/lib/series.ts), ordered by `seriesOrder`.
+    // Optional series (the diary of a thing in src/content/making/), ordered by `seriesOrder`.
     series: z.enum(seriesIds).optional(), seriesOrder: z.number().int().positive().optional(),
   }).superRefine((data, ctx) => {
     if ((data.series === undefined) !== (data.seriesOrder === undefined)) ctx.addIssue({ code: 'custom', path: ['seriesOrder'], message: '`series` and `seriesOrder` must be set together' });
     const series = seriesById(data.series);
-    if (series && series.category !== data.category) ctx.addIssue({ code: 'custom', path: ['category'], message: `Series "${series.id}" belongs to category "${series.category}"` });
+    if (series && data.category !== 'make') ctx.addIssue({ code: 'custom', path: ['category'], message: `Series "${series.id}" belongs to category "make"` });
     if (data.stops.length && data.category !== 'travel') ctx.addIssue({ code: 'custom', path: ['stops'], message: '`stops` is only for travel posts' });
     if (data.category === 'travel' && !data.draft && !data.trip && !data.stops.length) ctx.addIssue({ code: 'custom', path: ['trip'], message: 'A travel post needs `trip` or `stops`: the page shows when the trip was, not when it was written' });
     const days = [data.trip?.[0], ...data.stops.map(stop => stop.date), data.trip?.[1]].filter(day => day !== undefined);

@@ -1,50 +1,34 @@
-// Series (专题) definitions and navigation. A series belongs to one article category; posts join it with
-// `series` and `seriesOrder` frontmatter.
-// Kept free of Astro imports so tests can load it directly with Node.
-import type { Category, Locale } from './i18n';
+// Things being made (制造) and the diary of each: one file per thing in src/content/making/, the file name is its id.
+// Posts join it with `series` and `seriesOrder` frontmatter. How to add one: docs/加一样东西.md.
+// Kept free of `astro:` imports so tests can load it directly with Node.
+import { z } from 'astro/zod';
+import type { Locale } from './i18n';
+import { readMaking } from './making.mjs';
 
-type Text = Record<Locale, string>;
-/** A planned post not yet published. With `order`, it disappears once a post with that `seriesOrder` is published. */
-export type SeriesPlaceholder = { title: Text; order?: number };
-export type SeriesDefinition = {
-  id: string; category: Category;
-  title: Text; shortTitle: Text; intro: Text;
-  /** Optional extra line shown after the intro on the series page only. */
-  note?: Text;
-  /** R2 object key and its pixel size (used for width/height so the layout does not jump). */
-  cover: string; coverAlt: Text; coverWidth: number; coverHeight: number;
-  progress: { stage: Text; goal: Text };
-  placeholders: SeriesPlaceholder[];
-};
+const text = z.strictObject({ zh: z.string().min(1), en: z.string().min(1) });
+export const makingSchema = z.strictObject({
+  /** Month it was started: dates and sorts the list. */
+  started: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'expected YYYY-MM'),
+  /** `name` and `summary` are for lists, `title` and `intro` for its own page. */
+  name: text, summary: text, title: text, intro: text,
+  /** Extra line under the photo on its page. */
+  note: text.optional(),
+  /** R2 object key; the size comes from R2_IMAGES.json. */
+  cover: z.string().min(1), coverAlt: text,
+  progress: z.strictObject({ stage: text, goal: text }).optional(),
+  /** Announced posts that are not written yet. With `order`, one disappears once a post with that `seriesOrder` is published. */
+  upcoming: z.array(z.strictObject({ title: text, order: z.number().int().positive().optional() })).default([]),
+});
+export type SeriesDefinition = z.infer<typeof makingSchema> & { id: string };
+export type SeriesUpcoming = SeriesDefinition['upcoming'][number];
 
-export const seriesDefinitions: SeriesDefinition[] = [
-  {
-    id: 'xiaobu', category: 'make',
-    title: { zh: '小布同学造机日记', en: 'Xiaobu Build Diary' },
-    shortTitle: { zh: '小布同学', en: 'Xiaobu' },
-    intro: {
-      zh: '从一个坏掉的二手玩具开始，自学做一台 30 厘米的履带机器人。对的错的都记下来。',
-      en: 'It started with a broken second-hand toy. Now I am teaching myself to build a 30 cm tracked robot, and writing down what goes right and what goes wrong.',
-    },
-    note: { zh: '名字来自我家金毛吕布，小名布布。', en: 'Named after our golden retriever, Lü Bu — Bubu for short.' },
-    cover: 'make/2026/xiaobu/series-cover.jpg', coverWidth: 1800, coverHeight: 862,
-    coverAlt: { zh: '左边是金毛布布，右边是小布同学的渲染图', en: 'Bubu the golden retriever on the left, and a render of Xiaobu the robot on the right' },
-    progress: {
-      stage: { zh: '阶段 1：公差试片、履带小样、一只手臂', en: 'Stage 1: tolerance test prints, a track prototype, one arm' },
-      goal: { zh: 'v1 验收 2027-03-28', en: 'v1 sign-off: 2027-03-28' },
-    },
-    placeholders: [
-      { order: 2, title: { zh: '先量实物、打试片，再打正式件', en: 'Measure, print test pieces, then the real parts' } },
-      { order: 3, title: { zh: '履带转起来，右手臂也动了', en: 'The tracks turn and the right arm moves' } },
-      { title: { zh: '一只手把糖放进杯子', en: 'One hand drops a sweet into a cup' } },
-      { title: { zh: '阶段 2：电源上桌、树莓派上线', en: 'Stage 2: power on the bench, Raspberry Pi online' } },
-    ],
-  },
-];
+declare const process: { env: Record<string, string | undefined> };
+export const seriesDefinitions: SeriesDefinition[] = readMaking(['src/content/making', ...(process.env.BYTEDESK_PLACEHOLDERS === '1' ? ['tests/placeholder/making'] : [])], makingSchema);
 
 export const seriesIds = seriesDefinitions.map(s => s.id) as [string, ...string[]];
 export const seriesById = (id: string | undefined): SeriesDefinition | undefined => seriesDefinitions.find(s => s.id === id);
-export const seriesUrl = (locale: Locale, id: string) => `/${locale}/series/${id}/`;
+export const seriesUrl = (locale: Locale, id: string) => `/${locale}/making/${id}/`;
+export const makingUrl = (locale: Locale) => `/${locale}/making/`;
 
 export type SeriesSource = { translationKey: string; locale: string; title: string; date: Date; draft?: boolean; series?: string; seriesOrder?: number };
 export type SeriesPostEntry = { key: string; title: string; href: string; position: number; current: boolean };
@@ -69,8 +53,8 @@ export function seriesNavigation(posts: SeriesSource[], current: SeriesSource, h
 }
 
 /** Announced parts that are not published yet, in planned order. */
-export function seriesUpcoming(series: SeriesDefinition, orders: (number | undefined)[]): SeriesPlaceholder[] {
-  return series.placeholders.filter(item => !(item.order && orders.includes(item.order))).sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity));
+export function seriesUpcoming(series: SeriesDefinition, orders: (number | undefined)[]): SeriesUpcoming[] {
+  return series.upcoming.filter(item => !(item.order && orders.includes(item.order))).sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity));
 }
 
 export const seriesPositionLabel = (template: string, position: number, total?: number) => template.replace('{n}', String(position)).replace('{total}', String(total ?? ''));

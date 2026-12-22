@@ -2,8 +2,8 @@
 import '../styles/site.css';
 import { isIndexableSite } from '../lib/site';
 import { categoryHref, langTag, otherLocale, ui, type Locale } from '../lib/i18n';
-import { seriesDefinitions, seriesUrl } from '../lib/series';
-interface Props { locale: Locale; title?: string; description?: string; active?: 'posts' | 'travel' | 'series' | 'projects' | 'about'; alternateHref?: string; noindex?: boolean; /** Off for the 404 page, which serves both languages. */ rememberLocale?: boolean }
+import { makingUrl } from '../lib/series';
+interface Props { locale: Locale; title?: string; description?: string; active?: 'posts' | 'travel' | 'making' | 'projects' | 'about'; alternateHref?: string; noindex?: boolean; /** Off for the 404 page, which serves both languages. */ rememberLocale?: boolean }
 const { locale, title = 'ByteDesk · 字节桌面', description = locale === 'zh' ? '记录代码，也记录灵感。记录宠物、日常、旅游、代码和造物，也展示界面实验与个人项目。' : 'A home for code and ideas. Stories, interface experiments and personal projects.', active, alternateHref = `/${otherLocale(locale)}/`, noindex = false, rememberLocale = true } = Astro.props;
 const t = ui(locale);
 const production = isIndexableSite(Astro.site);
@@ -11,7 +11,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 const nav = [
  { id: 'posts', href: `/${locale}/` },
  { id: 'travel', href: categoryHref(locale, 'travel') },
- { id: 'series', href: seriesUrl(locale, seriesDefinitions[0]!.id) },
+ { id: 'making', href: makingUrl(locale) },
  { id: 'projects', href: `/${locale}/projects/` },
  { id: 'about', href: `/${locale}/about/` },
 ] as const;

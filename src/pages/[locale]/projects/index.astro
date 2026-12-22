@@ -4,7 +4,7 @@ import WorkList from '../../../components/WorkList.astro';
 import { showcaseItems } from '../../../lib/showcase';
 import { zojiContent } from '../../../lib/zoji';
 import { letterfoldContent } from '../../../lib/letterfold';
-import { seriesUrl } from '../../../lib/series';
+import { seriesById, seriesUrl } from '../../../lib/series';
 import { locales, type Locale } from '../../../lib/i18n';
 export function getStaticPaths() { return locales.map(locale => ({ params: { locale } })); }
 const locale = Astro.params.locale as Locale;
@@ -14,9 +14,9 @@ const newTab = zh ? '（在新标签页打开）' : ' (opens in a new tab)';
 const store = (app: ReturnType<typeof zojiContent> | ReturnType<typeof letterfoldContent>) => ({ icon: app.icon, meta: 'iPhone', links: [{ href: app.storeUrl, label: 'App Store', name: `App Store · ${app.title}${newTab}` }] });
 const apps = [{ ...all.find(item => item.slug === 'zoji')!, ...store(zojiContent(locale)) }, { ...all.find(item => item.slug === 'letterfold')!, ...store(letterfoldContent(locale)) }];
 const github = (repo: string, title: string) => ({ href: `https://github.com/clawchitu/${repo}`, label: 'GitHub', name: `GitHub · ${title}${newTab}` });
-const xiaobu = zh ? '小布同学' : 'Xiaobu', bench = zh ? '装配台' : 'Print Assembly Check';
+const robot = seriesById('xiaobu')!, xiaobu = robot.name[locale], bench = zh ? '装配台' : 'Print Assembly Check';
 const making = [
- { title: xiaobu, href: seriesUrl(locale, 'xiaobu'), icon: '/brand/xiaobu.jpg', description: zh ? '自己设计的 30 厘米履带机器人。' : 'A 30 cm tracked robot of my own design.',
+ { title: xiaobu, href: seriesUrl(locale, 'xiaobu'), icon: '/brand/xiaobu.jpg', description: robot.summary[locale],
   links: [github('xiaobu-robot', xiaobu), { href: seriesUrl(locale, 'xiaobu'), label: zh ? '造机日记' : 'Build diary' }] },
  { title: bench, href: 'https://assembly.haoqianglyu.com/', icon: '/brand/assembly.svg', description: zh ? '3D 打印件打印之前，先在电脑里拼一遍，查装不装得上。' : 'Puts 3D-printed parts together on the computer before printing, to check that they fit.',
   links: [github('print-assembly-check', bench), { href: 'https://assembly.haoqianglyu.com/', label: zh ? '网页' : 'Web app', name: `${zh ? '网页' : 'Web app'} · ${bench}${newTab}` }] },
