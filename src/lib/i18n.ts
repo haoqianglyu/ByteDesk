@@ -8,7 +8,7 @@ export const otherLocale = (locale: Locale): Locale => locale === 'zh' ? 'en' : 
 export const messages = {
   zh: {
     brand: '字节桌面', tagline: '记录代码，也记录灵感。', skip: '跳到正文', navigation: '主导航', filter: '分类',
-    posts: '文章', travel: '旅游', series: '小布同学', projects: '项目', about: '关于',
+    posts: '文章', travel: '旅游', making: '制造', projects: '项目', about: '关于',
     all: '全部', pets: '宠物', daily: '日常', code: '代码', make: '造物', lab: '实验室',
     language: '切换到英文', theme: '切换深浅色', rss: '订阅 RSS', since: '始于 2026',
     search: '搜索', searchPlaceholder: '搜索文章和项目', searchEmpty: '没有找到', searchFailed: '搜索暂时用不了，请稍后再试', searchRecent: '最近的文章', cancel: '取消',
@@ -23,7 +23,7 @@ export const messages = {
   },
   en: {
     brand: 'ByteDesk', tagline: 'A home for code and ideas.', skip: 'Skip to content', navigation: 'Main navigation', filter: 'Categories',
-    posts: 'Posts', travel: 'Travel', series: 'Xiaobu', projects: 'Projects', about: 'About',
+    posts: 'Posts', travel: 'Travel', making: 'Making', projects: 'Projects', about: 'About',
     all: 'All', pets: 'Pets', daily: 'Daily', code: 'Code', make: 'Make', lab: 'Lab',
     language: 'Switch to Chinese', theme: 'Switch between light and dark', rss: 'RSS', since: 'Since 2026',
     search: 'Search', searchPlaceholder: 'Search posts and projects', searchEmpty: 'Nothing found', searchFailed: 'Search is unavailable right now', searchRecent: 'Recent posts', cancel: 'Cancel',

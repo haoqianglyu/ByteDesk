@@ -1,0 +1,24 @@
+{
+  "started": "2026-03",
+  "name": {
+    "zh": "占位升降桌，名字长一点看看会不会换行",
+    "en": "Placeholder desk with a rather long name to see it wrap"
+  },
+  "summary": {
+    "zh": "占位的一句话，只用来看排版。",
+    "en": "A placeholder line, only for the layout."
+  },
+  "title": {
+    "zh": "占位升降桌，名字长一点看看会不会换行",
+    "en": "Placeholder desk with a rather long name to see it wrap"
+  },
+  "intro": {
+    "zh": "占位介绍。",
+    "en": "Placeholder introduction."
+  },
+  "cover": "placeholder:1500x1000",
+  "coverAlt": {
+    "zh": "占位图",
+    "en": "Placeholder"
+  }
+}

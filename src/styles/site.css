@@ -95,13 +95,14 @@ main{flex:1 0 auto}
 .rows.trips{scroll-margin-top:3rem}
 .rows.none::before{display:none}
 .rows>li{position:relative;min-height:var(--gap);padding-bottom:1.25rem}
-.rows h2{font-size:var(--fs-t);line-height:var(--line)}
+.rows h2{font-size:var(--fs-t);overflow-wrap:anywhere;line-height:var(--line)}
 .rows .summary{margin-top:calc(var(--gap)/21);font-size:var(--fs-s);line-height:1.7143;color:var(--text-2);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .rows .places{margin-top:.25rem;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rows.dense>li{height:var(--gap);padding-bottom:0}
 .rows.dense h2,.rows.dense .summary{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rows .when{font:var(--fs-foot)/var(--line) var(--font-mono);font-variant-numeric:tabular-nums;color:var(--text-2);white-space:nowrap}
 .rows .when span{color:var(--text-1);font-weight:600}
+.rows .when b{color:var(--text-1);font-weight:600}
 .rows .when i{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .rows .when small{font-size:inherit;white-space:nowrap}
 .rows li:not(.month,.crosses-year) .when span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -245,6 +246,7 @@ dialog{color:var(--text-1);font-size:var(--fs-sub)}
  .trips .entry{padding-right:0}
  .trips .cover{position:absolute;right:0;top:0;width:6rem;height:4rem;margin:0}
  .trips li:has(.cover) :is(h2,.places,.when){padding-right:7rem}
+ .making-page .trips .summary{padding-right:7rem}
  .trips .crosses-year .when small{display:block}
  .page-head{padding-top:1.25rem}
  .page-head h1,.article-head h1{font-size:var(--fs-h2);line-height:2.125rem}
