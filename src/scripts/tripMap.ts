@@ -76,15 +76,16 @@ function start(map: HTMLElement) {
  const focusedDot = () => frame.contains(document.activeElement) ? dotAt(document.activeElement) : null;
 
  const coarse = land.getAttribute('d')!;
- let fine: string | undefined, loading = false;
+ let fine: string | undefined, loading = false, missing = false;
  async function loadCoast() {
-  if (loading) return;
+  if (loading || missing || fine) return;
   loading = true;
   try {
    const response = await fetch('/maps/land-50m.svg');
    if (response.ok) fine = (await response.text()).match(/ d="([^"]+)"/)?.[1];
   } catch { /* The coarse coast stays. */ }
-  if (fine) draw(); else loading = false;
+  loading = false;
+  if (fine) draw(); else missing = true;
  }
 
  function draw() {
@@ -107,13 +108,14 @@ function start(map: HTMLElement) {
   reset.hidden = !on;
   minus.setAttribute('aria-disabled', String(!on));
   plus.setAttribute('aria-disabled', String(k >= max() - .001));
-  if (on) void loadCoast();
+  // After a failure, the next zoom from the whole map tries again.
+  if (on) void loadCoast(); else missing = false;
  }
 
  let frameId = 0, goal: View | undefined;
  function show(next: View) { cancelAnimationFrame(frameId); goal = undefined; view = next; draw(); }
  function glide(to: View) {
-  cancelAnimationFrame(frameId);
+  cancelAnimationFrame(frameId); clearTimeout(opening);
   if (still.matches) return show(to);
   goal = to;
   const from = view, began = performance.now();
@@ -183,10 +185,12 @@ function start(map: HTMLElement) {
  });
 
  // Mouse: hold and drag.
- let held: { x: number; y: number; moved: boolean } | undefined, dragged = false;
+ let held: { x: number; y: number; moved: boolean } | undefined, dragged = false, pressed: string | undefined;
  frame.addEventListener('dragstart', event => event.preventDefault());
  frame.addEventListener('pointerdown', event => {
   dragged = false; clearTimeout(opening);
+  // Links are used again while the map zooms: what was pressed is what opens.
+  pressed = dotAt(event.target)?.href;
   if (event.pointerType !== 'touch' && event.button === 0 && zoomed()) held = { x: event.clientX, y: event.clientY, moved: false };
  });
  addEventListener('pointermove', event => {
@@ -239,7 +243,8 @@ function start(map: HTMLElement) {
   fingers = now;
  }, { passive: false });
  const lift = (event: TouchEvent) => {
-  for (const touch of event.changedTouches) touching.delete(touch.identifier);
+  // Two fingers lifted together are reported one element at a time, but neither is among the touches any more.
+  for (const id of touching) if (![...event.touches].some(touch => touch.identifier === id)) touching.delete(id);
   fingers = touching.size ? read(event) : undefined;
   if (!touching.size && view.k < 1.02) show(WHOLE);
  };
@@ -248,21 +253,25 @@ function start(map: HTMLElement) {
 
  // Two clicks or taps zoom in where they are. So a single one on a dot waits before it opens the link, as long as a
  // second press may still make it a double click (half a second from press to press); any new press calls it off.
- let first: { x: number; y: number; time: number } | undefined, zoomedAt = -1e4;
+ type Press = { x: number; y: number; time: number };
+ let first: Press | undefined, doubled: Press | undefined;
+ const again = (press: Press | undefined, event: MouseEvent) => !!press && event.timeStamp - press.time < 500 && Math.hypot(event.clientX - press.x, event.clientY - press.y) < 24;
  frame.addEventListener('click', event => {
   if (!event.detail) return; // Keyboard.
   if (dragged) { event.preventDefault(); return; }
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; // A new tab.
   const link = dotAt(event.target);
   if (link) event.preventDefault();
-  if (event.timeStamp - zoomedAt < 500) return; // A third click.
-  if (first && (event.detail === 2 || event.timeStamp - first.time < 500) && Math.hypot(event.clientX - first.x, event.clientY - first.y) < 24) {
-   first = undefined; zoomedAt = event.timeStamp;
+  if (event.detail > 2 || again(doubled, event)) return; // A third click.
+  const press = { x: event.clientX, y: event.clientY, time: event.timeStamp };
+  if (event.detail === 2 || again(first, event)) {
+   first = undefined; doubled = press;
    glide(zoomAt(view, view.k * STEP, max(), ...at(event.clientX, event.clientY)));
    return;
   }
-  first = { x: event.clientX, y: event.clientY, time: event.timeStamp };
-  if (link && event.detail === 1) opening = window.setTimeout(() => location.assign(link.href), 420);
+  first = press;
+  const href = pressed;
+  if (link && href && event.detail === 1) opening = window.setTimeout(() => location.assign(href), 420);
  });
  addEventListener('pagehide', () => clearTimeout(opening));
 

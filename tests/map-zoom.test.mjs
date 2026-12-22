@@ -134,6 +134,21 @@ describe('the map zooms', { skip }, () => {
   assert.equal(await page.evaluate('location.href'), address);
  });
 
+ test('zooming right after a click on a dot calls the link off, a click on another dot after a double click works', async () => {
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  await open(desktop);
+  const address = await page.evaluate('location.href');
+  const at = await page.evaluate(`(() => { const r = (${dot}).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+  await page.click(...at); await wait(60);
+  await page.click(...await page.evaluate(middle('[data-zoom-in]'))); await wait(600);
+  assert.equal(await page.evaluate('location.href'), address);
+  await page.click(...await page.evaluate(`(() => { const r = document.querySelector('[data-frame]').getBoundingClientRect(); return [r.right - 30, r.top + 30]; })()`), 2);
+  await page.click(...await page.evaluate(middle('[data-zoom-reset]')));
+  await page.click(...at);
+  await page.until(`location.href !== '${address}'`);
+  assert.match(await page.evaluate('location.href'), /korea-2026/);
+ });
+
  test('a slow pinch works, also with the fingers on dots', async () => {
   await open(phone);
   const [x, y] = await page.evaluate(`(() => { const r = (${dot}).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
