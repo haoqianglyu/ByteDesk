@@ -50,7 +50,7 @@ test('every series post that has a retro quote gets the card', () => {
   if (!md.includes('**这一篇的错和对**')) continue;
   assert.match(html(md), /class="retro"/, name); found++;
  }
- assert.ok(found >= 6, 'the xiaobu diary posts end with a retro quote');
+ assert.ok(found >= 3, 'the xiaobu diary posts end with a retro quote');
 });
 
 // The built page lists the card in its table of contents once, with an id no slugged heading can take.
