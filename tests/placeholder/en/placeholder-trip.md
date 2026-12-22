@@ -5,6 +5,7 @@ locale: "en"
 translationKey: "placeholder-trip"
 category: "travel"
 date: "2026-10-04"
+trip: ["2026-10-01", "2026-10-04"]
 tags: ["placeholder"]
 cover: "placeholder:1500x1000"
 coverAlt: "Placeholder cover"

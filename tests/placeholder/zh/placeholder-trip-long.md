@@ -5,6 +5,7 @@ locale: "zh"
 translationKey: "placeholder-trip-long"
 category: "travel"
 date: "2026-09-12"
+trip: ["2025-12-29", "2026-01-06"]
 tags: ["占位"]
 cover: "placeholder:900x1200"
 coverAlt: "占位封面"

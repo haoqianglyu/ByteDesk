@@ -32,6 +32,7 @@ const posts = defineCollection({
     const series = seriesById(data.series);
     if (series && series.category !== data.category) ctx.addIssue({ code: 'custom', path: ['category'], message: `Series "${series.id}" belongs to category "${series.category}"` });
     if (data.stops.length && data.category !== 'travel') ctx.addIssue({ code: 'custom', path: ['stops'], message: '`stops` is only for travel posts' });
+    if (data.category === 'travel' && !data.draft && !data.trip && !data.stops.length) ctx.addIssue({ code: 'custom', path: ['trip'], message: 'A travel post needs `trip` or `stops`: the page shows when the trip was, not when it was written' });
     const days = [data.trip?.[0], ...data.stops.map(stop => stop.date), data.trip?.[1]].filter(day => day !== undefined);
     if (days.some((day, i) => i > 0 && day < days[i - 1]!)) ctx.addIssue({ code: 'custom', path: ['stops'], message: '`stops` must be in date order and within `trip`' });
   }),

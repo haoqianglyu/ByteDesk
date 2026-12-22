@@ -1,6 +1,6 @@
 ---
 title: "韩国五天，首尔和釜山"
-description: "10 月 29 日到 11 月 2 日，四个人。打了靶，坐了海边的小车，最后一晚吃炭火烤鸡。"
+description: "四个人。打了靶，坐了海边的小车，最后一晚吃炭火烤鸡。"
 locale: "zh"
 translationKey: "korea-2026"
 category: "travel"
@@ -16,7 +16,6 @@ stops:
   - { name: "景福宫", city: "首尔", lat: 37.5785, lon: 126.9770, date: "2026-11-01", by: "train" }
   - { name: "青瓦台", city: "首尔", lat: 37.5867, lon: 126.9761, date: "2026-11-01" }
   - { name: "迎月广场烤鸡", city: "首尔", lat: 37.5451, lon: 127.0533, date: "2026-11-01" }
-minutes: 2
 ---
 
 从无锡飞首尔，中间坐 KTX 去釜山玩了一天。

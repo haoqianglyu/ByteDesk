@@ -7,10 +7,10 @@ import Readings from '../../../components/Readings.astro';
 import Lightbox from '../../../components/Lightbox.astro';
 import Scale from '../../../components/Scale.astro';
 import { commentsServerURL } from '../../../lib/comments';
-import { publishedPosts, postUrl, type Post } from '../../../lib/content';
+import { publishedPosts, postUrl, shownDays, type Post } from '../../../lib/content';
 import { seriesTicks, splitTitle } from '../../../lib/scale';
 import { seriesNavigation, seriesPositionLabel, seriesUrl } from '../../../lib/series';
-import { categoryHref, isoDate, langTag, locales, otherLocale, ui, type Locale } from '../../../lib/i18n';
+import { categoryHref, langTag, locales, otherLocale, ui, type Locale } from '../../../lib/i18n';
 export async function getStaticPaths() {
  const posts = await publishedPosts();
  const keys = [...new Set(posts.map(p => p.data.translationKey))];
@@ -22,6 +22,7 @@ const t = ui(locale);
 const { Content, headings } = await render(post);
 const { data } = post;
 const travel = data.category === 'travel';
+const { start, end } = shownDays(post);
 const missing = locale !== data.locale;
 const lang = langTag(data.locale);
 const { prefix, title } = splitTitle(data.title);
@@ -36,7 +37,7 @@ const sections = headings.filter(h => h.depth === 2);
    <div class="article-main">
     <header class="article-head" lang={lang}>
      <h1>{prefix && <span class="prefix">{series ? <a href={seriesUrl(locale, series.series.id)}>{prefix}</a> : prefix}<i>｜</i></span>}{title}</h1>
-     <p class="meta" lang={langTag(locale)}><time datetime={isoDate(data.date)}>{isoDate(data.date)}</time><span>{data.minutes} {t.minutes}</span></p>
+     <p class="meta" lang={langTag(locale)}><time datetime={start}><small>{start}</small>{end && <> <small>– {end}</small></>}</time>{!travel && <span>{data.minutes} {t.minutes}</span>}</p>
      {series && series.total > 1 && <Scale kind="series" label={`${series.series.title[locale]}，${position}`} ticks={seriesTicks(series.total, series.position).map(({ n, current, labelled }) => {
       const label = labelled ? String(n).padStart(2, '0') : undefined, entry = series.posts[n - 1]!;
       return { label, current, href: current ? undefined : entry.href, name: entry.title };

@@ -5,6 +5,7 @@ locale: "zh"
 translationKey: "placeholder-trip-none"
 category: "travel"
 date: "2026-08-02"
+trip: ["2026-08-02", "2026-08-02"]
 tags: ["占位"]
 minutes: 2
 draft: false

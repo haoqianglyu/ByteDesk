@@ -5,10 +5,13 @@
 .article-head .prefix a{color:inherit}
 .meta{display:flex;gap:.75rem;color:var(--text-2);white-space:nowrap}
 .meta time{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.meta small{font-size:inherit;white-space:nowrap}
 .article-head .lead{margin-top:1rem}
 .article-head .scale{margin-top:1.25rem}
 .article-main>.notice{padding-top:1rem;border-top:1px solid var(--hairline-strong)}
-@media (min-width:1040px){.meta{position:absolute;top:0;right:calc(100% + 2rem);line-height:2.5rem}}
+@media (min-width:1040px){.meta{position:absolute;top:0;right:calc(100% + 2rem);line-height:2.5rem}
+ /* Over New Year the last day may need a line of its own beside the column. */
+ .trip .meta{width:max-content;max-width:calc(50vw - 23rem);white-space:normal;text-align:right}}
 
 /* Body text */
 .prose{margin-top:1.5rem;font-size:var(--fs-read);line-height:1.85;overflow-wrap:break-word;line-break:strict;hanging-punctuation:allow-end}
