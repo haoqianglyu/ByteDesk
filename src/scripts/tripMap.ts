@@ -259,8 +259,11 @@ function start(map: HTMLElement) {
  frame.addEventListener('click', event => {
   if (!event.detail) return; // Keyboard.
   if (dragged) { event.preventDefault(); return; }
-  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; // A new tab.
   const link = dotAt(event.target);
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) { // A new tab, unless the link changed under the press.
+   if (link && link.href !== pressed) event.preventDefault();
+   return;
+  }
   if (link) event.preventDefault();
   if (event.detail > 2 || again(doubled, event)) return; // A third click.
   const press = { x: event.clientX, y: event.clientY, time: event.timeStamp };
@@ -269,7 +272,7 @@ function start(map: HTMLElement) {
    glide(zoomAt(view, view.k * STEP, max(), ...at(event.clientX, event.clientY)));
    return;
   }
-  first = press;
+  first = press; doubled = undefined;
   const href = pressed;
   if (link && href && event.detail === 1) opening = window.setTimeout(() => location.assign(href), 420);
  });
