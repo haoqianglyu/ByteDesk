@@ -4,20 +4,31 @@ import WorkList from '../../../components/WorkList.astro';
 import { showcaseItems } from '../../../lib/showcase';
 import { zojiContent } from '../../../lib/zoji';
 import { letterfoldContent } from '../../../lib/letterfold';
+import { seriesUrl } from '../../../lib/series';
 import { locales, type Locale } from '../../../lib/i18n';
 export function getStaticPaths() { return locales.map(locale => ({ params: { locale } })); }
 const locale = Astro.params.locale as Locale;
 const zh = locale === 'zh';
 const all = showcaseItems(locale);
-const store = (app: ReturnType<typeof zojiContent> | ReturnType<typeof letterfoldContent>) => ({ icon: app.icon, meta: 'iPhone', links: [{ href: app.storeUrl, label: 'App Store', name: `App Store · ${app.title}${zh ? '（在新标签页打开）' : ' (opens in a new tab)'}` }] });
+const newTab = zh ? '（在新标签页打开）' : ' (opens in a new tab)';
+const store = (app: ReturnType<typeof zojiContent> | ReturnType<typeof letterfoldContent>) => ({ icon: app.icon, meta: 'iPhone', links: [{ href: app.storeUrl, label: 'App Store', name: `App Store · ${app.title}${newTab}` }] });
 const apps = [{ ...all.find(item => item.slug === 'zoji')!, ...store(zojiContent(locale)) }, { ...all.find(item => item.slug === 'letterfold')!, ...store(letterfoldContent(locale)) }];
+const github = (repo: string, title: string) => ({ href: `https://github.com/clawchitu/${repo}`, label: 'GitHub', name: `GitHub · ${title}${newTab}` });
+const xiaobu = zh ? '小布同学' : 'Xiaobu', bench = zh ? '装配台' : 'Print Assembly Check';
+const making = [
+ { title: xiaobu, href: seriesUrl(locale, 'xiaobu'), icon: '/brand/xiaobu.jpg', description: zh ? '自己设计的 30 厘米履带机器人。' : 'A 30 cm tracked robot of my own design.',
+  links: [github('xiaobu-robot', xiaobu), { href: seriesUrl(locale, 'xiaobu'), label: zh ? '造机日记' : 'Build diary' }] },
+ { title: bench, href: 'https://assembly.haoqianglyu.com/', icon: '/brand/assembly.svg', description: zh ? '3D 打印件打印之前，先在电脑里拼一遍，查装不装得上。' : 'Puts 3D-printed parts together on the computer before printing, to check that they fit.',
+  links: [github('print-assembly-check', bench), { href: 'https://assembly.haoqianglyu.com/', label: zh ? '网页' : 'Web app', name: `${zh ? '网页' : 'Web app'} · ${bench}${newTab}` }] },
+];
 const lab = all.filter(item => item.category === 'lab');
 const site = all.filter(item => item.slug === 'bytedesk');
 ---
-<Base locale={locale} active="projects" title={`${zh ? '项目' : 'Projects'} · ByteDesk`} description={zh ? '两个 iOS App，和几个小工具。' : 'Two iOS apps and a few small tools.'} alternateHref={`/${zh ? 'en' : 'zh'}/projects/`}>
+<Base locale={locale} active="projects" title={`${zh ? '项目' : 'Projects'} · ByteDesk`} description={zh ? '两个 iOS App，正在做的机器人和装配检查，还有几个小工具。' : 'Two iOS apps, a robot and an assembly checker in progress, and a few small tools.'} alternateHref={`/${zh ? 'en' : 'zh'}/projects/`}>
  <div class="col works-page">
   <h1 class="vh">{zh ? '项目' : 'Projects'}</h1>
   <h2>App</h2><WorkList items={apps}/>
+  <h2>{zh ? '正在做' : 'In progress'}</h2><WorkList items={making}/>
   <h2><a href={`/${locale}/lab/`}>{zh ? '实验室' : 'Lab'}</a></h2><WorkList items={lab}/>
   <h2>{zh ? '这个网站' : 'This site'}</h2><WorkList items={site}/>
  </div>

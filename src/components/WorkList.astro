@@ -1,13 +1,14 @@
 ---
 // Projects and experiments as text rows: name, one sentence, where to go.
-export interface Work { title: string; description: string; href: string; meta?: string; icon?: string; links?: { href: string; label: string; name: string }[] }
+export interface Work { title: string; description: string; href: string; meta?: string; icon?: string; links?: { href: string; label: string; name?: string }[] }
 interface Props { items: Work[]; level?: 2 | 3 }
 const { items, level = 3 } = Astro.props;
+const outside = (href: string) => href.startsWith('https://') && { target: '_blank', rel: 'noopener noreferrer' };
 const Title = `h${level}` as 'h2' | 'h3';
 ---
 <ul class="works">
  {items.map(item => <li>
   {item.icon && <img src={item.icon} alt="" width="512" height="512" loading="lazy" decoding="async"/>}
-  <div><Title><a href={item.href}>{item.title}</a></Title><p>{item.description}</p>{(item.meta || item.links) && <p class="work-meta">{item.meta && <span>{item.meta}</span>}{item.links?.map(link => <a href={link.href} target="_blank" rel="noopener noreferrer" aria-label={link.name}>{link.label}</a>)}</p>}</div>
+  <div><Title><a href={item.href}>{item.title}</a></Title><p>{item.description}</p>{(item.meta || item.links) && <p class="work-meta">{item.meta && <span>{item.meta}</span>}{item.links?.map(link => <a href={link.href} {...outside(link.href)} aria-label={link.name}>{link.label}</a>)}</p>}</div>
  </li>)}
 </ul>

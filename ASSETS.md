@@ -32,3 +32,5 @@
 ## ByteDesk 标志
 
 2026-09-08 为本站绘制的 SVG 几何标志：两片错位、斜切的窗口轮廓，主色 `#183758`、冰蓝 `#7ab6ed`。文件为 `public/brand/bytedesk-mark.svg`（单色）、`bytedesk-icon.svg`（方形）、`bytedesk-logo.svg`（横向字标），并同步至 `public/favicon.svg`。字标使用系统字体；标记本身为路径，无图片或字体文件依赖。
+
+`public/brand/xiaobu.jpg` 裁自 R2 里的 `make/2026/2026-12-06-xiaobu-03/02-v1-45.jpg`（小布同学 v1 渲染图）；`public/brand/assembly.svg` 是装配台网页自己的图标。

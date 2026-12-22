@@ -192,6 +192,7 @@ test('projects, lab and tools keep their bilingual addresses', () => {
   assert.match(read(`${locale}/lab/glass-playground/index.html`), /id="glass-opacity"/);
   assert.match(read(`${locale}/lab/logo-study/index.html`), /class="logo-static"[\s\S]*client="visible"|client="visible"[\s\S]*class="logo-static"/);
   const projects = read(`${locale}/projects/index.html`);
+  for (const url of ['https://github.com/clawchitu/xiaobu-robot', 'https://github.com/clawchitu/print-assembly-check', 'https://assembly.haoqianglyu.com/', `/${locale}/series/xiaobu/`]) assert.ok(projects.includes(`href="${url}"`), url);
   const about = read(`${locale}/about/index.html`);
   assert.ok(about.includes('https://shuaiyuan.me/'));
   assert.doesNotMatch(about, /第一版预览|first preview/);
