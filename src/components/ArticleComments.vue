@@ -126,6 +126,7 @@ h2 { font-size: var(--fs-read); line-height: 2rem; }
 .comments-widget :deep(.wl-content) { color: var(--text-1); line-height: 1.75; }
 .comments-widget :deep(.wl-empty) { padding: .5rem 0; color: var(--text-2); font-size: var(--fs-sub); text-align: start; }
 .comments-widget :deep(.wl-meta-head) { padding: .5rem 0; }
+.comments-widget :deep(.wl-sort li) { font-size: var(--fs-foot); }
 .comments-widget :deep(.wl-power) { padding: .5rem 0; font-size: var(--fs-foot); color: var(--text-3); }
 .comments-widget :deep(:is(.wl-text-number, a.wl-action)),
 .comments-widget :deep(:has(.wl-empty) > .wl-meta-head) { display: none; }

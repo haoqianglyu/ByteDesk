@@ -33,12 +33,14 @@ html.locked{overflow:hidden}
 body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;overflow-x:clip;background:var(--surface-reading);color:var(--text-1);font-family:var(--font-sans);font-size:var(--fs-sub);line-height:1.6;-webkit-font-smoothing:antialiased;text-autospace:normal}
 h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0}
 ul,ol{list-style:none}
+/* Not for Chinese: Safari leaves a wide gap at the right to avoid a short last line. */
+p:lang(en),li:lang(en){text-wrap:pretty}
 h1,h2,h3{font-weight:600}
 i{font-style:normal}
 img,svg,video{display:block}
 a{color:inherit;text-decoration:none}
 a:hover{text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1px}
-button{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+button{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;-webkit-user-select:none;user-select:none}
 button:disabled{cursor:default}
 button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 :focus-visible{outline:2px solid var(--text-1);outline-offset:3px}
@@ -61,11 +63,12 @@ main:focus{outline:0}
 .controls .theme{width:2rem;margin-left:-1rem;justify-content:flex-end}
 main{flex:1 0 auto}
 .col{position:relative}
-.foot{margin-top:2rem;display:flex;gap:1.75rem;align-items:center;flex:none;padding:.75rem 0;font-size:var(--fs-foot);color:var(--text-2)}
+.col:not(.list-page){padding-bottom:2rem}
+.foot{display:flex;gap:1.75rem;align-items:center;flex:none;padding:.75rem 0;font-size:var(--fs-foot);color:var(--text-2)}
 .foot a,.foot span{display:inline-flex;align-items:center;height:2.75rem}
 .prefix{font-weight:400;color:var(--text-2)}
-.reading{color:var(--text-1)}
-.lead{font-size:var(--fs-read);line-height:1.875rem;color:var(--text-2);text-wrap:pretty}
+.reading{color:var(--text-1);white-space:nowrap}
+.lead{font-size:var(--fs-read);line-height:1.875rem;color:var(--text-2)}
 .notice{margin-top:1.25rem;color:var(--text-2)}
 .notice a,.empty a,.tag-line a{margin-left:.75rem;color:var(--accent)}
 .empty{padding-top:2.25rem;font-size:var(--fs-read)}
@@ -85,7 +88,7 @@ main{flex:1 0 auto}
 .rows.none::before{display:none}
 .rows>li{position:relative;min-height:var(--gap);padding-bottom:1.25rem}
 .rows h2{font-size:var(--fs-t);line-height:var(--line)}
-.rows .summary{margin-top:calc(var(--gap)/21);font-size:var(--fs-s);line-height:1.7143;color:var(--text-2);text-wrap:pretty;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.rows .summary{margin-top:calc(var(--gap)/21);font-size:var(--fs-s);line-height:1.7143;color:var(--text-2);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .rows .places{margin-top:.25rem;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rows.dense>li{height:var(--gap);padding-bottom:0}
 .rows.dense h2,.rows.dense .summary{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -117,7 +120,7 @@ main{flex:1 0 auto}
 
 /* Series, projects and other plain pages */
 .page-head{padding-top:3.5rem}
-.page-head h1,.article-head h1{font-size:var(--fs-title);line-height:2.5rem;text-wrap:pretty}
+.page-head h1,.article-head h1{font-size:var(--fs-title);line-height:2.5rem}
 .page-head .lead{margin-top:1rem}
 .facts{margin-top:1rem;color:var(--text-2)}
 .facts div{display:flex;gap:1rem}
@@ -221,12 +224,12 @@ dialog{color:var(--text-1);font-size:var(--fs-sub)}
 .works li>div{min-width:0}
 .works :is(h2,h3),.scenes h3{font-size:var(--fs-read);line-height:1.75rem}
 .works :is(h2,h3) a{display:inline-block;padding-block:.5rem;margin-block:-.5rem}
-.works p,.scenes p{color:var(--text-2);line-height:1.5rem;text-wrap:pretty}
+.works p,.scenes p{color:var(--text-2);line-height:1.5rem}
 .works .work-meta{display:flex;gap:1.25rem;align-items:center}
 .work-meta a{display:inline-flex;align-items:center;height:2.75rem;color:var(--accent)}
 .lead+.works,.page-head+.works{margin-top:1.5rem}
 .credits{color:var(--text-2);line-height:1.75}
-.credits a,.scenes a{color:var(--accent)}
+.credits a,.scenes a{color:var(--accent);text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);text-underline-offset:.25em}
 .scenes{display:grid;gap:2rem;margin-top:.75rem}
 .scene-stage{position:relative;aspect-ratio:16/9;margin-bottom:.75rem;border-radius:var(--r-xs);overflow:hidden;background:#02040b}
 .scene-stage img{width:100%;height:100%;object-fit:cover}
@@ -248,3 +251,6 @@ dialog{color:var(--text-1);font-size:var(--fs-sub)}
  .shots .photo figcaption{padding-inline:0}
  .aside{display:block;margin:0}
 }
+/* Inline padding widens the target without moving the text. */
+.rows h2 a{padding-block:.25rem}
+.works-page>h2 a,.article-head .prefix a,.notice a{padding-block:.75rem}
