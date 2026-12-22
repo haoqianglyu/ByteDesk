@@ -2,7 +2,7 @@
 
 以下三张图用于已下线的示例文章（2026-12-21 下线），对象仍保留在 R2。三张图片已于 2026-09-08 上传到 R2 bucket `bytedesk-images` 的根目录；对应对象键为 `cat.jpg`、`coffee.jpg`、`lake.jpg`，完整性校验清单见 [R2_IMAGES.json](R2_IMAGES.json)。
 
-已开启公开读取，当前图片域名为 `https://img.haoqianglyu.com`，例如 [cat.jpg](https://img.haoqianglyu.com/cat.jpg)。三张远端图片在上传时已核对 HTTP 状态、图片类型、文件大小和 SHA-256，与原文件完全一致。项目不保存照片副本。地球贴图另见 [ASSET_CREDITS.md](ASSET_CREDITS.md)。
+已开启公开读取，当前图片域名为 `https://img.haoqianglyu.com`，例如 [cat.jpg](https://img.haoqianglyu.com/cat.jpg)。三张远端图片在上传时已核对 HTTP 状态、图片类型、文件大小和 SHA-256，与原文件完全一致。项目不保存照片副本。停用的地球贴图另见 [ASSET_CREDITS.md](ASSET_CREDITS.md)。
 
 | 文件 | 作者 | 原始页面 |
 | --- | --- | --- |
@@ -32,3 +32,5 @@
 ## ByteDesk 标志
 
 2026-09-08 为本站绘制的 SVG 几何标志：两片错位、斜切的窗口轮廓，主色 `#183758`、冰蓝 `#7ab6ed`。文件为 `public/brand/bytedesk-mark.svg`（单色）、`bytedesk-icon.svg`（方形）、`bytedesk-logo.svg`（横向字标），并同步至 `public/favicon.svg`。字标使用系统字体；标记本身为路径，无图片或字体文件依赖。
+
+`public/brand/xiaobu.jpg` 裁自 R2 里的 `make/2026/2026-12-06-xiaobu-03/02-v1-45.jpg`（小布同学 v1 渲染图）；`public/brand/assembly.svg` 是装配台网页自己的图标。

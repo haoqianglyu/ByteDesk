@@ -14,7 +14,6 @@
 - 游记按多照片设计：横竖都不裁，手机上顶边。写法见 [加一篇游记](docs/加一篇游记.md)。
 - Waline 文章评论：游客留言默认直接显示，中英文共用评论，支持管理后台和邮件通知。
 - 实验室「报告拆分台」：选择单个、多个 PDF 或文件夹，默认智能识别同一 PDF 中不同页数的报告，也可切换为统一页数（初始 2 页），再按报告编号命名并下载 ZIP；扫描识别在浏览器本地完成。
-- 项目页有太阳系和地球两个 three.js 场景，点「运行」才下载代码和贴图。
 
 ## 启动
 
@@ -67,7 +66,7 @@ PDF 识别先补齐 `Promise.withResolvers`、`structuredClone`、数组访问�
 | 变量 | 用途 |
 | --- | --- |
 | `SITE_URL` | 网站完整地址；默认是本地预览。正式构建设置真实 HTTPS 域名。 |
-| `PUBLIC_IMAGE_BASE_URL` | 照片、应用截图与地球贴图共用的公开图片地址。默认使用 `https://img.haoqianglyu.com`。 |
+| `PUBLIC_IMAGE_BASE_URL` | 照片和应用截图共用的公开图片地址。默认使用 `https://img.haoqianglyu.com`。 |
 | `PUBLIC_WALINE_SERVER_URL` | 可选，覆盖默认的 `https://comments.haoqianglyu.com`；数据库与邮件密钥仅保存在后端。 |
 
 `PUBLIC_` 变量会出现在浏览器端，不能用于保存密钥。项目无需 R2 写入凭据即可本地构建；上传图片时单独管理凭据。本地 `.env`、`.dev.vars`、依赖、构建产物及运行缓存已加入 `.gitignore`。
@@ -82,7 +81,7 @@ src/layouts/        页面外框（导航、页脚、搜索面板）
 src/components/     列表、刻度、看大图；评论和小工具的 Vue 组件
 src/scripts/        普通页面的脚本
 src/content/posts/  Markdown 文章
-src/lib/            内容、专题、照片排版、刻度规则、three.js 场景
+src/lib/            内容、专题、照片排版、刻度规则、立体标志
 src/styles/         样式
 public/             标志、favicon、重定向、折信页面
 tests/              检查；tests/placeholder/ 是只在本地看版式用的占位文章
@@ -96,7 +95,7 @@ tests/              检查；tests/placeholder/ 是只在本地看版式用的�
 - [Cloudflare 部署与网站更新](DEPLOYMENT.md)
 - [评论管理与邮件通知](COMMENTS.md)
 - [设计与开发记录](docs/DEVELOPMENT.md)
-- [素材来源](ASSETS.md)、[地球贴图来源](ASSET_CREDITS.md)
+- [素材来源](ASSETS.md)、[停用素材](ASSET_CREDITS.md)
 - [R2 素材清单](R2_IMAGES.json)
 
 ## 当前限制

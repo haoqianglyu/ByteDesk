@@ -17,7 +17,5 @@ const apps = showcaseItems(locale).filter(item => icons[item.slug]).map(item => 
   <h2>{zh ? '我做的 App' : 'My apps'}</h2><WorkList items={apps}/>
   <h2 id="friends">{zh ? '友情链接' : 'Friends'}</h2>
   <ul class="works"><li><div><h3><a href="https://shuaiyuan.me/" target="_blank" rel="noopener noreferrer">Shuai Yuan<span class="vh">{zh ? '（在新标签页打开）' : ' (opens in a new tab)'}</span></a></h3><p>shuaiyuan.me</p></div></li></ul>
-  <h2 id="earth-credits">{zh ? '地球场景的素材' : 'Earth scene credits'}</h2>
-  <p class="credits">{zh ? '地表、云层、夜景与海洋遮罩来自 ' : 'Surface, clouds, night lights and ocean masks by '}<a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener noreferrer">Solar System Scope / INOVE</a>{zh ? '，基于 NASA Blue Marble 等地理与卫星影像数据，使用 ' : ', based on NASA Blue Marble and other geographic and satellite imagery. Licensed under '}<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>{zh ? ' 授权。本站调整了尺寸，并加入光照、大气和旋转动画；不是实时卫星画面。' : '. Resized for the web, with lighting, atmosphere and rotation added by ByteDesk. This is a visualization, not a live satellite feed.'}</p>
  </div>
 </Base>
