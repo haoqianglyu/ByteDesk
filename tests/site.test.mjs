@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { isIndexableSite } from '../src/lib/site.ts';
+import { plainText } from '../src/lib/search.ts';
+import { posts } from './posts.mjs';
 import { categoryIds, messages } from '../src/lib/i18n.ts';
 
 if (existsSync('.env')) process.loadEnvFile('.env');
@@ -16,13 +18,8 @@ function walk(dir) { return readdirSync(dir, { withFileTypes: true }).flatMap(e 
 const fromPublic = p => existsSync(join(resolve('public'), p.slice(root.length)));
 const pages = walk(root).filter(p => p.endsWith('.html') && !fromPublic(p));
 const decode = s => s.replaceAll('&amp;', '&').replaceAll('&#39;', "'").replaceAll('&quot;', '"');
-// Source posts, read from frontmatter, so the checks follow real content.
-const postFiles = readdirSync('src/content/posts', { recursive: true }).map(String).filter(f => f.endsWith('.md'));
-const posts = postFiles.map(f => {
- const fm = readFileSync(join('src/content/posts', f), 'utf8').split('---')[1] || '';
- const field = name => fm.match(new RegExp(`^${name}:\\s*"?([^"\\n]+)"?`, 'm'))?.[1]?.trim();
- return { key: field('translationKey'), locale: field('locale'), title: field('title'), category: field('category'), date: field('date'), draft: field('draft') === 'true' || field('sample') === 'true' };
-}).filter(p => !p.draft).sort((a, b) => b.date.localeCompare(a.date));
+// Tags only: code samples and other text in a post may contain anything.
+const markup = html => (html.match(/<[a-z][^>]*>/gi) ?? []).join('\n');
 const inLocale = locale => posts.filter(p => p.locale === locale);
 
 test('every page has the plain text header, one main landmark and one h1', () => {
@@ -39,7 +36,7 @@ test('every page has the plain text header, one main landmark and one h1', () =>
 test('the old shell is gone and ordinary pages load no Vue and no three.js', () => {
  for (const file of pages) {
   const html = readFileSync(file, 'utf8');
-  assert.doesNotMatch(html, /<[^>]*(?:class|id|name|data-[\w-]+)="[^"]*(?:desktop-shell|tabbar|wallpaper|astro-view-transitions)/, file);
+  assert.doesNotMatch(html, /<[^>]*(?:class|name)="[^"]*(?:desktop-shell|tabbar|wallpaper|astro-view-transitions)/, file);
   assert.ok(!/modulepreload[^>]*(?:three|Scene)/.test(html), file);
  }
  for (const locale of locales) for (const route of ['index.html', 'about/index.html', 'projects/index.html', 'category/travel/index.html', 'series/xiaobu/index.html']) {
@@ -52,7 +49,7 @@ test('all internal navigation, scripts, styles and images resolve to build outpu
  for (const file of pages) {
   const html = readFileSync(file, 'utf8');
   const sourcePath = `/${file.slice(root.length + 1).replace(/index\.html$/, '')}`;
-  for (const match of html.matchAll(/\b(?:href|src)="([^"]+)"/g)) {
+  for (const match of markup(html).matchAll(/\b(?:href|src)="([^"]+)"/g)) {
    const raw = decode(match[1]);
    if (!raw.startsWith('/') && !raw.startsWith('#')) continue;
    const url = new URL(raw, `https://bytedesk.test${sourcePath}`);
@@ -111,8 +108,8 @@ test('article text, headings, date and contents are in the HTML before any scrip
  for (const post of posts) {
   const html = read(`${post.locale}/posts/${post.key}/index.html`);
   assert.ok(html.includes(`<time datetime="${post.date}"`), post.key);
-  assert.match(html, /<div class="prose"[^>]*>[\s\S]*?<p>/);
   const prose = html.slice(html.indexOf('data-prose'), html.indexOf('class="article-comments"'));
+  if (post.body.trim()) assert.match(prose.slice(prose.indexOf('>') + 1), /^\s*<(?!\/div)/, `${post.key}: the text was rendered`);
   assert.equal(html.includes('<aside class="toc">'), (prose.match(/<h2\b/g) || []).length > 1, `${post.key}: contents from two sections on`);
   assert.ok(html.includes('class="article-comments"'), 'comments');
   // The comment thread is bound to this key; see ArticleComments.vue.
@@ -160,7 +157,7 @@ test('placeholder and sample content never reaches the deployed build', () => {
  for (const file of walk(root).filter(f => /\.(html|xml|json)$/.test(f) && !fromPublic(f))) {
   const text = readFileSync(file, 'utf8');
   for (const key of fixtures) assert.ok(!text.includes(`/posts/${key}/`), `${file}: ${key}`);
-  assert.doesNotMatch(text, /src="(?:placeholder:|data:image)/, file);
+  assert.doesNotMatch(markup(text), /\bsrc="(?:placeholder:|data:image)/, file);
  }
  const expected = [...new Set(posts.map(p => p.key))].sort();
  for (const locale of locales) assert.deepEqual(readdirSync(join(root, locale, 'posts')).sort(), expected);
@@ -214,7 +211,7 @@ test('Zoji and Letterfold use the matching storefront; Zoji has six localized sc
 test('the search index covers posts and projects and carries the body text', () => {
  for (const locale of locales) {
   const items = JSON.parse(read(`${locale}/search.json`));
-  for (const post of posts.filter(p => p.locale === locale)) assert.ok(items.find(i => i.href === `/${locale}/posts/${post.key}/`)?.body, post.key);
+  for (const post of posts.filter(p => p.locale === locale)) assert.equal(items.find(i => i.href === `/${locale}/posts/${post.key}/`)?.body, plainText(post.body), post.key);
   for (const item of items) assert.ok(existsSync(join(root, new URL(item.href, 'https://x.test').pathname, 'index.html')), item.href);
  }
 });

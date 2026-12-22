@@ -37,6 +37,13 @@ test('a photo right under a line of text still becomes a figure', () => {
  assert.match(html(`第一行\n![a](${base}/w.jpg)\n![b](${base}/w.jpg)\n最后一行`), /<p>第一行\s*<\/p>\s*<div class="photo-pair">[\s\S]*<\/div>\s*<p>\s*最后一行<\/p>/);
 });
 
+test('a linked photo above a photo and one in a heading get their size', () => {
+ for (const md of [`[![a](${base}/w.jpg)](https://example.com)\n![b](${base}/w.jpg)`, `## ![h](${base}/w.jpg)`]) {
+  const out = html(md);
+  assert.equal((out.match(/<img/g) || []).length, (out.match(/width="1500"/g) || []).length, md);
+ }
+});
+
 test('an image inside a sentence, list or quote stays in place, with its size', () => {
  for (const md of [`文字 ![x](${base}/w.jpg) 文字`, `- ![x](${base}/w.jpg)`, `> ![x](${base}/w.jpg)`]) {
   const out = html(md);

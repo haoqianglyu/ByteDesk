@@ -3,9 +3,13 @@ export function tables() {
   return {
     name: 'bytedesk-tables',
     before(root, ctx) {
-      for (const node of root.children) if (node.type === 'element' && node.tagName === 'table') {
-        ctx.replaceNode(node, { type: 'element', tagName: 'div', properties: { className: ['table'] }, children: [node] });
-      }
+      const wrap = parent => {
+        for (const node of parent.children ?? []) {
+          if (node.type === 'element' && node.tagName === 'table') ctx.replaceNode(node, { type: 'element', tagName: 'div', properties: { className: ['table'] }, children: [node] });
+          else wrap(node);
+        }
+      };
+      wrap(root);
     },
   };
 }

@@ -1,13 +1,13 @@
 import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
-import { glob } from 'astro/loaders';
+import { posts as postLoader } from './lib/postLoader.mjs';
 import { seriesIds, seriesById } from './lib/series';
 
 // `npm run dev:placeholder` adds the travel layout samples in tests/placeholder/. Normal builds never read them.
 declare const process: { env: Record<string, string | undefined> };
 const placeholders = process.env.BYTEDESK_PLACEHOLDERS === '1';
 const posts = defineCollection({
-  loader: glob({ pattern: placeholders ? ['src/content/posts/**/*.md', 'tests/placeholder/**/*.md'] : 'src/content/posts/**/*.md', base: '.' }),
+  loader: postLoader(placeholders ? ['src/content/posts/**/*.md', 'tests/placeholder/**/*.md'] : 'src/content/posts/**/*.md'),
   schema: z.object({
     title: z.string(), description: z.string(),
     locale: z.enum(['zh', 'en']), translationKey: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),

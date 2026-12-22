@@ -8,7 +8,7 @@
 // A photo on its own line directly under a line of text works too. An image inside a sentence, a list or a quote
 // stays where it is, at most as wide as the text.
 // Images are never cropped: width and height come from R2_IMAGES.json, so the page also reserves the space.
-// An R2 image missing from the manifest fails the build; record it with
+// An R2 image missing from the manifest fails the build (see src/lib/postLoader.mjs); record it with
 // `node scripts/r2-manifest-add.mjs <key-prefix> <files…>` after uploading.
 //
 // In travel posts the first landscape photo after each place heading is wide (52rem); everything else keeps
@@ -77,6 +77,7 @@ export function photos({ manifest = JSON.parse(readFileSync(new URL('../../R2_IM
       if (isImage(node)) { ctx.replaceNode(node, photo(node).img); return; }
       for (const child of node.children ?? []) if (hasImage(child)) sizeInline(child, ctx);
     }
+    const sized = node => isImage(node) ? photo(node).img : hasImage(node) ? { ...node, children: node.children.map(sized) } : node;
     function figures(nodes) {
       const items = nodes.map(photo), out = [];
       for (let i = 0; i < items.length; i += 2) {
@@ -93,14 +94,14 @@ export function photos({ manifest = JSON.parse(readFileSync(new URL('../../R2_IM
         travelPost = ctx.data.astro?.frontmatter?.category === 'travel';
         for (const node of root.children) {
           if (node.type !== 'element') continue;
-          if (node.tagName === 'h2') { wideUsed = false; continue; }
+          if (node.tagName === 'h2') wideUsed = false;
           if (!hasImage(node)) continue;
           if (node.tagName !== 'p') { sizeInline(node, ctx); continue; }
           const content = node.children.filter(child => !blank(child));
           const parts = content.every(isImage) ? [{ photos: true, nodes: content }] : runs(node.children);
           if (!parts.some(part => part.photos)) { sizeInline(node, ctx); continue; }
           ctx.replaceNode(node, parts.flatMap(part => part.photos ? figures(part.nodes)
-            : [el('p', {}, part.nodes.map(child => isImage(child) ? photo(child).img : child))]));
+            : [el('p', {}, part.nodes.map(sized))]));
         }
       },
     };

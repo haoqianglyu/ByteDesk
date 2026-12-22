@@ -24,7 +24,7 @@ function jpegSize(buf) {
     if (buf[i] !== 0xff) throw new Error('Invalid JPEG marker');
     const marker = buf[i + 1];
     const len = buf.readUInt16BE(i + 2);
-    if (marker === 0xe1) turned ||= exifOrientation(buf.subarray(i + 4, i + 2 + len)) >= 5;
+    if (marker === 0xe1) { try { turned ||= exifOrientation(buf.subarray(i + 4, i + 2 + len)) >= 5; } catch { /* unreadable EXIF: not turned */ } }
     if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
       const height = buf.readUInt16BE(i + 5), width = buf.readUInt16BE(i + 7);
       return turned ? { width: height, height: width } : { width, height };

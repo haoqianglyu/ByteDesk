@@ -111,10 +111,10 @@ bucket 根目录的 `cat.jpg`、`coffee.jpg`、`lake.jpg` 是已下线示例稿�
 PUBLIC_IMAGE_BASE_URL=https://img.haoqianglyu.com
 ```
 
-封面 `cover` 写 R2 对象键，例如 `cat.jpg` 或 `pets/2026/2026-09-08-sunshine/01.jpg`，程序会拼接图片地址。也支持完整 HTTPS 地址。正文 Markdown 图片使用完整地址：
+封面 `cover` 写 R2 对象键，例如 `pets/2026/2026-09-08-sunshine/01.jpg`，程序会拼接图片地址。也支持完整 HTTPS 地址。正文 Markdown 图片使用完整地址：
 
 ```markdown
-![猫咪晒太阳](https://img.haoqianglyu.com/cat.jpg)
+![猫咪晒太阳](https://img.haoqianglyu.com/pets/2026/2026-09-08-sunshine/01.jpg)
 ```
 
 更新流程：先上传图片到 R2，确认图片链接可以打开，再在文章中引用。更换图片时使用新文件名，避免旧缓存。无需把照片复制进项目或提交到 Git。`R2_IMAGES.json` 中保存了示例图的大小与 SHA-256 校验记录。

@@ -1,12 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { seriesDefinitions, seriesById, seriesNavigation, seriesUpcoming, seriesPositionLabel, seriesUrl, seriesSourceLocale } from '../src/lib/series.ts';
+import { posts as sources } from './posts.mjs';
 import { categoryIds, messages } from '../src/lib/i18n.ts';
 
 const post = (key, order, extra = {}) => ({ translationKey: key, locale: 'zh', title: `T-${key}`, description: `D-${key}`, minutes: 4, date: new Date(`2026-12-0${order}`), series: 'xiaobu', seriesOrder: order, ...extra });
 const href = key => `/zh/posts/${key}/`;
+const decode = s => s.replaceAll('&#39;', "'").replaceAll('&quot;', '"').replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
 const xiaobu = seriesById('xiaobu');
 
 test('series definitions are complete and bilingual', () => {
@@ -72,18 +74,12 @@ test('series position text is localized', () => {
  assert.equal(seriesPositionLabel(messages.en.seriesPosition, 2, 5), 'Part 2 of 5');
 });
 
-const sources = readdirSync('src/content/posts', { recursive: true }).map(String).filter(f => f.endsWith('.md')).map(f => {
- const fm = readFileSync(join('src/content/posts', f), 'utf8').match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '';
- const field = name => fm.match(new RegExp(`^${name}:\\s*"?([^"\\n]*)"?\\s*$`, 'm'))?.[1];
- return { key: field('translationKey'), locale: field('locale'), series: field('series'), order: Number(field('seriesOrder')), draft: field('draft') === 'true' || field('sample') === 'true' };
-}).filter(p => !p.draft);
-
 test('series pages are built in both languages and list every part in order', () => {
  const sitemap = readFileSync('dist/sitemap.xml', 'utf8');
  for (const series of seriesDefinitions) for (const locale of ['zh', 'en']) {
   const url = seriesUrl(locale, series.id);
   const html = readFileSync(join('dist', url, 'index.html'), 'utf8');
-  for (const text of [series.title, series.intro, series.progress.stage, series.progress.goal]) assert.ok(html.includes(text[locale]));
+  for (const text of [series.title, series.intro, series.progress.stage, series.progress.goal]) assert.ok(decode(html).includes(text[locale]), text[locale]);
   assert.ok(html.includes(series.cover));
   assert.ok(html.includes(seriesUrl(locale === 'zh' ? 'en' : 'zh', series.id)), 'language switch keeps the series');
   assert.ok(sitemap.includes(url));
