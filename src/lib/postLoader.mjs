@@ -16,10 +16,10 @@ export function posts(pattern) {
   if (context.meta.get('images') !== digest) { context.store.clear(); context.meta.set('images', digest); }
   await base.load(context);
   const failed = context.store.values().filter(entry => !entry.rendered);
-  // A failed post is not kept, or the next run would take the empty version from the cache.
-  if (failed.length && !context.watcher) {
-   for (const entry of failed) context.store.delete(entry.id);
-   throw new Error(`Could not render ${failed.map(entry => entry.filePath).join(', ')}; the reason is logged above.`);
-  }
+  if (!failed.length || context.watcher) return;
+  // A failed post is not kept, or the next run would take the empty version from the cache. A draft may stay unfinished.
+  for (const entry of failed) context.store.delete(entry.id);
+  const live = failed.filter(({ data }) => !data.draft && !data.sample);
+  if (live.length) throw new Error(`Could not render ${live.map(entry => entry.filePath).join(', ')}; the reason is logged above.`);
  } };
 }
