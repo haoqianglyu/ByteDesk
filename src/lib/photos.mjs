@@ -7,12 +7,11 @@
 // `![](url)` shows none, and `![描述](url " ")` neither, but keeps the description for screen readers.
 // A photo on its own line directly under a line of text works too. An image inside a sentence, a list or a quote
 // stays where it is, at most as wide as the text.
-// Images are never cropped: width and height come from R2_IMAGES.json, so the page also reserves the space.
+// `…/01.jpg#50,30` names the point (percent from the left and from the top) that stays in view where a photo is cropped:
+// in the frames of a travel post (timeline.mjs). Everywhere else images are not cropped: width and height come from R2_IMAGES.json, so the page also reserves the space.
 // An R2 image missing from the manifest fails the build (see src/lib/postLoader.mjs); record it with
 // `node scripts/r2-manifest-add.mjs <key-prefix> <files…>` after uploading.
 //
-// In travel posts the first landscape photo after each place heading is wide (52rem); everything else keeps
-// the text column. See docs/加一篇游记.md.
 import { readFileSync } from 'node:fs';
 import { placeholderImage } from './placeholder.mjs';
 
@@ -40,7 +39,15 @@ export function photos({ manifest = JSON.parse(readFileSync(new URL('../../R2_IM
   const origins = new Set([manifest.publicBaseUrl, process.env.PUBLIC_IMAGE_BASE_URL].filter(Boolean).map(u => new URL(u).origin));
   const sizes = new Map(manifest.objects.filter(o => o.width && o.height).map(o => [o.key, o]));
 
-  function resolve(src) {
+  function resolve(source) {
+    const [src, spot] = source.split('#');
+    const image = find(src);
+    if (!spot || image.width === undefined) return spot === undefined ? image : { ...image, src: source };
+    const [, x, y] = spot.match(/^(\d{1,3}),(\d{1,3})$/) ?? [];
+    if (!x || Number(x) > 100 || Number(y) > 100) throw new Error(`"#${spot}" after ${src.slice(0, 80)} should be two numbers from 0 to 100, like #50,30`);
+    return { ...image, position: `${x}% ${y}%` };
+  }
+  function find(src) {
     if (placeholders && src.startsWith('placeholder:')) return placeholderImage(src);
     let url;
     try { url = new URL(src); } catch { return { src }; }
@@ -53,23 +60,18 @@ export function photos({ manifest = JSON.parse(readFileSync(new URL('../../R2_IM
 
   return ({ fileURL }) => {
     const english = !!fileURL?.pathname.includes('/en/');
-    let travelPost = false;
-    let wideUsed = false;
-
     function photo(node) {
       const { alt = '', title, ...rest } = node.properties;
       const image = resolve(String(rest.src ?? ''));
       const caption = title?.trim() ?? alt;
       const ratio = image.width && image.height ? image.width / image.height : undefined;
       const img = el('img', { ...rest, src: image.src, alt: alt || caption || (english ? 'Photo' : '照片'),
-        ...(ratio && { width: String(image.width), height: String(image.height) }), loading: rest.loading ?? 'lazy', decoding: rest.decoding ?? 'async' });
+        ...(ratio && { width: String(image.width), height: String(image.height) }), ...(image.position && { style: `object-position:${image.position}` }), loading: rest.loading ?? 'lazy', decoding: rest.decoding ?? 'async' });
       return { img, caption, ratio };
     }
-    function figure({ img, caption, ratio }, { paired = false } = {}) {
+    function figure({ img, caption, ratio }) {
       const portrait = ratio !== undefined && ratio < 1;
-      let kind = portrait ? 'portrait' : 'landscape';
-      if (travelPost && !paired && ratio >= 1.2 && !wideUsed) { kind += ' wide'; wideUsed = true; }
-      return el('figure', { className: ['photo', ...kind.split(' ')], ...(ratio && { style: `--ratio:${Number(ratio.toFixed(4))}` }) },
+      return el('figure', { className: ['photo', portrait ? 'portrait' : 'landscape'], ...(ratio && { style: `--ratio:${Number(ratio.toFixed(4))}` }) },
         [img, ...(caption ? [el('figcaption', {}, [text(caption)])] : [])]);
     }
     /** Images that stay inline still get their size, so a missing R2 record fails the build here as well. */
@@ -83,7 +85,7 @@ export function photos({ manifest = JSON.parse(readFileSync(new URL('../../R2_IM
       for (let i = 0; i < items.length; i += 2) {
         const pair = items.slice(i, i + 2);
         out.push(pair.length === 2
-          ? el('div', { className: ['photo-pair', ...(pair.every(p => p.ratio < 1) ? ['portraits'] : [])] }, pair.map(p => figure(p, { paired: true })))
+          ? el('div', { className: ['photo-pair', ...(pair.every(p => p.ratio < 1) ? ['portraits'] : [])] }, pair.map(p => figure(p)))
           : figure(pair[0]));
       }
       return out;
@@ -91,10 +93,8 @@ export function photos({ manifest = JSON.parse(readFileSync(new URL('../../R2_IM
     return {
       name: 'bytedesk-photos',
       before(root, ctx) {
-        travelPost = ctx.data.astro?.frontmatter?.category === 'travel';
         for (const node of root.children) {
           if (node.type !== 'element') continue;
-          if (node.tagName === 'h2') wideUsed = false;
           if (!hasImage(node)) continue;
           if (node.tagName !== 'p') { sizeInline(node, ctx); continue; }
           const content = node.children.filter(child => !blank(child));

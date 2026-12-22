@@ -1,17 +1,26 @@
-// Enlarged photos. Every photo on the page opens here, in page order.
+// Enlarged photos. Every photo on the page opens here, in page order; in a travel post, those of one place at a time.
 const dialog = document.querySelector<HTMLDialogElement>('[data-lightbox]')!;
 const part = <T extends HTMLElement>(name: string) => dialog.querySelector<T>(`[data-${name}]`)!;
 const stage = part('stage'), count = part('count'), caption = part('caption'), original = part<HTMLAnchorElement>('original');
 const previous = part<HTMLButtonElement>('prev'), next = part<HTMLButtonElement>('next');
-const thumbs = [...document.querySelectorAll<HTMLImageElement>('.photo img, .prose img')].filter(image => !image.closest('a'));
+const all = [...document.querySelectorAll<HTMLImageElement>('.photo img, .prose img')].filter(image => !image.closest('a'));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const DURATION = 220, EASE = 'cubic-bezier(.22,.61,.36,1)';
-let index = 0;
+let thumbs = all, index = 0;
 let image: HTMLImageElement;
 let closing = false;
 
-const captionOf = (thumb: HTMLImageElement) => thumb.closest('figure')?.querySelector('figcaption')?.textContent ?? '';
-const naturalSize = (thumb: HTMLImageElement) => ({ width: thumb.naturalWidth || thumb.width || 3, height: thumb.naturalHeight || thumb.height || 2 });
+/** The text of an element. Links to other pages still work; what a link on this page points to is behind the photo. */
+const words = (node: Node): (string | Node)[] => [...node.childNodes].flatMap(child => {
+ if (child instanceof HTMLButtonElement) return []; // The copy button of a code block.
+ if (!(child instanceof HTMLAnchorElement) || child.getAttribute('href')?.startsWith('#')) return child.nodeType === Node.TEXT_NODE ? child.textContent! : words(child);
+ const link = document.createElement('a'); link.href = child.href; link.textContent = child.textContent;
+ return link;
+});
+// In a travel post the words about the place come first: the page itself only shows its name and photos.
+const captionOf = (thumb: HTMLImageElement) => [...(thumb.closest('.stop')?.querySelectorAll('.stop-text>*') ?? []), thumb.closest('figure')?.querySelector('figcaption')]
+ .filter(part => part?.textContent?.trim()).flatMap((part, i) => [i ? '\n' : '', ...words(part!)]);
+const naturalSize = (thumb: HTMLImageElement) => ({ width: thumb.naturalWidth || Number(thumb.getAttribute('width')) || 3, height: thumb.naturalHeight || Number(thumb.getAttribute('height')) || 2 });
 
 /** Largest size that shows the whole photo inside the stage. */
 function fit() {
@@ -25,7 +34,7 @@ function show(i: number) {
  image = new Image();
  image.src = thumb.currentSrc || thumb.src; image.alt = thumb.alt; image.draggable = false;
  stage.replaceChildren(image);
- caption.textContent = captionOf(thumb);
+ caption.replaceChildren(...captionOf(thumb));
  count.textContent = `${index + 1} / ${thumbs.length}`;
  original.href = image.src;
  previous.disabled = index === 0; next.disabled = index === thumbs.length - 1;
@@ -39,8 +48,11 @@ function fromThumb() {
  if (reduced.matches || !from.width || from.bottom < 0 || from.top > innerHeight) return undefined;
  return `translate(${from.left + from.width / 2 - to.left - to.width / 2}px,${from.top + from.height / 2 - to.top - to.height / 2}px) scale(${from.width / to.width})`;
 }
-function open(i: number) {
+function open(thumb: HTMLImageElement) {
  if (dialog.open) return;
+ const place = thumb.closest('.stop');
+ thumbs = all.filter(other => other.closest('.stop') === place);
+ const i = thumbs.indexOf(thumb);
  dialog.showModal(); document.documentElement.classList.add('locked');
  show(i);
  image.animate([{ transform: fromThumb() ?? 'none', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: DURATION, easing: EASE });
@@ -65,12 +77,14 @@ function step(by: number) {
  return true;
 }
 
-thumbs.forEach((thumb, i) => {
+for (const thumb of all) {
  thumb.tabIndex = 0; thumb.setAttribute('role', 'button'); thumb.setAttribute('aria-haspopup', 'dialog');
  thumb.setAttribute('aria-label', `${thumb.alt} · ${dialog.getAttribute('aria-label')}`);
- thumb.addEventListener('click', () => open(i));
- thumb.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(i); } });
-});
+ // Moving the focus would hide the words of a place that were shown for a link in them, and move the photo away from the click.
+ thumb.addEventListener('mousedown', event => event.preventDefault());
+ thumb.addEventListener('click', () => open(thumb));
+ thumb.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(thumb); } });
+}
 dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });
 dialog.addEventListener('close', () => {
  closing = false; dialog.classList.remove('closing'); document.documentElement.classList.remove('locked');

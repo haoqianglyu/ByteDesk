@@ -3,7 +3,7 @@ import vue from '@astrojs/vue';
 import { existsSync } from 'node:fs';
 import { satteri } from '@astrojs/markdown-satteri';
 import { photos } from './src/lib/photos.mjs';
-import { stopMeta } from './src/lib/stopMeta.mjs';
+import { timeline } from './src/lib/timeline.mjs';
 import { tables } from './src/lib/tables.mjs';
 import { retroBox } from './src/lib/retroBox.mjs';
 
@@ -42,6 +42,6 @@ export default defineConfig({
     },
   }],
   trailingSlash: 'always',
-  markdown: { processor: satteri({ hastPlugins: [photos(), tables(), retroBox(), stopMeta()] }), shikiConfig: { theme: 'css-variables' } },
+  markdown: { processor: satteri({ hastPlugins: [photos(), tables(), retroBox(), timeline()] }), shikiConfig: { theme: 'css-variables' } },
   devToolbar: { enabled: false },
 });

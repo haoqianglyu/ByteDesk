@@ -22,6 +22,11 @@ const decode = s => s.replaceAll('&amp;', '&').replaceAll('&#39;', "'").replaceA
 const markup = html => (html.match(/<[a-z][^>]*>/gi) ?? []).join('\n');
 const inLocale = locale => posts.filter(p => p.locale === locale);
 
+test('trips never spell out a route with arrows', () => {
+ const pages = [...posts.filter(post => post.category === 'travel').map(post => `${post.locale}/posts/${post.key}/index.html`), ...locales.map(locale => `${locale}/category/travel/index.html`)];
+ for (const file of pages) assert.ok(!read(file).includes('→'), file);
+});
+
 test('every page has the plain text header, one main landmark and one h1', () => {
  for (const file of pages.filter(file => file !== join(root, 'index.html'))) {
   const html = readFileSync(file, 'utf8');
@@ -74,10 +79,22 @@ test('the home page lists every post, newest first, one tick each', () => {
   const keys = [...new Set(posts.map(p => p.key))];
   const listed = [...html.matchAll(new RegExp(`<h2><a href="/${locale}/posts/([^/]+)/"`, 'g'))].map(m => m[1]);
   assert.deepEqual([...listed].sort(), [...keys].sort());
-  const dates = [...html.matchAll(/<time class="when" datetime="([^"]+)"/g)].map(m => m[1]);
+  const dates = [...html.matchAll(/<time class="when[^"]*" datetime="([^"]+)"/g)].map(m => m[1]);
   assert.deepEqual(dates, [...dates].sort().reverse());
   assert.equal(dates.length, keys.length);
  }
+});
+
+test('a trip shows the days it took; the day it was written is only in RSS', () => {
+ for (const locale of locales) {
+  for (const file of ['index.html', 'category/travel/index.html', 'posts/korea-2026/index.html', 'search.json']) {
+   const text = read(`${locale}/${file}`), row = file === 'index.html' ? text.match(/<li[^>]*>(?:(?!<\/li>)[\s\S])*korea-2026[\s\S]*?<\/li>/)[0] : text;
+   assert.ok(!row.includes('2026-12-22'), `${locale}/${file}`);
+   assert.match(row.replace(/<[^>]+>/g, ''), /2026-10-29 – 11-02/, `${locale}/${file}`);
+  }
+  assert.doesNotMatch(read(`${locale}/posts/korea-2026/index.html`).match(/<p class="meta"[\s\S]*?<\/p>/)[0], /分钟|min\b/);
+ }
+ assert.match(read('zh/rss.xml'), /korea-2026[\s\S]*?<pubDate>Tue, 22 Dec 2026/);
 });
 
 test('RSS lists the posts of each language', () => {
@@ -107,10 +124,10 @@ test('every category keeps its bilingual address; one without posts says so', ()
 test('article text, headings, date and contents are in the HTML before any script runs', () => {
  for (const post of posts) {
   const html = read(`${post.locale}/posts/${post.key}/index.html`);
-  assert.ok(html.includes(`<time datetime="${post.date}"`), post.key);
+  assert.ok(html.includes(`<time datetime="${post.shown}"`), post.key);
   const prose = html.slice(html.indexOf('data-prose'), html.indexOf('class="article-comments"'));
   if (post.body.trim()) assert.match(prose.slice(prose.indexOf('>') + 1), /^\s*<(?!\/div)/, `${post.key}: the text was rendered`);
-  assert.equal(html.includes('<aside class="toc">'), (prose.match(/<h2\b/g) || []).length > 1, `${post.key}: contents from two sections on`);
+  assert.equal(html.includes('<aside class="toc">'), post.category !== 'travel' && (prose.match(/<h2\b/g) || []).length > 1, `${post.key}: contents from two sections on, except on the timeline of a trip`);
   assert.ok(html.includes('class="article-comments"'), 'comments');
   // The comment thread is bound to this key; see ArticleComments.vue.
   assert.ok(decode(html).includes(`"translationKey":[0,"${post.key}"]`));

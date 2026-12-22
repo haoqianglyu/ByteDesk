@@ -20,10 +20,11 @@ test('two photos on adjacent lines stand side by side', () => {
  assert.match(html(`![a](${base}/w.jpg)\n![b](${base}/t.jpg)`), /<div class="photo-pair"><figure/);
 });
 
-test('each place of a trip gets one wide photo; other posts get none', () => {
- const md = `## 甲\n\n![1](${base}/w.jpg)\n\n![2](${base}/w.jpg)\n\n## 乙\n\n![3](${base}/t.jpg)\n\n![4](${base}/w.jpg)\n`;
- assert.equal((html(md, { category: 'travel' }).match(/landscape wide/g) || []).length, 2);
- assert.doesNotMatch(html(md), /wide/);
+test('a point after the address keeps that part of a cropped photo', () => {
+ const out = html(`![a](${base}/w.jpg#50,80)`);
+ assert.match(out, /src="https:\/\/img\.test\/w\.jpg"/); assert.match(out, /style="object-position:\s?50% 80%;?"/);
+ for (const spot of ['50', '50,101', 'top']) assert.throws(() => html(`![a](${base}/w.jpg#${spot})`), /two numbers from 0 to 100/);
+ assert.match(html('![a](https://other.test/x.svg#icon)'), /src="https:\/\/other\.test\/x\.svg#icon"/);
 });
 
 test('an R2 image without a recorded size fails the build, and placeholders work only when enabled', () => {

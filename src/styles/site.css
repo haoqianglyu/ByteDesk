@@ -5,7 +5,7 @@
  --font-sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
  --font-mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
  --fs-foot:.8125rem;--fs-sub:.9375rem;--fs-read:1.0938rem;--fs-h3:1.25rem;--fs-h2:1.5rem;--fs-title:1.75rem;
- --measure:40rem;--photo-wide:52rem;--side:1.25rem;
+ --measure:40rem;--side:1.25rem;
  --tick:.75rem;--tick-long:2.25rem;
  --r-xs:.5rem;--r-sm:.75rem;
  --ease-out:cubic-bezier(.22,.61,.36,1);--dur-press:120ms;--dur-hover:220ms;
@@ -56,8 +56,15 @@ main:focus{outline:0}
 .head a,.head button{display:inline-flex;align-items:center;height:2.75rem;color:var(--text-2)}
 .head .site,.head [aria-current]{color:var(--text-1);font-weight:600}
 .nav{display:flex;gap:1.5rem}
+/* English names are longer: the row still ends at the edge of the column. */
+.nav:lang(en){gap:1.125rem}
 .controls{display:flex;gap:1.125rem}
-.controls kbd{margin-left:.375rem;font:inherit;color:var(--text-3)}
+/* Looks like a field, opens the search panel. */
+.head .find{position:relative;gap:.5rem;width:8.5rem;height:2rem;margin-block:.375rem;padding:0 .625rem;border:1px solid var(--hairline-strong);border-radius:var(--r-xs);color:var(--text-3)}
+.find::after{content:"";position:absolute;inset:-.4375rem 0}
+.find svg{flex:none;color:var(--text-2)}
+.find kbd{margin-left:auto;font:inherit;font-size:var(--fs-foot)}
+@media (hover:hover){.head .find:hover{background:var(--fill-1);color:var(--text-2)}}
 .controls .lang{white-space:pre}
 .controls .on{color:var(--text-1)}
 .controls .theme{width:2rem;margin-left:-1rem;justify-content:flex-end}
@@ -96,7 +103,10 @@ main{flex:1 0 auto}
 .rows .when{font:var(--fs-foot)/var(--line) var(--font-mono);font-variant-numeric:tabular-nums;color:var(--text-2);white-space:nowrap}
 .rows .when span{color:var(--text-1);font-weight:600}
 .rows .when i{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.rows li:not(.month) .when span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.rows .when small{font-size:inherit;white-space:nowrap}
+.rows li:not(.month,.crosses-year) .when span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* Over New Year both ends keep their year. */
+.rows .crosses-year:not(.month) .when :is(span,i){position:static;font-weight:400;color:inherit;clip-path:none}
 .trips>li{display:flex;gap:1.5rem}
 .trips .entry{flex:1;min-width:0}
 .trips .cover{flex:none;width:calc((var(--gap) - 3rem)*1.5);height:calc(var(--gap) - 3rem);margin-top:.5rem;object-fit:cover;border-radius:var(--r-xs);background:var(--surface-raised)}
@@ -107,6 +117,9 @@ main{flex:1 0 auto}
  .rows>.month::before{width:var(--tick-long);background:var(--text-1)}
  .rows .when{position:absolute;top:0;right:calc(100% + 5rem)}
  .rows .month .when span{margin-right:1rem}
+ /* The last day goes on a second line: the first days stay under each other. */
+ .rows .when{text-align:right}
+ .rows .when small{display:block}
 }
 
 /* The map on the travel page (src/lib/tripMap.mjs). Land is one path; dots and names are HTML on top, so they keep their
@@ -204,14 +217,15 @@ dialog{color:var(--text-1);font-size:var(--fs-sub)}
 @media (max-width:760px){
  body{min-height:100svh}
  .head{display:grid;grid-template-columns:1fr auto;gap:0;height:auto}
- .nav{grid-column:1/-1;grid-row:2;justify-content:space-between;gap:.5rem}
+ .nav,.nav:lang(en){grid-column:1/-1;grid-row:2;justify-content:space-between;gap:.5rem}
  .nav a,.controls>*{min-width:2.75rem}
  .controls{gap:.5rem}
- .controls button:first-child,.controls .lang{justify-content:center}
+ .controls .lang{justify-content:center}
+ .head .find{width:2.75rem;height:2.75rem;margin:0;padding:0;border:0;justify-content:center;color:var(--text-2);outline-offset:-3px}
+ .find span,.find kbd{display:none}
  .nav a:not(:first-child):not(:last-child){justify-content:center}
  .nav a:last-child,.controls .theme{justify-content:flex-end}
  .controls .theme{width:auto;margin:0}
- .controls kbd{display:none}
  .foot{padding-block:1.5rem 1rem}
  .list-page{padding-top:1.5rem}
  .list-page:has(.filter){padding-top:.25rem}
@@ -223,13 +237,15 @@ dialog{color:var(--text-1);font-size:var(--fs-sub)}
  .rows h2 .prefix{position:absolute;top:0;left:1.25rem;font-size:var(--fs-foot);line-height:1.25rem}
  .rows li .when+.entry .prefix{padding-left:1.875rem}
  .rows li.month .when+.entry .prefix{padding-left:6rem}
+ .rows li .range+.entry .prefix{position:static;display:block;padding:0}
  .rows .prefix i{display:none}
  .rows h2 a::after{content:"";position:absolute;inset:0 0 0 1.25rem}
  .rows .summary,.rows.dense .summary{margin-top:.125rem;line-height:1.375rem;white-space:normal;display:-webkit-box}
  .trips>li{display:block}
  .trips .entry{padding-right:0}
  .trips .cover{position:absolute;right:0;top:0;width:6rem;height:4rem;margin:0}
- .trips li:has(.cover) :is(h2,.places){padding-right:7rem}
+ .trips li:has(.cover) :is(h2,.places,.when){padding-right:7rem}
+ .trips .crosses-year .when small{display:block}
  .page-head{padding-top:1.25rem}
  .page-head h1,.article-head h1{font-size:var(--fs-h2);line-height:2.125rem}
  .page-head .prefix,.article-head .prefix{display:block}
