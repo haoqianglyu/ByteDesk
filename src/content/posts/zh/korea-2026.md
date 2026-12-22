@@ -29,7 +29,7 @@ minutes: 2
 
 ## 尾浦
 
-出来就是海，天特别蓝。
+到了就是海，天特别蓝。
 
 ![海上立着一个张开手的红色人像。](https://img.haoqianglyu.com/travel/2026/2026-10-29-korea/02-mipo.jpg)
 

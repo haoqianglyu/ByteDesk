@@ -113,6 +113,8 @@ main{flex:1 0 auto}
    size on a phone. Two sets of dots, because fewer names fit there. */
 .list-page:has(.trip-map){padding-top:2rem}
 .trip-map{position:relative;margin-bottom:2.5rem}
+.trip-map .frame{position:relative;-webkit-user-select:none;user-select:none}
+.trip-map .frame,.trip-map .frame a{touch-action:pan-x pan-y}
 .trip-map svg{width:100%;height:auto;fill:var(--fill-2)}
 .trip-map a{position:absolute;width:var(--hit);height:var(--hit);transform:translate(-50%,-50%);display:grid;place-items:center;text-decoration:none}
 .trip-map b{display:grid;place-items:center;width:var(--dot);height:var(--dot);border-radius:50%;background:var(--text-1);box-shadow:0 0 0 2px var(--surface-reading);color:var(--surface-reading);font:600 .6875rem/1 var(--font-mono)}
@@ -124,10 +126,19 @@ main{flex:1 0 auto}
 .trip-map .quiet span{opacity:0;pointer-events:none}
 .trip-map a:is(.lit,:hover,:focus-visible){z-index:1}
 .trip-map .quiet:is(.lit,:hover,:focus-visible) span{opacity:1;background:var(--surface-reading)}
+/* Zoomed in: the script lays out the dots again in .live. The page still scrolls with one finger until then. */
+.trip-map .zoomed{overflow:hidden;overflow:clip;cursor:grab}
+.trip-map .zoomed.held,.trip-map .held a{cursor:grabbing}
+.trip-map .zoomed :is(.broad,.narrow){display:none}
+.trip-map .live{position:absolute;left:0;top:0;width:100%;height:100%}
+.trip-map .zoom{position:absolute;right:0;bottom:0;display:flex;gap:.25rem}
+.trip-map .zoom button{min-width:2.25rem;height:2.25rem;padding:0 .625rem;border:1px solid var(--hairline-strong);border-radius:var(--r-xs);background:var(--surface-reading);color:var(--text-2)}
+.trip-map .zoom button:hover{color:var(--text-1)}
+.trip-map .zoom [aria-disabled=true]{color:var(--text-3);cursor:default}
 /* Bold without a change in width. */
 .trip-map a:is(.lit,:hover,:focus-visible) span,.trips .lit h2{-webkit-text-stroke:.035em currentColor}
 @media (min-width:680px){.trip-map .narrow{display:none}}
-@media (max-width:679.98px){.trip-map .broad{display:none}.list-page:has(.trip-map){padding-top:.75rem}.trip-map{margin-bottom:1.5rem}}
+@media (max-width:679.98px){.trip-map .broad{display:none}.list-page:has(.trip-map){padding-top:.75rem}.trip-map{margin-bottom:1.5rem;padding-bottom:3rem}.trip-map .zoom button{min-width:2.75rem;height:2.75rem}}
 
 /* A horizontal scale the width of the text column, one equal cell per part or place. */
 .scale{display:flex;border-top:1px solid var(--scale);font-size:var(--fs-foot);line-height:1.25rem}

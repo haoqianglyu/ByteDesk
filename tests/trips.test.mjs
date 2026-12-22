@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { HEIGHT, WIDTH, landPath, mapDots, position, tripCities } from '../src/lib/tripMap.mjs';
+import { WHOLE, centreOn, inView, maxZoom, panBy, zoomAt, zoomToward } from '../src/lib/mapView.mjs';
 import { dayLabel, stopMeta } from '../src/lib/stopMeta.mjs';
 
 const stop = (city, lat, lon, name = city) => ({ name, city, lat, lon });
@@ -48,6 +49,28 @@ test('dots, touch areas and names never overlap, however many trips', () => {
    assert.ok(Math.max(dx, dy) + 1 >= (a.hit + b.hit) / 2, `${a.name} / ${b.name}: touch areas`);
   }
  }
+});
+
+test('zooming keeps the place under the pointer, stays on the map and finds the nearest city', () => {
+ const view = zoomAt(WHOLE, 4, 8, .3, .6);
+ assert.ok(Math.abs(view.x + .3 / 4 - .3) < 1e-9 && Math.abs(view.y + .6 / 4 - .6) < 1e-9);
+ assert.deepEqual(panBy(view, 99, 99), { k: 4, x: 0, y: 0 });
+ assert.deepEqual(zoomAt(view, .5, 8), WHOLE);
+ assert.equal(zoomAt(view, 99, maxZoom(640)).k, 8);
+ const place = { x: .1, y: .1 };
+ assert.ok(!inView(place, zoomAt(WHOLE, 4, 8)) && inView(place, zoomToward(WHOLE, 4, 8, [place, { x: .9, y: .95 }])));
+ assert.ok(inView(place, centreOn(view, place)));
+});
+
+test('cities come apart as the map grows, each in its own place', () => {
+ const korea = [{ key: 'korea', stops: [seoul, busan] }];
+ assert.equal(mapDots(korea, 640).length, 1);
+ const dots = mapDots(korea, 640 * 4);
+ assert.deepEqual(dots.map(dot => dot.name), ['首尔', '釜山']);
+ for (const [i, city] of [seoul, busan].entries()) { const [x, y] = position(city.lon, city.lat); assert.ok(Math.abs(dots[i].left - x) < 1e-4 && Math.abs(dots[i].top - y) < 1e-4); }
+ const fine = readFileSync('dist/maps/land-50m.svg', 'utf8');
+ assert.ok(fine.length > 100_000 && fine.length < 400_000);
+ assert.doesNotMatch(fine, /NaN|undefined|e-/);
 });
 
 test('each stop puts its city and date under the heading of the same name', () => {

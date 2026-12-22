@@ -114,21 +114,3 @@ if (wanted.some(Boolean) && rows && tagLine) {
  tagLine.querySelector<HTMLElement>('[data-tag-empty]')!.hidden = !!month;
  tagLine.hidden = false;
 }
-
-// Travel page: pointing at a dot marks its trips in the list, pointing at a trip marks its dots.
-const tripMap = document.querySelector<HTMLElement>('[data-trip-map]');
-if (tripMap && rows) {
- const dots = [...tripMap.querySelectorAll<HTMLElement>('[data-trips]')], trips = [...rows.querySelectorAll<HTMLElement>('[data-trip]')];
- const keys = (item: Element | null) => item instanceof HTMLElement ? (item.dataset.trips ?? item.dataset.trip ?? '').split(' ').filter(Boolean) : [];
- const mark = (from: Element | null) => {
-  const on = keys(from);
-  for (const item of dots) item.classList.toggle('lit', item === from || (!!from && !dots.includes(from as HTMLElement) && keys(item).some(key => on.includes(key))));
-  for (const item of trips) item.classList.toggle('lit', item === from || keys(item).some(key => on.includes(key)));
- };
- for (const item of [...dots, ...trips]) {
-  item.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') mark(item); });
-  item.addEventListener('pointerleave', () => mark(null));
-  item.addEventListener('focusin', () => mark(item));
-  item.addEventListener('focusout', () => mark(null));
- }
-}

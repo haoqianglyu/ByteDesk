@@ -14,7 +14,7 @@
 
 ## 旅游页的世界地图
 
-陆地轮廓来自 [Natural Earth](https://www.naturalearthdata.com/) 的 1:110m land 数据（公有领域），通过 npm 包 `world-atlas` 取得，构建时用 `d3-geo` 投影成一条 SVG 路径（`src/lib/tripMap.mjs`）。浏览器不加载地图库、瓦片或外部地图服务。
+陆地轮廓来自 [Natural Earth](https://www.naturalearthdata.com/) 的 1:110m 和 1:50m land 数据（公有领域），50m 的只在放大后加载，通过 npm 包 `world-atlas` 取得，构建时用 `d3-geo` 投影成 SVG 路径（`src/lib/tripMap.mjs`）。浏览器不加载地图库、瓦片或外部地图服务。
 
 ## 爪记 Zoji 应用素材
 
