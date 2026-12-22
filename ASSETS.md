@@ -12,6 +12,10 @@
 
 均按 [Unsplash License](https://unsplash.com/license) 使用。示例图片为 1200 × 800 版本。
 
+## 旅游页的世界地图
+
+陆地轮廓来自 [Natural Earth](https://www.naturalearthdata.com/) 的 1:110m 和 1:50m land 数据（公有领域），50m 的只在放大后加载，通过 npm 包 `world-atlas` 取得，构建时用 `d3-geo` 投影成 SVG 路径（`src/lib/tripMap.mjs`）。浏览器不加载地图库、瓦片或外部地图服务。
+
 ## 爪记 Zoji 应用素材
 
 这是站长自己开发的应用，作为真实项目展示。12 张截图来自站长提供的 `zoji-app-store-zh-Hans-6.9/` 和 `zoji-app-store-en-US-6.9/` 上架素材目录，保持原图与尺寸。应用图标来自该应用的 Apple 官方商店元数据（512 × 512 JPEG）。

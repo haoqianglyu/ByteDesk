@@ -10,6 +10,7 @@ import { commentsServerURL } from '../../../lib/comments';
 import { publishedPosts, postUrl, type Post } from '../../../lib/content';
 import { routeFitsPhone, routeFitsScale, seriesTicks, splitTitle } from '../../../lib/scale';
 import { seriesNavigation, seriesPositionLabel, seriesUrl } from '../../../lib/series';
+import { plainName } from '../../../lib/stopMeta.mjs';
 import { categoryHref, isoDate, langTag, locales, otherLocale, ui, type Locale } from '../../../lib/i18n';
 export async function getStaticPaths() {
  const posts = await publishedPosts();
@@ -29,8 +30,12 @@ const { prefix, title } = splitTitle(data.title);
 const series = seriesNavigation(posts.map(p => p.data), data, key => postUrl(locale, key));
 const position = series && seriesPositionLabel(t.seriesPosition, series.position, series.total);
 const sections = headings.filter(h => h.depth === 2);
-// Places link to the section with the same name, when there is one.
-const route = data.route.map(name => ({ label: name, href: sections.filter(h => h.text.trim() === name).map(h => `#${h.slug}`)[0] }));
+// Places link to the section with the same name, when there is one; a place visited twice, to its second section.
+const route = data.route.map((name, i) => {
+ const same = sections.filter(h => plainName(h.text) === plainName(name)), nth = data.route.slice(0, i).filter(other => other === name).length;
+ const section = same[nth] ?? same[0];
+ return { label: name, href: section && `#${section.slug}` };
+});
 const drawRoute = routeFitsScale(data.route), tight = !routeFitsPhone(data.route);
 ---
 <Base locale={locale} active={travel ? 'travel' : 'posts'} title={`${data.title} · ByteDesk`} description={data.description} alternateHref={postUrl(otherLocale(locale), data.translationKey)} noindex={missing}>

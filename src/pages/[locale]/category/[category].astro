@@ -1,23 +1,26 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import PostList from '../../../components/PostList.astro';
+import TripMap from '../../../components/TripMap.astro';
 import Filter from '../../../components/Filter.astro';
-import { publishedPosts, forLocale } from '../../../lib/content';
+import { publishedPosts, forLocale, byTripDate } from '../../../lib/content';
 import { locales, categoryIds, categoryHref, otherLocale, ui, type Locale, type Category } from '../../../lib/i18n';
 export function getStaticPaths() { return locales.flatMap(locale => categoryIds.map(category => ({ params: { locale, category } }))); }
 const locale = Astro.params.locale as Locale;
 const category = Astro.params.category as Category;
 const t = ui(locale);
 const all = forLocale(await publishedPosts(), locale);
-const posts = all.filter(post => post.data.category === category);
 const travel = category === 'travel';
+const inCategory = all.filter(post => post.data.category === category);
+const posts = travel ? byTripDate(inCategory) : inCategory;
 ---
 <Base locale={locale} active={travel ? 'travel' : 'posts'} title={`${t[category]} · ByteDesk`} description={t.categoryDescription[category]} alternateHref={categoryHref(otherLocale(locale), category)}>
  <div class="col list-page">
   <h1 class="vh">{t[category]}</h1>
   {posts.length > 0 ? <>
    {!travel && <Filter locale={locale} posts={all} current={category}/>}
-   <p class="tag-line" data-tag-line hidden>{t.tag} <b></b><a href={categoryHref(locale, category)}>{t.clearTag}</a><span data-tag-empty hidden>{t.noPosts}</span></p>
+   {travel && <TripMap locale={locale} posts={posts}/>}
+   <p class="tag-line" data-tag-line data-city={t.city} hidden><span data-tag-kind>{t.tag}</span> <b></b><a href={categoryHref(locale, category)}>{t.clearTag}</a><span data-tag-empty hidden>{t.noPosts}</span></p>
    <PostList locale={locale} posts={posts} total={travel ? posts.length : all.length} travel={travel}/>
   </> : <p class="empty">{travel ? t.noTravel : t.noPosts}<a href={`/${locale}/`}>{t.backHome}</a></p>}
  </div>

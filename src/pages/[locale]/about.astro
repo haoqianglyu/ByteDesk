@@ -17,5 +17,6 @@ const apps = showcaseItems(locale).filter(item => icons[item.slug]).map(item => 
   <h2>{zh ? '我做的 App' : 'My apps'}</h2><WorkList items={apps}/>
   <h2 id="friends">{zh ? '友情链接' : 'Friends'}</h2>
   <ul class="works"><li><div><h3><a href="https://shuaiyuan.me/" target="_blank" rel="noopener noreferrer">Shuai Yuan<span class="vh">{zh ? '（在新标签页打开）' : ' (opens in a new tab)'}</span></a></h3><p>shuaiyuan.me</p></div></li></ul>
+  <p class="credit">{zh ? '旅游页的地图轮廓来自 Natural Earth，公有领域。' : 'Map outlines on the travel page: Natural Earth, public domain.'}</p>
  </div>
 </Base>

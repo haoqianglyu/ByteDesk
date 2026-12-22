@@ -1,0 +1,39 @@
+---
+// All trips on one world map, above the list on the travel page. Drawn while building; every dot is a link. The script
+// adds zooming: without it this is the whole world.
+import { categoryHref, langTag, ui, type Locale } from '../lib/i18n';
+import { postUrl, type Post } from '../lib/content';
+import { dotLink } from '../lib/mapLayout.mjs';
+import { HEIGHT, WIDTH, landPath, mapCities, mapDots } from '../lib/tripMap.mjs';
+interface Props { locale: Locale; posts: Post[] }
+const { locale, posts } = Astro.props;
+const t = ui(locale);
+const travelled = posts.filter(post => post.data.stops.length);
+const trips = travelled.map(post => ({ key: post.data.translationKey, stops: post.data.stops }));
+const links = Object.fromEntries(travelled.map(({ data }) => [data.translationKey, { title: data.title, href: postUrl(locale, data.translationKey), lang: data.locale === locale ? undefined : langTag(data.locale) }]));
+const text = { list: categoryHref(locale, 'travel'), count: t.tripCount };
+// Names are laid out for the text column, and for a narrow phone (360px less the margins).
+// On the phone every dot gets at least 24px to tap, also where the map is only 310px wide.
+const layouts = [['broad', 640, 0], ['narrow', 320, 25]] as const;
+const more = (name: string, n: number) => t.cityCluster.replace('{name}', name).replace('{n}', String(locale === 'zh' ? n : n - 1));
+const views = layouts.map(([name, width, apart]) => ({ name, dots: mapDots(trips, width, { apart, more }).map(dot => ({ ...dot, ...dotLink(dot, links, text) })) }));
+const percent = (n: number) => `${(n * 100).toFixed(2)}%`;
+const data = JSON.stringify({ cities: mapCities(trips), trips: links, text, cluster: t.cityCluster, others: locale === 'zh' ? 0 : 1 }).replaceAll('<', '\\u003c');
+---
+{trips.length > 0 && <nav class="trip-map" aria-label={t.tripMap} data-trip-map>
+ <div class="frame" data-frame>
+  <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} aria-hidden="true"><path d={landPath()}/></svg>
+  {views.map(({ name, dots }) => <div class={name}>
+   {dots.map(dot => <a href={dot.href} class:list={[dot.side, { quiet: !dot.shown }]} data-trips={dot.trips.join(' ')} data-cities={JSON.stringify(dot.cities)} lang={dot.lang} aria-label={dot.label}
+    style={`left:${percent(dot.left)};top:${percent(dot.top)};--dot:${dot.r / 8}rem;--hit:${dot.hit / 16}rem`}><b>{dot.number}</b><span>{dot.name}</span></a>)}
+  </div>)}
+  <div class="live" data-live hidden></div>
+ </div>
+ <div class="zoom" data-zoom hidden>
+  <button type="button" data-zoom-reset hidden>{t.zoomReset}</button>
+  <button type="button" data-zoom-out aria-label={t.zoomOut} aria-disabled="true">－</button>
+  <button type="button" data-zoom-in aria-label={t.zoomIn}>＋</button>
+ </div>
+ <script is:inline type="application/json" data-map-data set:html={data}/>
+</nav>}
+<script>import '../scripts/tripMap';</script>

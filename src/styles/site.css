@@ -85,6 +85,7 @@ main{flex:1 0 auto}
 .tag-line [data-tag-empty]{display:block;margin-top:1rem}
 .rows{--gap:clamp(3.75rem,calc(32.5rem/var(--n)),10.5rem);--fs-t:clamp(1.0938rem,calc(var(--gap)/6),1.75rem);--fs-s:clamp(.8125rem,calc(var(--gap)/9.6),1.0938rem);--line:calc(var(--fs-t)*1.4286);--at:calc(var(--line)/2);position:relative}
 .rows.trips{--gap:clamp(7.5rem,calc(32.5rem/var(--n)),10.5rem)}
+.rows.trips{scroll-margin-top:3rem}
 .rows.none::before{display:none}
 .rows>li{position:relative;min-height:var(--gap);padding-bottom:1.25rem}
 .rows h2{font-size:var(--fs-t);line-height:var(--line)}
@@ -107,6 +108,38 @@ main{flex:1 0 auto}
  .rows .when{position:absolute;top:0;right:calc(100% + 5rem)}
  .rows .month .when span{margin-right:1rem}
 }
+
+/* The map on the travel page (src/lib/tripMap.mjs). Land is one path; dots and names are HTML on top, so they keep their
+   size on a phone. Two sets of dots, because fewer names fit there. */
+.list-page:has(.trip-map){padding-top:2rem}
+.trip-map{position:relative;margin-bottom:2.5rem}
+.trip-map .frame{position:relative;-webkit-user-select:none;user-select:none}
+.trip-map .frame,.trip-map .frame a{touch-action:pan-x pan-y}
+.trip-map svg{width:100%;height:auto;fill:var(--fill-2)}
+.trip-map a{position:absolute;width:var(--hit);height:var(--hit);transform:translate(-50%,-50%);display:grid;place-items:center;text-decoration:none}
+.trip-map b{display:grid;place-items:center;width:var(--dot);height:var(--dot);border-radius:50%;background:var(--text-1);box-shadow:0 0 0 2px var(--surface-reading);color:var(--surface-reading);font:600 .6875rem/1 var(--font-mono)}
+.trip-map span{position:absolute;font-size:var(--fs-foot);line-height:1.125rem;white-space:nowrap}
+.trip-map .right span{left:calc(50% + var(--dot)/2 + .3125rem)}
+.trip-map .left span{right:calc(50% + var(--dot)/2 + .3125rem)}
+.trip-map .above span{bottom:calc(50% + var(--dot)/2 + .125rem)}
+.trip-map .below span{top:calc(50% + var(--dot)/2 + .125rem)}
+.trip-map .quiet span{opacity:0;pointer-events:none}
+.trip-map a:is(.lit,:hover,:focus-visible){z-index:1}
+.trip-map .quiet:is(.lit,:hover,:focus-visible) span{opacity:1;background:var(--surface-reading)}
+/* Zoomed in: the script lays out the dots again in .live. The page still scrolls with one finger until then. */
+.trip-map .zoomed{overflow:hidden;overflow:clip;cursor:grab}
+.trip-map .zoomed.held,.trip-map .held a{cursor:grabbing}
+.trip-map .zoomed :is(.broad,.narrow){display:none}
+.trip-map .live{position:absolute;left:0;top:0;width:100%;height:100%}
+.trip-map .live .away{opacity:0;pointer-events:none}
+.trip-map .zoom{position:absolute;right:0;bottom:0;display:flex;gap:.25rem}
+.trip-map .zoom button{min-width:2.25rem;height:2.25rem;padding:0 .625rem;border:1px solid var(--hairline-strong);border-radius:var(--r-xs);background:var(--surface-reading);color:var(--text-2)}
+.trip-map .zoom button:hover{color:var(--text-1)}
+.trip-map .zoom [aria-disabled=true]{color:var(--text-3);cursor:default}
+/* Bold without a change in width. */
+.trip-map a:is(.lit,:hover,:focus-visible) span,.trips .lit h2{-webkit-text-stroke:.035em currentColor}
+@media (min-width:680px){.trip-map .narrow{display:none}}
+@media (max-width:679.98px){.trip-map .broad{display:none}.list-page:has(.trip-map){padding-top:.75rem}.trip-map{margin-bottom:1.5rem;padding-bottom:3rem}.trip-map .zoom button{min-width:2.75rem;height:2.75rem}}
 
 /* A horizontal scale the width of the text column, one equal cell per part or place. */
 .scale{display:flex;border-top:1px solid var(--scale);font-size:var(--fs-foot);line-height:1.25rem}
@@ -240,6 +273,8 @@ dialog{color:var(--text-1);font-size:var(--fs-sub)}
  .shots .photo figcaption{padding-inline:0}
  .aside{display:block;margin:0}
 }
+/* Sources */
+.credit{margin-top:3rem;font-size:var(--fs-foot);color:var(--text-2)}
 /* Inline padding widens the target without moving the text. */
 .rows h2 a{padding-block:.25rem}
 .works-page>h2 a,.article-head .prefix a,.notice a{padding-block:.75rem}
