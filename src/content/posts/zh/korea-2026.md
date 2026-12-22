@@ -25,7 +25,7 @@ minutes: 2
 
 落地当天就去打靶。墙上贴满了来过的人的靶纸。
 
-![我的靶，枪枪十环，满分。](https://img.haoqianglyu.com/travel/2026/2026-10-29-korea/01-shooting.jpg)
+![我的靶，枪枪十环，满分。](https://img.haoqianglyu.com/travel/2026/2026-10-29-korea/01-shooting.jpg#50,80)
 
 ## 尾浦
 

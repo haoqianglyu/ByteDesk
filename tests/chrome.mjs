@@ -8,13 +8,13 @@ import { extname, join } from 'node:path';
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json' };
 export const chromePath = [process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(path => path && existsSync(path));
 
-/** Serves a built site on a free port. */
-export async function serve(root) {
+/** Serves a built site on a free port; `change` may edit a page on the way. */
+export async function serve(root, change = html => html) {
  const server = createServer((request, response) => {
   let file = join(root, decodeURIComponent(new URL(request.url, 'http://x').pathname));
   if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
   if (!existsSync(file)) { response.writeHead(404).end(); return; }
-  response.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream' }).end(readFileSync(file));
+  response.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream' }).end(extname(file) === '.html' ? change(readFileSync(file, 'utf8')) : readFileSync(file));
  });
  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
  return { url: `http://127.0.0.1:${server.address().port}`, close: () => { server.closeAllConnections(); server.close(); } };

@@ -8,9 +8,8 @@ import Lightbox from '../../../components/Lightbox.astro';
 import Scale from '../../../components/Scale.astro';
 import { commentsServerURL } from '../../../lib/comments';
 import { publishedPosts, postUrl, type Post } from '../../../lib/content';
-import { routeFitsPhone, routeFitsScale, seriesTicks, splitTitle } from '../../../lib/scale';
+import { seriesTicks, splitTitle } from '../../../lib/scale';
 import { seriesNavigation, seriesPositionLabel, seriesUrl } from '../../../lib/series';
-import { plainName } from '../../../lib/stopMeta.mjs';
 import { categoryHref, isoDate, langTag, locales, otherLocale, ui, type Locale } from '../../../lib/i18n';
 export async function getStaticPaths() {
  const posts = await publishedPosts();
@@ -30,13 +29,6 @@ const { prefix, title } = splitTitle(data.title);
 const series = seriesNavigation(posts.map(p => p.data), data, key => postUrl(locale, key));
 const position = series && seriesPositionLabel(t.seriesPosition, series.position, series.total);
 const sections = headings.filter(h => h.depth === 2);
-// Places link to the section with the same name, when there is one; a place visited twice, to its second section.
-const route = data.route.map((name, i) => {
- const same = sections.filter(h => plainName(h.text) === plainName(name)), nth = data.route.slice(0, i).filter(other => other === name).length;
- const section = same[nth] ?? same[0];
- return { label: name, href: section && `#${section.slug}` };
-});
-const drawRoute = routeFitsScale(data.route), tight = !routeFitsPhone(data.route);
 ---
 <Base locale={locale} active={travel ? 'travel' : 'posts'} title={`${data.title} · ByteDesk`} description={data.description} alternateHref={postUrl(otherLocale(locale), data.translationKey)} noindex={missing}>
  <div class="col">
@@ -49,13 +41,11 @@ const drawRoute = routeFitsScale(data.route), tight = !routeFitsPhone(data.route
       const label = labelled ? String(n).padStart(2, '0') : undefined, entry = series.posts[n - 1]!;
       return { label, current, href: current ? undefined : entry.href, name: entry.title };
      })}/>}
-     {route.length > 0 && drawRoute && <Scale kind="route" label={t.route} ticks={route} tight={tight}/>}
-     {route.length > 0 && (!drawRoute || tight) && <p class:list={['route-text', { tight: drawRoute }]} aria-label={t.route}>{route.map((place, i) => <>{i > 0 && ' → '}{place.href ? <a href={place.href}>{place.label}</a> : place.label}</>)}</p>}
      <p class="lead"><Readings text={data.description}/></p>
     </header>
     {missing && <aside class="notice">{locale === 'en' ? t.missing : '这篇内容暂时没有中文译文，以下展示英文原文。'}<a href={postUrl(data.locale, data.translationKey)}>{locale === 'en' ? t.missingLink : '查看英文原文'}</a></aside>}
     <div class="prose" lang={lang} data-prose data-copy={t.copy} data-copied={t.copied} data-copy-failed={t.copyFailed}><Content/></div>
-    {sections.length > 1 && <aside class="toc"><nav aria-label={t.toc}><p>{t.toc}</p><ul lang={lang}>{sections.map(item => <li><a href={`#${item.slug}`}>{item.text}</a></li>)}</ul></nav></aside>}
+    {!travel && sections.length > 1 && <aside class="toc"><nav aria-label={t.toc}><p>{t.toc}</p><ul lang={lang}>{sections.map(item => <li><a href={`#${item.slug}`}>{item.text}</a></li>)}</ul></nav></aside>}
    </div>
    {data.tags.length > 0 && <p class="tags" aria-label={t.tags} lang={lang}>{data.tags.map(tag => <a href={`${categoryHref(locale, data.category)}?tag=${encodeURIComponent(tag)}`}>{tag}</a>)}</p>}
    {series && <nav class="pager" aria-label={t.seriesPager}>

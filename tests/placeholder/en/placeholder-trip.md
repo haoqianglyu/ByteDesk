@@ -8,7 +8,6 @@ date: "2026-10-04"
 tags: ["placeholder"]
 cover: "placeholder:1500x1000"
 coverAlt: "Placeholder cover"
-route: ["Reykjavik", "Akureyri", "Husavik", "Hofn", "Vik", "Selfoss"]
 minutes: 6
 draft: false
 ---

@@ -5,7 +5,7 @@
  --font-sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
  --font-mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
  --fs-foot:.8125rem;--fs-sub:.9375rem;--fs-read:1.0938rem;--fs-h3:1.25rem;--fs-h2:1.5rem;--fs-title:1.75rem;
- --measure:40rem;--photo-wide:52rem;--side:1.25rem;
+ --measure:40rem;--side:1.25rem;
  --tick:.75rem;--tick-long:2.25rem;
  --r-xs:.5rem;--r-sm:.75rem;
  --ease-out:cubic-bezier(.22,.61,.36,1);--dur-press:120ms;--dur-hover:220ms;

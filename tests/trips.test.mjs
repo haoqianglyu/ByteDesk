@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { HEIGHT, WIDTH, landPath, mapDots, position, tripCities } from '../src/lib/tripMap.mjs';
 import { WHOLE, centreOn, inView, maxZoom, panBy, zoomAt, zoomToward } from '../src/lib/mapView.mjs';
-import { dayLabel, stopMeta } from '../src/lib/stopMeta.mjs';
+import { markdownToHtml } from 'satteri';
+import { photos } from '../src/lib/photos.mjs';
+import { dayLabel, timeline } from '../src/lib/timeline.mjs';
 
 const stop = (city, lat, lon, name = city) => ({ name, city, lat, lon });
 const seoul = stop('首尔', 37.55, 126.98), busan = stop('釜山', 35.16, 129.17), tokyo = stop('东京', 35.68, 139.69), la = stop('洛杉矶', 34.05, -118.24);
@@ -73,20 +75,29 @@ test('cities come apart as the map grows, each in its own place', () => {
  assert.doesNotMatch(fine, /NaN|undefined|e-/);
 });
 
-test('each stop puts its city and date under the heading of the same name', () => {
- const heading = value => ({ type: 'element', tagName: 'h2', children: [{ type: 'text', value }] });
- const run = (stops, headings) => {
-  const added = [];
-  stopMeta()({ fileURL: new URL('file:///posts/zh/a.md') }).before({ children: headings }, { data: { astro: { frontmatter: { stops } } }, insertAfter: (node, extra) => added.push([node.children[0].value, extra.children[0].value]) });
-  return added;
- };
- assert.deepEqual(run([{ name: '甲', city: '乙', date: '2026-10-29' }], [heading('甲'), heading('别的')]), [['甲', '乙 · 10 月 29 日']]);
- assert.deepEqual(run([{ name: "Fisherman's Wharf", date: '2026-10-29' }], [heading('Fisherman’s Wharf')]), [['Fisherman’s Wharf', '10 月 29 日']]);
+const page = (md, stops, category = 'travel') => markdownToHtml(md, { hastPlugins: [photos({ manifest: { publicBaseUrl: 'https://img.test', objects: [] }, placeholders: true }), timeline()], data: { astro: { frontmatter: { category, stops } } }, fileURL: new URL('file:///posts/zh/a.md') }).html.replace(/>\s+</g, '><');
+
+test('each section of a trip is a cell with its name, city and date', () => {
+ const meta = (md, stops) => [...page(md, stops).matchAll(/<h2[^>]*>([^<]*)<\/h2><p class="stop-meta">([^<]*)</g)].map(m => [m[1], m[2]]);
+ assert.deepEqual(meta('## 甲\n\n## 别的', [{ name: '甲', city: '乙', date: '2026-10-29' }]), [['甲', '乙 · 10 月 29 日']]);
+ assert.deepEqual(meta("## Fisherman's Wharf", [{ name: "Fisherman's Wharf", date: '2026-10-29' }]).map(m => m[1]), ['10 月 29 日']);
  const twice = [{ name: '甲', city: '乙', date: '2026-10-20' }, { name: '甲', city: '乙', date: '2026-10-22' }];
- assert.deepEqual(run(twice, [heading('甲')]), [['甲', '乙 · 10 月 20 日、10 月 22 日']]);
- assert.deepEqual(run(twice, [heading('甲'), heading('甲')]), [['甲', '乙 · 10 月 20 日'], ['甲', '乙 · 10 月 22 日']]);
- assert.throws(() => run([{ name: '甲', date: '2026-10-29' }], [heading('乙')]), /needs one/);
+ assert.deepEqual(meta('## 甲', twice), [['甲', '乙 · 10 月 20 日、10 月 22 日']]);
+ assert.deepEqual(meta('## 甲\n\n## 甲', twice), [['甲', '乙 · 10 月 20 日'], ['甲', '乙 · 10 月 22 日']]);
+ assert.throws(() => page('## 乙', [{ name: '甲', date: '2026-10-29' }]), /needs one/);
  assert.equal(dayLabel(new Date('2026-11-01'), true), 'Nov 1');
+});
+
+test('a cell holds the words, then every photo in order; the first place of a day is marked', () => {
+ const p = n => `![图 ${n}](placeholder:900x120${n})`;
+ const out = page(`开头\n\n## 甲\n\n文字 [链接](https://a.b)\n\n${p(1)}\n${p(2)}\n\n${p(3)}\n\n结尾\n\n## 乙\n\n只有文字\n\n## 丙\n\n${p(4)}`, [{ name: '甲', date: '2026-01-01' }, { name: '乙', date: '2026-01-01' }, { name: '丙', date: '2026-01-02' }]);
+ assert.match(out, /^\s*<p>开头<\/p>\s*<section class="stop day with-photos">/);
+ assert.deepEqual([...out.matchAll(/<section class="([^"]*)"/g)].map(m => m[1]), ['stop day with-photos', 'stop', 'stop day with-photos']);
+ assert.match(out, /<div class="stop-text"><p>文字 <a href="https:\/\/a\.b">链接<\/a><\/p><p>结尾<\/p><\/div><div class="stop-photos"><figure/);
+ assert.deepEqual([...out.matchAll(/<figcaption>([^<]*)</g)].map(m => m[1]), ['图 1', '图 2', '图 3', '图 4']);
+ assert.equal((out.match(/loading="lazy"/g) || []).length, 4);
+ assert.doesNotMatch(out, /photo-pair/);
+ assert.doesNotMatch(page(`## 甲\n\n${p(1)}`, undefined, 'daily'), /section/, 'other posts stay as they are');
 });
 
 test('the travel page shows the map with working links before any script runs', () => {

@@ -8,7 +8,6 @@ date: "2026-10-04"
 tags: ["占位"]
 cover: "placeholder:1500x1000"
 coverAlt: "占位封面"
-route: ["甲镇", "乙湖", "丙山", "丁村", "戊港"]
 minutes: 6
 draft: false
 ---

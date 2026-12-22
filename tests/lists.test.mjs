@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { splitReadings } from '../src/lib/readings.ts';
-import { monthStarts, routeFitsPhone, routeFitsScale, seriesTicks, splitTitle } from '../src/lib/scale.ts';
+import { monthStarts, seriesTicks, splitTitle } from '../src/lib/scale.ts';
 import { plainText, search } from '../src/lib/search.ts';
 
 const readings = text => splitReadings(text, true).filter(p => p.reading).map(p => p.text);
@@ -19,20 +19,6 @@ test('series scale labels every part up to twelve, then only first, current and 
  assert.deepEqual(seriesTicks(13, 5).filter(t => t.labelled).map(t => t.n), [1, 5, 13]);
  assert.deepEqual(seriesTicks(20, 2).filter(t => t.labelled).map(t => t.n), [2, 20], 'neighbouring numbers would touch');
  assert.deepEqual(seriesTicks(3, 2).map(t => t.current), [false, true, false]);
-});
-
-test('a route falls back to text for more than six places or a long name', () => {
- assert.equal(routeFitsScale(['甲', '乙', '丙', '丁', '戊', '己']), true);
- assert.equal(routeFitsScale(['甲', '乙', '丙', '丁', '戊', '己', '庚']), false);
- assert.equal(routeFitsScale(['五个字地名', '乙']), true);
- assert.equal(routeFitsScale(['六个字的地名', '乙']), false);
- assert.equal(routeFitsScale(['Reykjavik1', 'B']), true);
- assert.equal(routeFitsScale(['Reykjavik12', 'B']), false);
-});
-
-test('a route that is too tight for a phone is marked', () => {
- assert.equal(routeFitsPhone(['甲镇', '乙湖', '丙山', '丁村', '戊港']), true);
- assert.equal(routeFitsPhone(Array(6).fill('五个字地名')), false);
 });
 
 test('the long tick marks the first entry of each month', () => {

@@ -22,6 +22,11 @@ const decode = s => s.replaceAll('&amp;', '&').replaceAll('&#39;', "'").replaceA
 const markup = html => (html.match(/<[a-z][^>]*>/gi) ?? []).join('\n');
 const inLocale = locale => posts.filter(p => p.locale === locale);
 
+test('trips never spell out a route with arrows', () => {
+ const pages = [...posts.filter(post => post.category === 'travel').map(post => `${post.locale}/posts/${post.key}/index.html`), ...locales.map(locale => `${locale}/category/travel/index.html`)];
+ for (const file of pages) assert.ok(!read(file).includes('→'), file);
+});
+
 test('every page has the plain text header, one main landmark and one h1', () => {
  for (const file of pages.filter(file => file !== join(root, 'index.html'))) {
   const html = readFileSync(file, 'utf8');
@@ -110,7 +115,7 @@ test('article text, headings, date and contents are in the HTML before any scrip
   assert.ok(html.includes(`<time datetime="${post.date}"`), post.key);
   const prose = html.slice(html.indexOf('data-prose'), html.indexOf('class="article-comments"'));
   if (post.body.trim()) assert.match(prose.slice(prose.indexOf('>') + 1), /^\s*<(?!\/div)/, `${post.key}: the text was rendered`);
-  assert.equal(html.includes('<aside class="toc">'), (prose.match(/<h2\b/g) || []).length > 1, `${post.key}: contents from two sections on`);
+  assert.equal(html.includes('<aside class="toc">'), post.category !== 'travel' && (prose.match(/<h2\b/g) || []).length > 1, `${post.key}: contents from two sections on, except on the timeline of a trip`);
   assert.ok(html.includes('class="article-comments"'), 'comments');
   // The comment thread is bound to this key; see ArticleComments.vue.
   assert.ok(decode(html).includes(`"translationKey":[0,"${post.key}"]`));

@@ -1,17 +1,19 @@
-// Enlarged photos. Every photo on the page opens here, in page order.
+// Enlarged photos. Every photo on the page opens here, in page order; in a travel post, those of one place at a time.
 const dialog = document.querySelector<HTMLDialogElement>('[data-lightbox]')!;
 const part = <T extends HTMLElement>(name: string) => dialog.querySelector<T>(`[data-${name}]`)!;
 const stage = part('stage'), count = part('count'), caption = part('caption'), original = part<HTMLAnchorElement>('original');
 const previous = part<HTMLButtonElement>('prev'), next = part<HTMLButtonElement>('next');
-const thumbs = [...document.querySelectorAll<HTMLImageElement>('.photo img, .prose img')].filter(image => !image.closest('a'));
+const all = [...document.querySelectorAll<HTMLImageElement>('.photo img, .prose img')].filter(image => !image.closest('a'));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const DURATION = 220, EASE = 'cubic-bezier(.22,.61,.36,1)';
-let index = 0;
+let thumbs = all, index = 0;
 let image: HTMLImageElement;
 let closing = false;
 
-const captionOf = (thumb: HTMLImageElement) => thumb.closest('figure')?.querySelector('figcaption')?.textContent ?? '';
-const naturalSize = (thumb: HTMLImageElement) => ({ width: thumb.naturalWidth || thumb.width || 3, height: thumb.naturalHeight || thumb.height || 2 });
+// In a travel post the words about the place come first: the page itself only shows its name and photos.
+const captionOf = (thumb: HTMLImageElement) => [...(thumb.closest('.stop')?.querySelectorAll('.stop-text>*') ?? []), thumb.closest('figure')?.querySelector('figcaption')]
+ .map(part => part?.textContent?.trim()).filter(Boolean).join('\n');
+const naturalSize = (thumb: HTMLImageElement) => ({ width: thumb.naturalWidth || Number(thumb.getAttribute('width')) || 3, height: thumb.naturalHeight || Number(thumb.getAttribute('height')) || 2 });
 
 /** Largest size that shows the whole photo inside the stage. */
 function fit() {
@@ -39,8 +41,11 @@ function fromThumb() {
  if (reduced.matches || !from.width || from.bottom < 0 || from.top > innerHeight) return undefined;
  return `translate(${from.left + from.width / 2 - to.left - to.width / 2}px,${from.top + from.height / 2 - to.top - to.height / 2}px) scale(${from.width / to.width})`;
 }
-function open(i: number) {
+function open(thumb: HTMLImageElement) {
  if (dialog.open) return;
+ const place = thumb.closest('.stop');
+ thumbs = place ? all.filter(other => place.contains(other)) : all;
+ const i = thumbs.indexOf(thumb);
  dialog.showModal(); document.documentElement.classList.add('locked');
  show(i);
  image.animate([{ transform: fromThumb() ?? 'none', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: DURATION, easing: EASE });
@@ -65,12 +70,12 @@ function step(by: number) {
  return true;
 }
 
-thumbs.forEach((thumb, i) => {
+for (const thumb of all) {
  thumb.tabIndex = 0; thumb.setAttribute('role', 'button'); thumb.setAttribute('aria-haspopup', 'dialog');
  thumb.setAttribute('aria-label', `${thumb.alt} · ${dialog.getAttribute('aria-label')}`);
- thumb.addEventListener('click', () => open(i));
- thumb.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(i); } });
-});
+ thumb.addEventListener('click', () => open(thumb));
+ thumb.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(thumb); } });
+}
 dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });
 dialog.addEventListener('close', () => {
  closing = false; dialog.classList.remove('closing'); document.documentElement.classList.remove('locked');
