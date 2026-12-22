@@ -16,9 +16,9 @@ const xiaobu = seriesById('xiaobu');
 test('things being made come from their files, latest first, and a mistake names the file', () => {
  assert.deepEqual(seriesDefinitions.map(series => series.id).sort(), readdirSync('src/content/making').map(name => name.replace('.json', '')).sort());
  assert.equal(xiaobu.name.zh, '小布同学'); assert.equal(xiaobu.title.en, 'Xiaobu Build Diary');
- const four = readMaking(['src/content/making', 'tests/placeholder/making'], makingSchema);
- assert.equal(four.length, 4);
- assert.deepEqual(four.map(thing => thing.started), four.map(thing => thing.started).sort().reverse());
+ const all = readMaking(['src/content/making', 'tests/placeholder/making'], makingSchema);
+ assert.equal(all.length, seriesDefinitions.length + 3);
+ assert.deepEqual(all.map(thing => thing.started), all.map(thing => thing.started).sort().reverse());
  const dir = mkdtempSync(join(tmpdir(), 'making-')), good = readFileSync('src/content/making/xiaobu.json', 'utf8');
  for (const [name, content, message] of [['a.json', '{', /a\.json/], ['a.json', good.replace('2026-12"', '2026-13"'), /a\.json: started/], ['a.json', good.replace(', "en": "Xiaobu" }', ' }'), /a\.json: name\.en/], ['A b.json', good, /file name/]]) {
   writeFileSync(join(dir, name), content);
