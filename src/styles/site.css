@@ -56,8 +56,15 @@ main:focus{outline:0}
 .head a,.head button{display:inline-flex;align-items:center;height:2.75rem;color:var(--text-2)}
 .head .site,.head [aria-current]{color:var(--text-1);font-weight:600}
 .nav{display:flex;gap:1.5rem}
+/* English names are longer: the row still ends at the edge of the column. */
+.nav:lang(en){gap:1.125rem}
 .controls{display:flex;gap:1.125rem}
-.controls kbd{margin-left:.375rem;font:inherit;color:var(--text-3)}
+/* Looks like a field, opens the search panel. */
+.head .find{position:relative;gap:.5rem;width:8.5rem;height:2rem;margin-block:.375rem;padding:0 .625rem;border:1px solid var(--hairline-strong);border-radius:var(--r-xs);color:var(--text-3)}
+.find::after{content:"";position:absolute;inset:-.4375rem 0}
+.find svg{flex:none;color:var(--text-2)}
+.find kbd{margin-left:auto;font:inherit;font-size:var(--fs-foot)}
+@media (hover:hover){.head .find:hover{background:var(--fill-1);color:var(--text-2)}}
 .controls .lang{white-space:pre}
 .controls .on{color:var(--text-1)}
 .controls .theme{width:2rem;margin-left:-1rem;justify-content:flex-end}
@@ -204,14 +211,15 @@ dialog{color:var(--text-1);font-size:var(--fs-sub)}
 @media (max-width:760px){
  body{min-height:100svh}
  .head{display:grid;grid-template-columns:1fr auto;gap:0;height:auto}
- .nav{grid-column:1/-1;grid-row:2;justify-content:space-between;gap:.5rem}
+ .nav,.nav:lang(en){grid-column:1/-1;grid-row:2;justify-content:space-between;gap:.5rem}
  .nav a,.controls>*{min-width:2.75rem}
  .controls{gap:.5rem}
- .controls button:first-child,.controls .lang{justify-content:center}
+ .controls .lang{justify-content:center}
+ .head .find{width:2.75rem;height:2.75rem;margin:0;padding:0;border:0;justify-content:center;color:var(--text-2);outline-offset:-3px}
+ .find span,.find kbd{display:none}
  .nav a:not(:first-child):not(:last-child){justify-content:center}
  .nav a:last-child,.controls .theme{justify-content:flex-end}
  .controls .theme{width:auto;margin:0}
- .controls kbd{display:none}
  .foot{padding-block:1.5rem 1rem}
  .list-page{padding-top:1.5rem}
  .list-page:has(.filter){padding-top:.25rem}

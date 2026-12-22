@@ -51,7 +51,7 @@ const nav = [
    <a class="site" href={`/${locale}/`}>{t.brand}</a>
    <nav class="nav" aria-label={t.navigation}>{nav.map(item => <a href={item.href} aria-current={active === item.id ? (Astro.url.pathname === item.href ? 'page' : 'true') : undefined}>{t[item.id]}</a>)}</nav>
    <div class="controls">
-    <button type="button" data-search-open aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K">{t.search}<kbd aria-hidden="true">⌘K</kbd></button>
+    <button type="button" class="find" data-search-open aria-label={t.search} aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="m10.6 10.6 3.9 3.9"/></svg><span>{t.search}</span><kbd aria-hidden="true">⌘K</kbd></button>
     <a class="lang" href={alternateHref} hreflang={langTag(otherLocale(locale))} aria-label={t.language}><span class:list={{ on: locale === 'en' }}>EN</span> / <span class:list={{ on: locale === 'zh' }}>中</span></a>
     <button type="button" class="theme" data-theme-toggle aria-label={t.theme}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>
    </div>
