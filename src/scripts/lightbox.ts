@@ -48,12 +48,14 @@ function fromThumb() {
  if (reduced.matches || !from.width || from.bottom < 0 || from.top > innerHeight) return undefined;
  return `translate(${from.left + from.width / 2 - to.left - to.width / 2}px,${from.top + from.height / 2 - to.top - to.height / 2}px) scale(${from.width / to.width})`;
 }
-function open(thumb: HTMLImageElement) {
+function open(thumb: HTMLImageElement, keyboard = false) {
  if (dialog.open) return;
  const place = thumb.closest('.stop');
  thumbs = all.filter(other => other.closest('.stop') === place);
  const i = thumbs.indexOf(thumb);
- dialog.showModal(); document.documentElement.classList.add('locked');
+ // The browser gives the first button the focus and its ring; after a click or tap nobody asked for one.
+ dialog.showModal(); if (!keyboard) dialog.focus();
+ document.documentElement.classList.add('locked');
  show(i);
  image.animate([{ transform: fromThumb() ?? 'none', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: DURATION, easing: EASE });
 }
@@ -83,7 +85,7 @@ for (const thumb of all) {
  // Moving the focus would hide the words of a place that were shown for a link in them, and move the photo away from the click.
  thumb.addEventListener('mousedown', event => event.preventDefault());
  thumb.addEventListener('click', () => open(thumb));
- thumb.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(thumb); } });
+ thumb.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(thumb, true); } });
 }
 dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });
 dialog.addEventListener('close', () => {

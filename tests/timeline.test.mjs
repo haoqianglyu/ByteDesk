@@ -49,6 +49,22 @@ describe('the timeline of a trip', { skip }, () => {
   assert.ok(await page.evaluate(`document.querySelector('[data-count]').hidden`), 'a photo before the first place stays by itself');
  });
 
+ test('the focus ring shows after the keyboard opened a photo, not after a click', async () => {
+  const page = await open({ width: 1350, height: 700 });
+  const focused = `(() => { const e = document.activeElement; return [e.matches('[data-close]'), getComputedStyle(e).outlineStyle]; })()`;
+  await page.evaluate(`document.querySelector('.stop img').scrollIntoView({ block: 'center' })`);
+  await page.click(...await page.evaluate(`(() => { const r = document.querySelector('.stop img').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`));
+  await page.until(`document.querySelector('[data-lightbox]').open`);
+  assert.deepEqual(await page.evaluate(focused), [false, 'none']);
+  await page.key('Tab', 'Tab');
+  assert.deepEqual(await page.evaluate(focused), [true, 'solid']);
+  await page.evaluate(`document.querySelector('[data-close]').click()`);
+  await page.until(`!document.querySelector('[data-lightbox]').open`);
+  await page.key('Enter', 'Enter');
+  await page.until(`document.querySelector('[data-lightbox]').open`);
+  assert.deepEqual(await page.evaluate(focused), [true, 'solid']);
+ });
+
  test('a swipe turns to the next photo on a phone', async () => {
   const page = await open({ width: 390, height: 844, touch: true });
   await page.evaluate(`document.querySelectorAll('.stop img')[5].click()`);

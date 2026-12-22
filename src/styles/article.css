@@ -143,11 +143,14 @@
 .lightbox::backdrop{background:rgba(0,0,0,.96);animation:fade var(--dur-hover) ease-out}
 .lightbox.closing::backdrop{opacity:0;transition:opacity var(--dur-hover) ease-out}
 .lightbox.closing :is(.lightbox-top,.lightbox-foot){visibility:hidden}
+.lightbox:focus{outline:0}
 .lightbox :focus-visible{outline-color:#fff;outline-offset:-2px}
 .lightbox-top,.lightbox-foot{flex:none;display:flex;justify-content:space-between;align-items:center;gap:1.5rem;min-height:2.75rem;padding:0 1.5rem}
 .lightbox-top{padding-top:env(safe-area-inset-top)}
 .lightbox-foot{align-items:flex-start;padding-block:.25rem calc(.25rem + env(safe-area-inset-bottom))}
 .lightbox button,.lightbox a{display:inline-flex;align-items:center;height:2.75rem;color:rgba(255,255,255,.78);white-space:nowrap}
+/* 44px to tap, the cross itself in line with the text. */
+.lightbox [data-close]{width:2.75rem;margin-left:-.875rem;justify-content:center}
 .lightbox button:disabled{color:rgba(255,255,255,.4)}
 .lightbox-count{font:var(--fs-foot) var(--font-mono);font-variant-numeric:tabular-nums}
 .lightbox-foot p{white-space:pre-line;padding:.625rem 0;line-height:1.5rem;max-height:7rem;overflow-y:auto}
