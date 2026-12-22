@@ -24,11 +24,11 @@ test('series definitions are complete and bilingual', () => {
  assert.equal(xiaobu.category, 'make');
  assert.equal(xiaobu.title.zh, '小布同学造机日记');
  assert.equal(xiaobu.title.en, 'Xiaobu Build Diary');
- assert.deepEqual(xiaobu.chapters.map(c => c.id), ['origin', 'plan', 'print', 'next']);
+ assert.deepEqual(xiaobu.chapters.map(c => c.id), ['origin', 'print', 'next']);
 });
 
 test('series navigation orders posts by seriesOrder and links previous and next', () => {
- const posts = [post('c', 3, { seriesChapter: 'print' }), post('a', 1), post('b', 2, { seriesChapter: 'plan' })];
+ const posts = [post('c', 3, { seriesChapter: 'print' }), post('a', 1), post('b', 2, { seriesChapter: 'print' })];
  const middle = seriesNavigation(posts, posts[2], 'zh', href);
  assert.equal(middle.series.id, 'xiaobu');
  assert.equal(middle.position, 2);
@@ -60,24 +60,24 @@ test('series navigation only counts published posts in the same language and ser
 test('series outline groups posts by chapter, keeps placeholders unlinked and collects unknown chapters', () => {
  const posts = [post('a', 1), post('b', 2, { seriesChapter: 'print' }), post('c', 3, { seriesChapter: undefined })];
  const outline = seriesOutline(xiaobu, posts, 'zh', href, 'b');
- assert.deepEqual(outline.groups.map(g => g.id), ['origin', 'plan', 'print', 'next', 'other']);
+ assert.deepEqual(outline.groups.map(g => g.id), ['origin', 'print', 'next', 'other']);
  const postsIn = group => group.entries.filter(e => e.kind === 'post');
  assert.deepEqual(postsIn(outline.groups[0]).map(e => e.key), ['a']);
- assert.equal(postsIn(outline.groups[1]).length, 0);
- assert.equal(postsIn(outline.groups[2])[0].current, true);
- assert.equal(postsIn(outline.groups[2])[0].position, 2);
+ assert.equal(postsIn(outline.groups[1])[0].current, true);
+ assert.equal(postsIn(outline.groups[1])[0].position, 2);
+ assert.equal(postsIn(outline.groups[2]).length, 0);
  // Ordered placeholders sit among the posts by seriesOrder and disappear once that order is published.
  const origin = outline.groups[0].entries;
  assert.equal(origin[0].key, 'a', 'published post 1 comes before planned post 3');
  assert.ok(origin.slice(1).every(e => e.kind === 'placeholder'));
  const planned = xiaobu.placeholders.filter(p => p.chapter === 'origin');
  assert.deepEqual(origin.slice(1).map(e => e.title), planned.filter(p => ![2, 3].includes(p.order)).map(p => p.title.zh), 'orders 2 and 3 are published (posts b, c), so their placeholders are hidden');
- const upcoming = outline.groups[3].entries;
- const nextPlanned = xiaobu.placeholders.filter(p => p.chapter === 'next');
+ const upcoming = outline.groups[2].entries;
+ const nextPlanned = xiaobu.placeholders.filter(p => p.chapter === 'next' && ![2, 3].includes(p.order));
  assert.ok(upcoming.every(e => e.kind === 'placeholder'));
  assert.deepEqual(upcoming.map(e => e.title), nextPlanned.map(p => p.title.zh), 'no next-chapter post is published in this fixture, so every planned title is listed');
  assert.ok(upcoming.every(e => !('href' in e)), 'placeholders are not links');
- assert.deepEqual(outline.groups[4].entries.map(e => e.key), ['c']);
+ assert.deepEqual(outline.groups[3].entries.map(e => e.key), ['c']);
  assert.deepEqual(seriesOutline(xiaobu, posts, 'en', key => `/en/posts/${key}/`).posts, [], 'English outline has no Chinese posts');
 });
 
@@ -85,8 +85,8 @@ test('planned length, progress and the fallback language', () => {
  assert.equal(seriesPlannedCount(xiaobu), Math.max(...xiaobu.placeholders.map(p => p.order ?? 0)), 'only numbered slots count');
  assert.equal(seriesPlannedCount(xiaobu, [99]), 99, 'a published order past the plan extends it');
  const { planned, cells } = seriesProgress(xiaobu, [1, 2, 4]);
- assert.equal(planned, seriesPlannedCount(xiaobu));
- assert.deepEqual(cells.slice(0, 5), ['on', 'on', undefined, 'now', undefined], 'cells follow the published orders, not the post count');
+ assert.equal(planned, Math.max(4, seriesPlannedCount(xiaobu)));
+ assert.deepEqual(cells.slice(0, 4), ['on', 'on', undefined, 'now'], 'cells follow the published orders, not the post count');
  const zhOnly = [post('a', 1)];
  assert.equal(seriesSourceLocale(zhOnly, 'xiaobu', 'en'), 'zh');
  assert.equal(seriesSourceLocale([...zhOnly, post('a', 1, { locale: 'en' })], 'xiaobu', 'en'), 'en');
