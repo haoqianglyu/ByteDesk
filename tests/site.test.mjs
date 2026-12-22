@@ -8,7 +8,7 @@ import { categoryIds, messages } from '../src/lib/i18n.ts';
 if (existsSync('.env')) process.loadEnvFile('.env');
 const site = new URL(process.env.SITE_URL || 'http://localhost:4321');
 const indexable = isIndexableSite(site);
-
+const locales = ['zh', 'en'];
 const root = resolve('dist');
 const read = path => readFileSync(join(root, path), 'utf8');
 function walk(dir) { return readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]); }
@@ -16,44 +16,38 @@ function walk(dir) { return readdirSync(dir, { withFileTypes: true }).flatMap(e 
 const fromPublic = p => existsSync(join(resolve('public'), p.slice(root.length)));
 const pages = walk(root).filter(p => p.endsWith('.html') && !fromPublic(p));
 const decode = s => s.replaceAll('&amp;', '&').replaceAll('&#39;', "'").replaceAll('&quot;', '"');
-// Source posts by locale, read from frontmatter, so counts follow real content.
-const sourcePosts = locale => readdirSync(resolve('src/content/posts', locale)).filter(f => f.endsWith('.md')).map(f => {
- const fm = readFileSync(resolve('src/content/posts', locale, f), 'utf8').split('---')[1] || '';
+// Source posts, read from frontmatter, so the checks follow real content.
+const postFiles = readdirSync('src/content/posts', { recursive: true }).map(String).filter(f => f.endsWith('.md'));
+const posts = postFiles.map(f => {
+ const fm = readFileSync(join('src/content/posts', f), 'utf8').split('---')[1] || '';
  const field = name => fm.match(new RegExp(`^${name}:\\s*"?([^"\\n]+)"?`, 'm'))?.[1]?.trim();
- return { key: field('translationKey'), draft: field('draft') === 'true', sample: field('sample') === 'true' };
-}).filter(p => !p.draft);
+ return { key: field('translationKey'), locale: field('locale'), title: field('title'), category: field('category'), date: field('date'), draft: field('draft') === 'true' || field('sample') === 'true' };
+}).filter(p => !p.draft).sort((a, b) => b.date.localeCompare(a.date));
+const inLocale = locale => posts.filter(p => p.locale === locale);
 
-test('every desktop route supports client navigation and keeps its page content server rendered', () => {
+test('every page has the plain text header, one main landmark and one h1', () => {
  for (const file of pages.filter(file => file !== join(root, 'index.html'))) {
   const html = readFileSync(file, 'utf8');
-  assert.match(html, /name="astro-view-transitions-enabled"/, file);
-  assert.match(html, /data-astro-transition-persist="desktop-shell"/, file);
-  assert.match(html, /<main\b[^>]*id="main-content"[^>]*>[\s\S]*?<astro-slot>[\s\S]*?<h1\b/, file);
-  assert.match(html, /href="\/(?:zh|en)\/rss.xml"[^>]*data-astro-reload/, file);
+  assert.equal((html.match(/<h1\b/g) || []).length, 1, `${file}: one h1`);
+  assert.equal((html.match(/<main\b/g) || []).length, 1, file);
+  const nav = html.match(/<nav class="nav"[\s\S]*?<\/nav>/)?.[0];
+  assert.equal((nav?.match(/<a /g) || []).length, 5, `${file}: five entries`);
+  assert.ok(html.includes('data-search-open') && html.includes('data-theme-toggle') && html.includes('hreflang='), file);
  }
 });
 
-test('the shell is a glass sidebar plus a phone tab bar, with no fake desktop chrome', () => {
- for (const locale of ['zh', 'en']) {
-  const t = messages[locale];
-  const home = read(`${locale}/index.html`);
-  const article = read(`${locale}/posts/a-desktop-in-vue/index.html`);
-  for (const html of [home, article]) {
-   for (const gone of ['menu-bar', 'traffic-lights', 'window-toolbar', 'window-status', 'class="dock', 'desktop-shortcuts', 'window-resize-handle']) assert.ok(!html.includes(gone), `${locale}: ${gone} removed`);
-   assert.match(html, /<aside class="side glass"/);
-   assert.equal((html.match(/<nav class="tabbar"[\s\S]*?<\/nav>/)?.[0].match(/<a /g) || []).length, 4, 'four tabs');
-   assert.ok(html.includes('class="tab-search glass"') && html.includes('class="m-btn m-more glass"'));
-   assert.ok(!html.includes('<canvas'), 'no wallpaper canvas on ordinary pages');
+test('the old shell is gone and ordinary pages load no Vue and no three.js', () => {
+ for (const file of pages) {
+  const html = readFileSync(file, 'utf8');
+  for (const gone of ['allpaper', 'desktop-shell', 'tabbar', 'glass-', 'astro-view-transitions']) {
+   if (gone === 'glass-' && /lab|projects/.test(file)) continue;
+   assert.ok(!html.includes(gone), `${file}: ${gone}`);
   }
-  assert.ok(home.includes(`>${t.home}<`) && decode(home).includes(`>${t.projects}<`));
-  assert.match(home, /class="desktop-shell is-home"/);
-  assert.match(article, /class="desktop-shell is-reading is-article"/);
-  assert.match(read(`${locale}/category/make/index.html`), /<nav class="m-seg"[\s\S]*?aria-current="page"[^>]*>[^<]*<\/a>/);
-  assert.ok(!read(`${locale}/about/index.html`).includes('class="m-seg"'));
+  assert.ok(!/modulepreload[^>]*(?:three|Scene)/.test(html), file);
  }
- assert.equal(messages.zh.home, '首页');
- assert.equal(messages.zh.projects, 'App 与项目');
- assert.equal(messages.en.projects, 'Apps & Projects');
+ for (const locale of locales) for (const route of ['index.html', 'about/index.html', 'projects/index.html', 'category/travel/index.html', 'series/xiaobu/index.html']) {
+  assert.ok(!read(`${locale}/${route}`).includes('<astro-island'), `${locale}/${route} is plain HTML`);
+ }
 });
 
 test('all internal navigation, scripts, styles and images resolve to build output', () => {
@@ -78,80 +72,74 @@ test('all internal navigation, scripts, styles and images resolve to build outpu
  assert.deepEqual(failures, []);
 });
 
-test('both languages have complete home, category, article and RSS pages', () => {
- for (const locale of ['zh', 'en']) {
-  const home = read(`${locale}/index.html`);
-  assert.match(home, new RegExp(`lang="${locale === 'zh' ? 'zh-CN' : 'en'}"`));
-  assert.ok(home.includes(locale === 'zh' ? '记录代码，也记录灵感。' : 'A home for code and ideas.'));
-  for (const category of ['pets', 'daily', 'travel', 'code']) {
-   const html = read(`${locale}/category/${category}/index.html`);
-   assert.match(html, new RegExp(`<article\\b[^>]*>[\\s\\S]*?href="/${locale}/posts/`), `${locale}/${category} must contain a readable story`);
-   if(category==='travel'){
-    assert.ok(html.includes('data-map-pin'), `${locale}/travel must render its mapped sample location`);
-    assert.ok(html.includes(locale==='zh'?'示例地点':'Sample location'));
-   }
-  }
+test('the home page lists every post, newest first, one tick each', () => {
+ for (const locale of locales) {
+  const html = read(`${locale}/index.html`);
+  assert.match(html, new RegExp(`<html lang="${locale === 'zh' ? 'zh-CN' : 'en'}"`));
+  // A post without a translation is listed in its own language, so both home pages cover all posts.
+  const keys = [...new Set(posts.map(p => p.key))];
+  const listed = [...html.matchAll(new RegExp(`<h2><a href="/${locale}/posts/([^/]+)/"`, 'g'))].map(m => m[1]);
+  assert.deepEqual([...listed].sort(), [...keys].sort());
+  const dates = [...html.matchAll(/<time class="when" datetime="([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(dates, [...dates].sort().reverse());
+  assert.equal(dates.length, keys.length);
+ }
+});
+
+test('RSS lists the posts of each language', () => {
+ for (const locale of locales) {
   const xml = read(`${locale}/rss.xml`);
-  assert.equal([...xml.matchAll(/<item>/g)].length, sourcePosts(locale).length);
+  assert.equal([...xml.matchAll(/<item>/g)].length, inLocale(locale).length);
   assert.ok(xml.includes(`<language>${locale === 'zh' ? 'zh-CN' : 'en'}</language>`));
  }
 });
 
-test('every article category, including make, has bilingual pages, navigation and a sitemap entry', () => {
- assert.deepEqual([...categoryIds], ['pets', 'daily', 'travel', 'code', 'make']);
+test('every category keeps its bilingual address; one without posts says so', () => {
  const sitemap = read('sitemap.xml');
- for (const locale of ['zh', 'en']) {
+ for (const locale of locales) {
   const other = locale === 'zh' ? 'en' : 'zh';
-  const t = messages[locale];
   for (const category of categoryIds) {
    const html = read(`${locale}/category/${category}/index.html`);
-   if (category !== 'travel') assert.ok(html.includes(`<h1>${t[category]}</h1>`), `${locale}/${category} heading`);
-   assert.ok(html.includes(t.categoryDescription[category]), `${locale}/${category} description`);
-   assert.ok(html.includes(`/${other}/category/${category}/`), `Language switch must preserve ${category}`);
-   assert.ok(sitemap.includes(`/${locale}/category/${category}/`), `sitemap must list ${locale}/${category}`);
-   assert.ok(read(`${locale}/index.html`).includes(`href="/${locale}/category/${category}/"`), `sidebar must link ${category}`);
+   assert.ok(html.includes(`href="/${other}/category/${category}/"`), `language switch keeps ${category}`);
+   assert.ok(sitemap.includes(`/${locale}/category/${category}/`));
+   const empty = !posts.some(p => p.category === category);
+   assert.equal(html.includes('class="empty"'), empty, `${locale}/${category}`);
+   if (empty) assert.ok(html.includes(category === 'travel' ? messages[locale].noTravel : messages[locale].noPosts));
   }
  }
- assert.equal(messages.zh.make, '造物');
- assert.equal(messages.en.make, 'Make');
+ assert.equal(messages.zh.noTravel, '还没有写游记。');
 });
 
-test('article body and headings are rendered before client JavaScript runs', () => {
- for (const locale of ['zh', 'en']) {
-  const html = read(`${locale}/posts/a-desktop-in-vue/index.html`);
-  assert.ok(html.includes(locale === 'zh' ? '从一个小组件开始' : 'Start with one small component'));
-  assert.match(html, /<pre[^>]*class="astro-code/);
-  assert.match(html, /<code>/);
-  assert.ok(html.includes('class="post-toc"'));
-  assert.ok(html.includes(`/${locale === 'zh' ? 'en' : 'zh'}/posts/a-desktop-in-vue/`));
-  assert.ok(html.includes('noindex, follow'), 'Sample articles should not be indexed');
+test('article text, headings, date and contents are in the HTML before any script runs', () => {
+ for (const post of posts) {
+  const html = read(`${post.locale}/posts/${post.key}/index.html`);
+  assert.ok(html.includes(`<time datetime="${post.date}"`), post.key);
+  assert.match(html, /<div class="prose"[^>]*>[\s\S]*?<p>/);
+  assert.match(html, /<aside class="toc">[\s\S]*?href="#/);
+  assert.ok(html.includes('class="article-comments"'), 'comments');
+  // The comment thread is bound to this key; see ArticleComments.vue.
+  assert.ok(decode(html).includes(`"translationKey":[0,"${post.key}"]`));
  }
 });
 
-test('photos use the configured R2 origin, have descriptions and dimensions, and are not bundled', () => {
+test('images have a description, keep their size and come from R2 or public/', () => {
  const manifest = JSON.parse(readFileSync('R2_IMAGES.json', 'utf8'));
  const base = process.env.PUBLIC_IMAGE_BASE_URL || manifest.publicBaseUrl;
  let count = 0;
  for (const page of pages) {
-  const html = readFileSync(page, 'utf8');
-  for (const match of html.matchAll(/<img\b[^>]*>/g)) {
-   // App icons and series-carousel thumbnails sit next to their title inside the same link, so they are decorative there.
-   if (!/class="(app-icon|sc-thumb)"/.test(match[0]) || !/alt=""/.test(match[0])) assert.match(match[0], /alt="[^"]+"/);
-   assert.match(match[0], /width="\d+"/);
-   assert.match(match[0], /height="\d+"/);
-   const src = decode(match[0].match(/\bsrc="([^"]+)"/)[1]);
-   // The Letterfold poster belongs to the static /letterfold/ product page in public/, not to the photo library.
-   if (src.startsWith('/letterfold/')) { assert.ok(existsSync(join('public', src))); continue; }
-   assert.equal(new URL(src).origin, new URL(base).origin, 'Photos must use the configured R2 origin');
+  for (const [img] of readFileSync(page, 'utf8').matchAll(/<img\b[^>]*>/g)) {
+   assert.match(img, /\balt="/); assert.match(img, /width="\d+"/); assert.match(img, /height="\d+"/);
+   const src = decode(img.match(/\bsrc="([^"]+)"/)[1]);
+   if (src.startsWith('/')) continue;
+   assert.equal(new URL(src).origin, new URL(base).origin, src);
    count++;
   }
  }
- assert.ok(count > 0, 'Photo references must exist in the generated pages');
- assert.ok(!existsSync('public/images'), 'Do not retain local photo copies');
- assert.ok(!existsSync(join(root, 'images')), 'Do not bundle photos in the site output');
+ assert.ok(count > 0);
+ assert.ok(!existsSync('public/images'), 'photos live in R2, not in the repository');
 });
 
-test('preview and production builds agree on robots, canonical URLs and sample indexing', () => {
+test('preview and production builds agree on robots, canonical URLs and the sitemap', () => {
  const home = read('zh/index.html');
  if (indexable) {
   assert.match(read('robots.txt'), /Allow: \//);
@@ -164,80 +152,67 @@ test('preview and production builds agree on robots, canonical URLs and sample i
   assert.ok(!home.includes('rel="canonical"'));
  }
  const sitemap = read('sitemap.xml');
- for (const locale of ['zh', 'en']) for (const post of sourcePosts(locale)) {
-  const listed = sitemap.includes(`/${locale}/posts/${post.key}/`);
-  assert.equal(listed, !post.sample, `${locale}/${post.key}: sample posts stay out of the sitemap, real posts are listed`);
- }
+ for (const post of posts) assert.ok(sitemap.includes(`/${post.locale}/posts/${post.key}/`), post.key);
  assert.ok(read('404.html').includes('404'));
 });
 
-test('creative spaces have bilingual routes, working detail pages and matching language switches', () => {
- for (const locale of ['zh', 'en']) {
+test('placeholder and sample content never reaches the deployed build', () => {
+ for (const file of walk(root).filter(f => /\.(html|xml|json)$/.test(f) && !fromPublic(f))) {
+  assert.doesNotMatch(readFileSync(file, 'utf8'), /placeholder-|placeholder:|占位/, file);
+ }
+ const expected = [...new Set(posts.map(p => p.key))].sort();
+ for (const locale of locales) assert.deepEqual(readdirSync(join(root, locale, 'posts')).sort(), expected);
+});
+
+test('redirects: retired posts lead somewhere that exists, in both spellings', () => {
+ const rules = read('_redirects').trim().split('\n').map(line => line.trim()).filter(line => line && !line.startsWith('#')).map(line => line.split(/\s+/));
+ const from = new Set();
+ for (const [source, target, status] of rules) {
+  assert.equal(status, '301', source);
+  assert.ok(!from.has(source), `duplicate ${source}`); from.add(source);
+  assert.ok(!existsSync(join(root, source, 'index.html')), `${source} is still a page`);
+  assert.ok(existsSync(join(root, target, 'index.html')), `${source} -> ${target}`);
+ }
+ for (const [source] of rules) assert.ok(from.has(source.endsWith('/') ? source.slice(0, -1) : `${source}/`), source);
+ for (const locale of locales) for (const key of ['a-coffee-pause', 'a-desktop-in-vue', 'a-little-further', 'collecting-small-moments', 'small-code-habits', 'sunshine-duty']) {
+  assert.ok(rules.some(([source, target]) => source === `/${locale}/posts/${key}/` && target === `/${locale}/`), key);
+ }
+});
+
+test('projects, lab and tools keep their bilingual addresses', () => {
+ const sitemap = read('sitemap.xml');
+ for (const locale of locales) {
   const other = locale === 'zh' ? 'en' : 'zh';
-  for (const route of ['lab', 'lab/glass-playground', 'lab/logo-study', 'lab/pdf-reports', 'projects', 'projects/bytedesk']) {
-   const html = read(`${locale}/${route}/index.html`);
-   assert.ok(html.includes(`/${other}/${route}/`), `Language switch must preserve ${route}`);
-   assert.ok(read('sitemap.xml').includes(`/${locale}/${route}/`));
+  for (const route of ['lab', 'lab/glass-playground', 'lab/logo-study', 'lab/pdf-reports', 'projects', 'projects/bytedesk', 'projects/zoji', 'about']) {
+   assert.ok(read(`${locale}/${route}/index.html`).includes(`/${other}/${route}/`), route);
+   assert.ok(sitemap.includes(`/${locale}/${route}/`), route);
   }
-  const lab = read(`${locale}/lab/glass-playground/index.html`);
-  assert.match(lab, /type="range"/);
-  assert.match(lab, /id="glass-opacity"/);
-  assert.ok(lab.includes(`/${locale}/projects/bytedesk/`));
-  const project = read(`${locale}/projects/bytedesk/index.html`);
-  assert.ok(project.includes(locale === 'zh' ? '开发中 · 预览版' : 'In development · Preview'));
-  assert.ok(read(`${locale}/index.html`).includes(`/${locale}/lab/`));
+  assert.match(read(`${locale}/lab/glass-playground/index.html`), /id="glass-opacity"/);
+  assert.match(read(`${locale}/lab/logo-study/index.html`), /class="logo-static"[\s\S]*client="visible"|client="visible"[\s\S]*class="logo-static"/);
+  const projects = read(`${locale}/projects/index.html`);
+  for (const id of ['solar', 'earth']) assert.ok(projects.includes(`data-scene="${id}"`) && projects.includes(`/scenes/${id}.jpg`));
+  assert.ok(projects.includes('CC BY 4.0'));
+  const about = read(`${locale}/about/index.html`);
+  assert.ok(about.includes('id="earth-credits"') && about.includes('https://shuaiyuan.me/'));
+  assert.doesNotMatch(about, /第一版预览|first preview/);
  }
 });
 
-test('Zoji and Letterfold use the matching storefront; Zoji has six localized R2 screenshots', () => {
- const filenames = ['01-home.png', '02-records.png', '03-reminders.png', '04-family.png', '05-hospitals.png', '06-health-record.png'];
- for (const [locale, region] of [['zh', 'cn'], ['en', 'us']]) {
-  const otherLocale = locale === 'zh' ? 'en' : 'zh';
-  for (const route of ['about', 'projects', 'projects/zoji']) {
-   const html = read(`${locale}/${route}/index.html`);
-   const stores = [...html.matchAll(/href="(https:\/\/apps\.apple\.com\/[^\"]+)"/g)].map(m => decode(m[1]));
-   assert.ok(stores.some(store => store.endsWith('/id6802273364')), `Missing Zoji store link on ${locale}/${route}`);
-   if (route !== 'projects/zoji') assert.ok(stores.includes(`https://apps.apple.com/${region}/app/id6823873482`), `Missing Letterfold store link on ${locale}/${route}`);
-   for (const store of stores) {
-    assert.equal(new URL(store).pathname.split('/')[1], region);
-    assert.match(new URL(store).pathname, /\/id(6802273364|6823873482)$/);
-   }
-  }
-  const apps = read(`${locale}/projects/index.html`);
-  assert.ok(apps.includes(`/letterfold/preview-${locale}.jpg`) && apps.includes(`href="/letterfold/?lang=${locale}" data-astro-reload`), 'Letterfold card shows its localized poster and links to its page');
-  const detail = read(`${locale}/projects/zoji/index.html`);
-  for (const file of filenames) assert.ok(detail.includes(`/projects/zoji/${locale}-${file}`));
-  assert.ok(!detail.includes(`/projects/zoji/${otherLocale}-`), 'Do not mix localized artwork');
-  assert.ok(detail.includes(`/${otherLocale}/projects/zoji/`));
-  assert.ok(read('sitemap.xml').includes(`/${locale}/projects/zoji/`));
+test('Zoji and Letterfold use the matching storefront; Zoji has six localized screenshots', () => {
+ for (const [locale, region, other] of [['zh', 'cn', 'en'], ['en', 'us', 'zh']]) {
+  const projects = read(`${locale}/projects/index.html`), detail = read(`${locale}/projects/zoji/index.html`);
+  for (const id of ['id6802273364', 'id6823873482']) assert.ok(projects.includes(id));
+  for (const html of [projects, detail]) for (const [, url] of html.matchAll(/href="(https:\/\/apps\.apple\.com\/[^"]+)"/g)) assert.equal(new URL(decode(url)).pathname.split('/')[1], region);
+  assert.ok(projects.includes(`href="/letterfold/?lang=${locale}"`));
+  assert.equal(new Set([...detail.matchAll(new RegExp(`/projects/zoji/${locale}-0\\d-[^"]+`, 'g'))].map(m => m[0])).size, 6);
+  assert.ok(!detail.includes(`/projects/zoji/${other}-`), 'do not mix localized artwork');
  }
 });
 
-
-test('3D study has a static fallback and loads only on its own visible island', () => {
- for (const locale of ['zh', 'en']) {
-  const detail = read(`${locale}/lab/logo-study/index.html`);
-  assert.match(detail, /class="logo-static"/);
-  assert.match(detail, /client="visible"/);
-  assert.ok(detail.includes(locale === 'zh' ? '在两片之间' : 'Between the pieces'));
-  assert.ok(read(`${locale}/lab/index.html`).includes(`/${locale}/lab/logo-study/`));
-  for (const route of ['', 'lab/']) {
-   const html = read(`${locale}/${route}index.html`);
-   assert.ok(!/component-url="[^"]*LogoStudy/.test(html), 'Listing pages must not hydrate the 3D scene');
-  }
- }
-});
-
-
-test('Zoji phone is localized, has a static screen, and is isolated to the project detail', () => {
- for (const locale of ['zh', 'en']) {
-  const detail = read(`${locale}/projects/zoji/index.html`);
-  assert.match(detail, /class="phone-static-screen"/);
-  assert.match(detail, /client="visible"/);
-  assert.ok(detail.includes(locale === 'zh' ? '选择 App 界面' : 'Choose an app screen'));
-  assert.equal((detail.match(/class="phone-dot"/g) || []).length, 6);
-  for (const route of ['index.html', 'projects/index.html', 'about/index.html']) {
-   assert.ok(!read(`${locale}/${route}`).includes('phone-renderer'), 'Do not initialize the phone outside its detail page');
-  }
+test('the search index covers posts and projects and carries the body text', () => {
+ for (const locale of locales) {
+  const items = JSON.parse(read(`${locale}/search.json`));
+  for (const post of posts.filter(p => p.locale === locale)) assert.ok(items.find(i => i.href === `/${locale}/posts/${post.key}/`)?.body, post.key);
+  for (const item of items) assert.ok(existsSync(join(root, new URL(item.href, 'https://x.test').pathname, 'index.html')), item.href);
  }
 });

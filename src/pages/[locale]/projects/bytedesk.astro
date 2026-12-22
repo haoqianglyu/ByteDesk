@@ -1,16 +1,23 @@
 ---
 import Base from '../../../layouts/Base.astro';
-import WorkPreview from '../../../components/WorkPreview.vue';
+import '../../../styles/article.css';
+import Back from '../../../components/Back.astro';
 import { locales, type Locale } from '../../../lib/i18n';
 export function getStaticPaths() { return locales.map(locale => ({ params: { locale } })); }
 const locale = Astro.params.locale as Locale;
 const zh = locale === 'zh';
 ---
-<Base locale={locale} active="projects" title="ByteDesk · Projects" alternateHref={`/${zh ? 'en' : 'zh'}/projects/bytedesk/`}>
- <div class="showcase-page work-detail"><a class="work-back" href={`/${locale}/projects/`}>← {zh ? '所有项目' : 'All projects'}</a><header class="showcase-heading"><p class="eyebrow">PROJECT 001 / PERSONAL WEBSITE</p><h1>ByteDesk<span class="project-title-dot">.</span></h1><p>{zh ? '把生活的记录、代码的积累与突然冒出的灵感，放在同一张桌面上。' : 'A shared home for everyday moments, things learned through code, and ideas that arrive unexpectedly.'}</p></header>
- <WorkPreview kind="projects"/>
- <dl class="project-facts"><div><dt>{zh ? '状态' : 'STATUS'}</dt><dd>{zh ? '开发中 · 预览版' : 'In development · Preview'}</dd></div><div><dt>{zh ? '技术' : 'BUILT WITH'}</dt><dd>Astro / Vue / TypeScript</dd></div><div><dt>{zh ? '图片存储' : 'PHOTO STORAGE'}</dt><dd>Cloudflare R2</dd></div></dl>
- <div class="work-notes"><h2>{zh ? '为什么做这个网站' : 'Why this exists'}</h2><p>{zh ? '希望有一个长期属于自己的地方，既能认真写技术文章，也能轻松分享宠物、旅行和日常。桌面提供熟悉的入口，内容决定每个空间的样子。' : 'A lasting personal space for technical writing, pets, travel and everyday life. The desktop offers familiar entry points; the content gives each space its character.'}</p><h2>{zh ? '现在可以体验' : 'Ready to explore'}</h2><ul><li>{zh ? '中英文内容与浅色、深色外观。' : 'Chinese and English content, with light and dark appearances.'}</li><li>{zh ? '可拖动、收起和全屏的桌面窗口，以及全站搜索。' : 'A draggable desktop window, minimize and full-screen controls, and site search.'}</li><li>{zh ? '生活与代码文章、可交互实验、独立项目档案。' : 'Life and code stories, interactive experiments, and dedicated project pages.'}</li></ul><p>{zh ? '网站目前处于预览阶段，文章与照片仍包含示例内容，源码已在 GitHub 公开。' : 'The website is in preview. Stories and photos include samples, and the source code is available on GitHub.'}</p></div>
- <div class="project-actions"><a class="btn primary" href="https://github.com/haoqianglyu/ByteDesk">{zh ? '查看源码' : 'View source'} ↗</a><a class="btn" href={`/${locale}/`}>{zh ? '打开桌面' : 'Open the desktop'} ↗</a><a class="btn" href={`/${locale}/lab/glass-playground/`}>{zh ? '体验相关实验' : 'Try the related experiment'} ↗</a></div>
+<Base locale={locale} active="projects" title="ByteDesk · Projects" description={zh ? '这个网站是怎么做的。' : 'How this site is made.'} alternateHref={`/${zh ? 'en' : 'zh'}/projects/bytedesk/`}>
+ <div class="col">
+  <Back href={`/${locale}/projects/`} label={zh ? '所有项目' : 'All projects'}/>
+  <header class="page-head"><h1>ByteDesk</h1><p class="lead">{zh ? '你正在看的这个网站：写代码，也写生活。' : 'The site you are reading: code, and everyday life.'}</p></header>
+  <div class="prose">
+   <h2>{zh ? '怎么做的' : 'How it is made'}</h2>
+   <p>{zh ? '文章是 Markdown 文件，用 Astro 生成静态网页，放在 Cloudflare 上，图片存在 Cloudflare R2。评论用 Waline。普通页面只带一点点脚本，场景和小工具打开时才加载。' : 'Posts are Markdown files, turned into static pages by Astro and served from Cloudflare, with images in Cloudflare R2 and comments by Waline. Ordinary pages carry very little script; scenes and tools load only when opened.'}</p>
+   <h2>{zh ? '左边那条刻度' : 'The scale on the left'}</h2>
+   <p>{zh ? '造东西的时候总在量尺寸，所以时间轴画成一把卡尺：一篇文章一格，每个月的第一篇是长格。专题的进度和旅行的路线，用的也是同一把尺。' : 'Building things means measuring things, so the timeline is a caliper: one tick per post, a long tick for the first post of each month. Series progress and travel routes use the same scale.'}</p>
+   <h2>{zh ? '源码' : 'Source'}</h2>
+   <p><a href="https://github.com/haoqianglyu/ByteDesk">github.com/haoqianglyu/ByteDesk</a></p>
+  </div>
  </div>
 </Base>

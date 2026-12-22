@@ -1,0 +1,11 @@
+---
+import { ui, type Locale } from '../lib/i18n';
+interface Props { locale: Locale }
+const t = ui(Astro.props.locale);
+---
+<dialog class="lightbox" data-lightbox aria-label={t.imageOpen}>
+ <div class="lightbox-top"><button type="button" data-close>{t.imageClose}</button><span class="lightbox-count" data-count aria-live="polite"></span></div>
+ <div class="lightbox-stage" data-stage></div>
+ <div class="lightbox-foot"><p data-caption></p><div><button type="button" data-prev>{t.imagePrev}</button><button type="button" data-next>{t.imageNext}</button><a data-original target="_blank" rel="noopener noreferrer">{t.original}</a></div></div>
+</dialog>
+<script>import '../scripts/lightbox';</script>

@@ -1,0 +1,4 @@
+/* The three lab tools keep their own compact controls. These names map them onto the site's tokens. */
+.tool{--line:var(--hairline-strong);--surface:var(--surface-reading);--text:var(--text-1);--secondary:var(--text-2);--muted:var(--text-3);--hover:var(--fill-1);--selection:var(--fill-2);margin-top:2rem;container:content/inline-size}
+.tool :is(input,select,textarea):focus-visible{outline:2px solid var(--text-1);outline-offset:2px}
+.tool-note{margin-top:1.5rem;font-size:var(--fs-read);line-height:1.85;color:var(--text-2)}

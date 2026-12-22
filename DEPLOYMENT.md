@@ -2,7 +2,7 @@
 
 网站地址：[中文](https://haoqianglyu.com/zh/) · [English](https://haoqianglyu.com/en/)。
 
-本站使用 Workers Static Assets 托管 Astro 生成的静态 `dist` 目录，图片、项目截图和壁纸从 `https://img.haoqianglyu.com` 对应的 R2 桶 `bytedesk-images` 加载。配置见 [wrangler.jsonc](wrangler.jsonc)，自动部署流程见 [ci.yml](.github/workflows/ci.yml)。评论通过独立的 Waline 服务读写 Neon 数据库，维护方式见 [评论管理](COMMENTS.md)。
+本站使用 Workers Static Assets 托管 Astro 生成的静态 `dist` 目录，图片和项目截图从 `https://img.haoqianglyu.com` 对应的 R2 桶 `bytedesk-images` 加载。配置见 [wrangler.jsonc](wrangler.jsonc)，自动部署流程见 [ci.yml](.github/workflows/ci.yml)。评论通过独立的 Waline 服务读写 Neon 数据库，维护方式见 [评论管理](COMMENTS.md)。
 
 ## 更新网站
 
@@ -75,7 +75,7 @@ Cloudflare 控制台中，Worker `bytedesk` 已连接 `haoqianglyu.com` 和 `www
 
 域名的 Redirect Rule `ByteDesk www to canonical domain` 精确匹配 `http.host eq "www.haoqianglyu.com"`，以 HTTP 301 跳转到 `https://haoqianglyu.com`，保留原路径和查询参数。该规则由 Cloudflare 控制台管理。
 
-部署脚本要求 `SITE_URL` 为 HTTPS 地址；若 `.env` 仍写着本地 HTTP 地址，请更新或移除该项。正式构建的 canonical、RSS 与 sitemap 使用 `https://haoqianglyu.com`；示例文章仍保持 `noindex`。
+部署脚本要求 `SITE_URL` 为 HTTPS 地址；若 `.env` 仍写着本地 HTTP 地址，请更新或移除该项。正式构建的 canonical、RSS 与 sitemap 使用 `https://haoqianglyu.com`。
 
 R2 自定义域名 `img.haoqianglyu.com` 连接到现有公开图片桶。`R2_IMAGES.json` 和 `.env.example` 使用该地址。原 R2 开发地址仍保留，旧链接可继续使用。更换图片域名后必须同步 `PUBLIC_IMAGE_BASE_URL` 或清单中的默认地址并重新构建，域名绑定本身不会改写页面内的链接。
 

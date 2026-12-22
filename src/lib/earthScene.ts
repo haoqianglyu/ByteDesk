@@ -37,43 +37,6 @@ const surfaceFragment = /* glsl */`
   #include <colorspace_fragment>
  }
 `;
-const nightFragment = /* glsl */`
- uniform sampler2D uDay;uniform sampler2D uNight;uniform sampler2D uOcean;uniform vec2 uNightTexel;
- varying vec2 vUv;varying vec3 vWorld;varying vec3 vNormal;
- vec3 city(vec2 uv){
-  vec3 sampleColor=texture2D(uNight,uv).rgb;
-  float intensity=max(sampleColor.r,max(sampleColor.g,sampleColor.b));
-  return sampleColor*smoothstep(.008,.09,intensity);
- }
- void main(){
-  vec3 n=normalize(vNormal),v=normalize(cameraPosition-vWorld);
-  float facing=max(dot(n,v),0.);
-  vec3 terrain=texture2D(uDay,vUv).rgb;
-  float luminance=dot(terrain,vec3(.2126,.7152,.0722));
-  // Lift linear-space terrain into visible indigo while keeping dark oceans distinct.
-  float land=1.-texture2D(uOcean,vUv).r;
-  float relief=pow(luminance,.7);
-  // A visible ocean base and curved falloff keep the night globe reading as solid.
-  vec3 ocean=vec3(.005,.009,.019);
-  vec3 continent=vec3(.045,.047,.105)*(.08+relief*1.35);
-  float curvature=.36+.64*pow(facing,.65);
-  float fill=.72+.28*max(dot(n,normalize(vec3(-.6,.5,1.))),0.);
-  vec3 base=mix(ocean,continent,land)*curvature*fill;
-  vec3 lights=city(vUv);
-  // Small, texture-space light spread preserves the geography and avoids a full-screen bloom pass.
-  vec2 d=uNightTexel*1.6;
-  vec3 glow=(city(vUv+vec2(d.x,0.))+city(vUv-vec2(d.x,0.))+city(vUv+vec2(0.,d.y))+city(vUv-vec2(0.,d.y)))*.25;
-  vec3 warm=mix(lights,vec3(1.,.6,.26)*dot(lights,vec3(.3,.59,.11)),.38);
-  // The grazing light path is obscured by the atmosphere before a city passes the limb.
-  float cityVisibility=smoothstep(.015,.3,facing);
-  vec3 color=base+(warm*2.7+glow*vec3(1.,.67,.36)*.42)*cityVisibility;
-  float horizon=pow(1.-facing,5.);
-  color+=vec3(.004,.013,.035)*horizon;
-  gl_FragColor=vec4(color,1.);
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
- }
-`;
 const cloudsFragment = /* glsl */`
  uniform sampler2D uClouds;uniform vec3 uSun;varying vec2 vUv;varying vec3 vWorld;varying vec3 vNormal;
  void main(){
@@ -89,39 +52,36 @@ const cloudsFragment = /* glsl */`
  }
 `;
 const atmosphereFragment = /* glsl */`
- uniform vec3 uSun;uniform float uNightMode;varying vec3 vWorld;varying vec3 vNormal;
+ uniform vec3 uSun;varying vec3 vWorld;varying vec3 vNormal;
  void main(){
   vec3 n=normalize(vNormal),v=normalize(cameraPosition-vWorld);float nl=dot(n,normalize(uSun));
   float limb=pow(1.-abs(dot(n,v)),5.5);
   float daylight=smoothstep(-.2,.45,nl);
   vec3 air=mix(vec3(.7,.19,.04),vec3(.14,.46,1.),smoothstep(-.07,.2,nl));
-  gl_FragColor=uNightMode>.5?vec4(vec3(.07,.22,.52),limb*.16):vec4(air,limb*daylight*.48);
+  gl_FragColor=vec4(air,limb*daylight*.48);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
  }
 `;
 
-export async function createEarthScene(host: HTMLElement, onState: (state: string) => void, signal: AbortSignal, mode: 'day' | 'night' = 'day'): Promise<SolarScene> {
- const night = mode === 'night';
- const timeKey = night ? 'bytedesk-earth-night-time' : 'bytedesk-earth-time';
+export async function createEarthScene(host: HTMLElement, onState: (state: string) => void, signal: AbortSignal): Promise<SolarScene> {
+ const timeKey = 'bytedesk-earth-time';
  const mobile = matchMedia('(max-width:600px)').matches;
  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
  const textures: THREE.Texture[] = [];
- // Fetch is abortable when the visitor switches wallpapers before textures arrive.
+ // Fetch is abortable when the scene is given up before its textures arrive.
  async function texture(name: string, color = false) {
   const response = await fetch(imageBase + name, { signal, mode: 'cors' });
   if (!response.ok) throw new Error(`Earth texture unavailable: ${response.status}`);
   const blob = await response.blob();
-  const bitmap = await createImageBitmap(blob, { imageOrientation: 'flipY', resizeWidth: mobile || (night && name === 'day-4k.jpg') ? 2048 : name.includes('2k') ? 2048 : 4096, resizeQuality: 'high' });
-  if (signal.aborted) { bitmap.close(); throw new DOMException('Wallpaper changed', 'AbortError'); }
+  const bitmap = await createImageBitmap(blob, { imageOrientation: 'flipY', resizeWidth: mobile ? 2048 : name.includes('2k') ? 2048 : 4096, resizeQuality: 'high' });
+  if (signal.aborted) { bitmap.close(); throw new DOMException('Scene cancelled', 'AbortError'); }
   const map = new THREE.Texture(bitmap);map.needsUpdate=true;map.colorSpace=color?THREE.SRGBColorSpace:THREE.NoColorSpace;map.wrapS=THREE.RepeatWrapping;
   textures.push(map);return map;
  }
  let maps: THREE.Texture[];
  try {
-  const requests = [texture('day-4k.jpg',true),texture('night-4k.jpg',true)];
-  if (!night) requests.push(texture('clouds-4k.jpg'));
-  requests.push(texture('ocean-2k.jpg'));
+  const requests = [texture('day-4k.jpg',true),texture('night-4k.jpg',true),texture('clouds-4k.jpg'),texture('ocean-2k.jpg')];
   const results = await Promise.allSettled(requests);
   const error = results.find(result => result.status === 'rejected');
   if (error?.status === 'rejected') throw error.reason;
@@ -138,15 +98,14 @@ export async function createEarthScene(host: HTMLElement, onState: (state: strin
  const sphere=new THREE.SphereGeometry(1,mobile?80:128,mobile?48:80);
  const sun={value:new THREE.Vector3(-1,.35,.6).normalize()};
  const cloudOffset={value:0};
- const surfaceMaterial=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:night?nightFragment:surfaceFragment,uniforms:{uDay:{value:maps[0]},uNight:{value:maps[1]},uClouds:{value:night?null:maps[2]},uOcean:{value:maps[night?2:3]},uSun:sun,uCloudOffset:cloudOffset,uNightTexel:{value:new THREE.Vector2(1/(mobile?2048:4096),1/(mobile?1024:2048))}}});
+ const surfaceMaterial=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:surfaceFragment,uniforms:{uDay:{value:maps[0]},uNight:{value:maps[1]},uClouds:{value:maps[2]},uOcean:{value:maps[3]},uSun:sun,uCloudOffset:cloudOffset}});
  // The ground, ocean and city emission are one opaque, depth-writing front surface.
  surfaceMaterial.side=THREE.FrontSide;surfaceMaterial.transparent=false;surfaceMaterial.depthTest=true;surfaceMaterial.depthWrite=true;
  const earth=new THREE.Mesh(sphere,surfaceMaterial);globe.add(earth);
- const cloudMaterial=night?undefined:new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:cloudsFragment,uniforms:{uClouds:{value:maps[2]},uSun:sun},transparent:true,depthWrite:false});
- const clouds=cloudMaterial?new THREE.Mesh(sphere,cloudMaterial):undefined;
- if(clouds){clouds.scale.setScalar(1.006);globe.add(clouds);}
- const atmosphereMaterial=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:atmosphereFragment,uniforms:{uSun:sun,uNightMode:{value:night?1:0}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
- const atmosphere=new THREE.Mesh(sphere,atmosphereMaterial);atmosphere.scale.setScalar(night?1.012:1.018);globe.add(atmosphere);
+ const cloudMaterial=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:cloudsFragment,uniforms:{uClouds:{value:maps[2]},uSun:sun},transparent:true,depthWrite:false});
+ const clouds=new THREE.Mesh(sphere,cloudMaterial);clouds.scale.setScalar(1.006);globe.add(clouds);
+ const atmosphereMaterial=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:atmosphereFragment,uniforms:{uSun:sun},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
+ const atmosphere=new THREE.Mesh(sphere,atmosphereMaterial);atmosphere.scale.setScalar(1.018);globe.add(atmosphere);
  // Sparse, dim stars match the exposure of a sunlit Earth instead of a bright nebula.
  let seed=58137;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
  const starsPositions=new Float32Array((mobile?250:650)*3);
@@ -156,12 +115,10 @@ export async function createEarthScene(host: HTMLElement, onState: (state: strin
  let elapsed=0,disposed=false,paused=false,obscured=false,focused=false,lost=false,frame=0,last=0;
  try{elapsed=Number(sessionStorage.getItem(timeKey))||0;}catch{}
  function draw(){
-  earth.rotation.y=(night?-2.6:-.6)+elapsed*(night?.016:.022);
-  if(clouds){
-   clouds.rotation.y=earth.rotation.y+elapsed*.0012;
-   // SphereGeometry stores longitude opposite to a positive Y rotation.
-   cloudOffset.value=(earth.rotation.y-clouds.rotation.y)/(Math.PI*2);
-  }
+  earth.rotation.y=-.6+elapsed*.022;
+  clouds.rotation.y=earth.rotation.y+elapsed*.0012;
+  // SphereGeometry stores longitude opposite to a positive Y rotation.
+  cloudOffset.value=(earth.rotation.y-clouds.rotation.y)/(Math.PI*2);
   renderer.render(scene,camera);
  }
  function active(){return !disposed&&!lost&&!paused&&!obscured&&!document.hidden&&!reduced.matches;}
@@ -192,6 +149,6 @@ export async function createEarthScene(host: HTMLElement, onState: (state: strin
  return {setState(p,o,f){paused=p;obscured=o;focused=f;sync();},dispose(){
   disposed=true;cancelAnimationFrame(frame);save();observer.disconnect();document.removeEventListener('visibilitychange',sync);reduced.removeEventListener('change',sync);window.removeEventListener('pagehide',save);
   renderer.domElement.removeEventListener('webglcontextlost',contextLost);
-  textures.forEach(map=>{map.dispose();(map.image as ImageBitmap).close();});[sphere,surfaceMaterial,cloudMaterial,atmosphereMaterial,starGeometry,starMaterial].forEach(resource=>resource?.dispose());renderer.forceContextLoss();renderer.dispose();renderer.domElement.remove();
+  textures.forEach(map=>{map.dispose();(map.image as ImageBitmap).close();});[sphere,surfaceMaterial,cloudMaterial,atmosphereMaterial,starGeometry,starMaterial].forEach(resource=>resource.dispose());renderer.forceContextLoss();renderer.dispose();renderer.domElement.remove();
  }};
 }

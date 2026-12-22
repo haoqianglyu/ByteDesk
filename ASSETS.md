@@ -1,8 +1,8 @@
 # 素材来源
 
-图片仅用于博客示例，不代表站长的真实生活或旅行。三张图片已于 2026-09-08 上传到 R2 bucket `bytedesk-images` 的根目录；对应对象键为 `cat.jpg`、`coffee.jpg`、`lake.jpg`，完整性校验清单见 [R2_IMAGES.json](R2_IMAGES.json)。
+以下三张图用于已下线的示例文章（2026-12-21 下线），对象仍保留在 R2。三张图片已于 2026-09-08 上传到 R2 bucket `bytedesk-images` 的根目录；对应对象键为 `cat.jpg`、`coffee.jpg`、`lake.jpg`，完整性校验清单见 [R2_IMAGES.json](R2_IMAGES.json)。
 
-已开启公开读取，当前图片域名为 `https://img.haoqianglyu.com`，例如 [cat.jpg](https://img.haoqianglyu.com/cat.jpg)。三张远端图片在上传时已核对 HTTP 状态、图片类型、文件大小和 SHA-256，与原文件完全一致。中英文页面从 R2 加载照片，项目不保存照片副本。界面图标为项目中的 SVG/Vue 组件；地图与壁纸素材另见 [ASSET_CREDITS.md](ASSET_CREDITS.md)。
+已开启公开读取，当前图片域名为 `https://img.haoqianglyu.com`，例如 [cat.jpg](https://img.haoqianglyu.com/cat.jpg)。三张远端图片在上传时已核对 HTTP 状态、图片类型、文件大小和 SHA-256，与原文件完全一致。项目不保存照片副本。地球贴图另见 [ASSET_CREDITS.md](ASSET_CREDITS.md)。
 
 | 文件 | 作者 | 原始页面 |
 | --- | --- | --- |
@@ -10,7 +10,7 @@
 | coffee.jpg | Ionela Mat | https://unsplash.com/photos/an-open-notebook-with-a-pencil-and-a-cup-of-coffee-kZypzn4qVPg |
 | lake.jpg | Mattia Poli | https://unsplash.com/photos/a-mountain-lake-surrounded-by-snow-covered-mountains-XPVVtqCQWzY |
 
-均按 [Unsplash License](https://unsplash.com/license) 使用。示例图片为 1200 × 800 版本。站点关于页面保留作者与来源链接。
+均按 [Unsplash License](https://unsplash.com/license) 使用。示例图片为 1200 × 800 版本。
 
 ## 爪记 Zoji 应用素材
 
@@ -24,7 +24,7 @@
 
 ## 折信 Letterfold 应用图标
 
-站长自己开发的应用。图标来自该应用的 Apple 官方商店元数据（512 × 512 JPEG），2026-12-11 上传到 `bytedesk-images/projects/letterfold/icon.jpg`，已核对 HTTP 200、`image/jpeg` 和逐字节一致（14,198 字节，SHA-256 见 `R2_IMAGES.json`）。首页 App 小组件引用它，链接到 `/letterfold/`。
+站长自己开发的应用。图标来自该应用的 Apple 官方商店元数据（512 × 512 JPEG），2026-12-11 上传到 `bytedesk-images/projects/letterfold/icon.jpg`，已核对 HTTP 200、`image/jpeg` 和逐字节一致（14,198 字节，SHA-256 见 `R2_IMAGES.json`）。项目页和关于页引用它，链接到 `/letterfold/`。
 
 - 中国区：[折信](https://apps.apple.com/cn/app/id6823873482)
 - 图标原始来源：https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/fa/c0/eb/fac0eb41-6e3b-34fe-988a-077f31718476/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg

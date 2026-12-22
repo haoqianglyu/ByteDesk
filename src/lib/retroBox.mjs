@@ -1,17 +1,15 @@
 // Sätteri hast plugin: the closing 「这一篇的错和对」 blockquote of a post
-// (`> **这一篇的错和对**` followed by a list of ❌ / ✅ items) becomes a two-column
-// card: 走错的 on one side, 做对的 on the other. The Markdown source stays as is.
+// (`> **这一篇的错和对**` followed by a list of ❌ / ✅ items) becomes a titled list whose emoji are drawn as
+// plain cross and tick marks in the text colour. The Markdown source stays as is, and so does the item order.
 // Anything that does not match that exact shape is left as an ordinary quote.
-// The card's title is an h2 with a fixed id. Astro collects headings after user plugins and
-// keeps existing ids, so the table of contents lists the card exactly when it was built.
 
 export const retroTitles = {
-  '这一篇的错和对': { lang: 'zh', note: '每篇结尾都记一笔', bad: '走错的', good: '做对的' },
-  'What I got wrong and right': { lang: 'en', note: 'A note at the end of every post', bad: 'Went wrong', good: 'Went right' },
+  '这一篇的错和对': { lang: 'zh-CN', bad: '错', good: '对' },
+  'What I got wrong and right': { lang: 'en', bad: 'Wrong', good: 'Right' },
 };
 // Slugged heading ids are lower-case, so this never collides with a heading such as "## Retro".
 export const retroId = 'Retro';
-const marks = { '❌': 'bad', '✅': 'good' };
+const marks = { '❌': ['bad', 'M2 11l10 10M12 11L2 21'], '✅': ['good', 'M1.5 16.5l4 4.5 7-10'] };
 const blocks = new Set(['p', 'ul', 'ol', 'blockquote', 'pre', 'table', 'figure', 'hr', 'div', 'h3', 'h4', 'h5', 'h6']);
 const ws = node => node.type === 'text' && !node.value.trim();
 const el = (tagName, properties, children) => ({ type: 'element', tagName, properties, children });
@@ -41,31 +39,31 @@ function itemBlocks(item) {
   return out;
 }
 
-/** Build the card for a retro blockquote, or return undefined when the structure differs. */
-export function retroCard(blockquote) {
+/** Build the list for a retro blockquote, or return undefined when the structure differs. */
+export function retroList(blockquote) {
   const [head, list, ...rest] = blockquote.children.filter(child => !ws(child));
   if (rest.length || head?.tagName !== 'p' || list?.tagName !== 'ul') return;
   const strong = head.children.filter(child => !ws(child));
   if (strong.length !== 1 || strong[0].tagName !== 'strong') return;
   const labels = retroLabels(textOf(strong[0]));
   if (!labels) return;
-  const columns = { bad: [], good: [] };
+  const items = [];
   for (const item of list.children.filter(child => !ws(child))) {
     const content = itemBlocks(item);
     const first = content[0]?.tagName === 'p' ? content[0].children[0] : undefined;
     const mark = first?.type === 'text' && Object.keys(marks).find(m => first.value.trimStart().startsWith(m));
     if (!mark) return;
-    first.value = first.value.trimStart().slice(mark.length).replace(/^[\s️]+/, '');
-    columns[marks[mark]].push(...content);
+    first.value = first.value.trimStart().slice(mark.length).replace(/^[\s\uFE0F]+/, '');
+    const [kind, path] = marks[mark];
+    items.push(el('li', {}, [
+      el('svg', { viewBox: '0 0 14 32', role: 'img', ariaLabel: labels[kind] }, [el('path', { d: path, fill: 'none', stroke: 'currentColor', strokeWidth: '1.5' }, [])]),
+      el('div', {}, content),
+    ]));
   }
-  if (!columns.bad.length && !columns.good.length) return;
-  const column = (kind, glyph) => el('div', { className: ['retro-col', kind] }, [
-    el('span', { className: ['retro-label'] }, [el('i', { ariaHidden: 'true' }, [text(glyph)]), text(labels[kind])]),
-    ...columns[kind],
-  ]);
-  return el('aside', { className: ['retro'], ariaLabelledby: retroId, lang: labels.lang === 'zh' ? 'zh-CN' : 'en' }, [
-    el('header', {}, [el('h2', { id: retroId }, [text(textOf(strong[0]).trim())]), el('span', {}, [text(labels.note)])]),
-    el('div', { className: ['retro-cols'] }, [column('bad', '✕'), column('good', '✓')].filter((_, i) => [columns.bad, columns.good][i].length)),
+  if (!items.length) return;
+  return el('aside', { className: ['retro'], ariaLabelledby: retroId, lang: labels.lang }, [
+    el('p', { id: retroId, className: ['retro-title'] }, [text(textOf(strong[0]).trim())]),
+    el('ul', {}, items),
   ]);
 }
 
@@ -75,8 +73,8 @@ export function retroBox() {
     element: {
       filter: ['blockquote'],
       visit(node, ctx) {
-        const card = retroCard(node);
-        if (card) ctx.replaceNode(node, card);
+        const list = retroList(node);
+        if (list) ctx.replaceNode(node, list);
       },
     },
   };

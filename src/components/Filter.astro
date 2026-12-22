@@ -1,0 +1,13 @@
+---
+// One line of text above the list. Categories without posts are left out; with a single category there is nothing to filter.
+import type { Post } from '../lib/content';
+import { categoryIds, categoryHref, ui, type Category, type Locale } from '../lib/i18n';
+interface Props { locale: Locale; posts: Post[]; current?: Category }
+const { locale, posts, current } = Astro.props;
+const t = ui(locale);
+const used = categoryIds.filter(id => posts.some(post => post.data.category === id));
+---
+{used.length > 1 && <nav class="filter" aria-label={t.filter}>
+ <a href={`/${locale}/`} aria-current={current ? undefined : 'page'}>{t.all}</a>
+ {used.map(id => <a href={categoryHref(locale, id)} aria-current={current === id ? 'page' : undefined}>{t[id]}</a>)}
+</nav>}
