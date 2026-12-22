@@ -85,12 +85,15 @@ test('the home page lists every post, newest first, one tick each', () => {
  }
 });
 
-test('a trip shows the days it took; the day it was written is only in RSS', () => {
+test('a trip shows its first month in lists and the days it took on its page; the day it was written is only in RSS', () => {
  for (const locale of locales) {
   for (const file of ['index.html', 'category/travel/index.html', 'posts/korea-2026/index.html', 'search.json']) {
    const text = read(`${locale}/${file}`), row = file === 'index.html' ? text.match(/<li[^>]*>(?:(?!<\/li>)[\s\S])*korea-2026[\s\S]*?<\/li>/)[0] : text;
    assert.ok(!row.includes('2026-12-22'), `${locale}/${file}`);
-   assert.match(row.replace(/<[^>]+>/g, ''), /2026-10-29 – 11-02/, `${locale}/${file}`);
+   if (file.startsWith('posts/')) { assert.match(row.replace(/<[^>]+>/g, ''), /2026-10-29 – 11-02/, `${locale}/${file}`); continue; }
+   const shown = file === 'search.json' ? JSON.parse(text).find(item => item.href.includes('korea-2026')).date
+    : text.match(/<time class="when year-month"[^>]*>([\s\S]*?)<\/time>(?=(?:(?!<\/li>)[\s\S])*korea-2026)/)[1].replace(/<[^>]+>/g, '');
+   assert.equal(shown, '2026-10', `${locale}/${file}`);
   }
   assert.doesNotMatch(read(`${locale}/posts/korea-2026/index.html`).match(/<p class="meta"[\s\S]*?<\/p>/)[0], /分钟|min\b/);
  }

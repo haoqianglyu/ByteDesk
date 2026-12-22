@@ -3,12 +3,12 @@
 import Readings from './Readings.astro';
 import { placeholderImage } from '../lib/placeholder.mjs';
 import { imageUrl } from '../lib/images';
-import { postUrl, shownDate, shownDays, tripCityNames, type Post } from '../lib/content';
-import { langTag, type Locale } from '../lib/i18n';
+import { postUrl, shownDate, tripCityNames, type Post } from '../lib/content';
+import { isoDate, langTag, type Locale } from '../lib/i18n';
 import { DENSE_FROM, monthStarts, splitTitle } from '../lib/scale';
 interface Props { locale: Locale; posts: Post[]; /** Posts on the whole site (or trips, on the travel page): sets the spacing, so filtering does not change it. */ total: number; travel?: boolean }
 const { locale, posts, total, travel = false } = Astro.props;
-// Trips are dated by the days they took; the travel page groups them by year.
+// Trips show the month they started, always with its year; the travel page groups them by year.
 const months = monthStarts(posts.map(shownDate), travel ? 'year' : 'month');
 const head = travel ? 4 : 7;
 ---
@@ -16,9 +16,10 @@ const head = travel ? 4 : 7;
  {posts.map((post, i) => {
   const { data } = post, cities = travel ? tripCityNames(post) : [];
   const { prefix, title } = splitTitle(data.title);
-  const { start: date, end, crossesYear } = shownDays(post);
-  return <li class:list={{ month: months[i], 'crosses-year': crossesYear }} data-month={date.slice(0, head)} data-tags={JSON.stringify(data.tags)} data-cities={travel ? JSON.stringify(cities) : undefined} data-trip={travel ? data.translationKey : undefined} lang={data.locale === locale ? undefined : langTag(data.locale)}>
-   <time class:list={['when', { range: end }]} datetime={date}><span>{date.slice(0, head)}<i>-</i></span>{date.slice(head + 1)}{end && <small> – {end}</small>}</time>
+  const date = isoDate(shownDate(post));
+  return <li class:list={{ month: months[i] }} data-month={date.slice(0, head)} data-tags={JSON.stringify(data.tags)} data-cities={travel ? JSON.stringify(cities) : undefined} data-trip={travel ? data.translationKey : undefined} lang={data.locale === locale ? undefined : langTag(data.locale)}>
+   {data.category === 'travel' ? <time class="when year-month" datetime={date}><b>{date.slice(0, 7)}</b></time>
+    : <time class="when" datetime={date}><span>{date.slice(0, 7)}<i>-</i></span>{date.slice(8)}</time>}
    <div class="entry">
     <h2><a href={postUrl(locale, data.translationKey)}>{prefix && <span class="prefix">{prefix}<i>｜</i></span>}{title}</a></h2>
     {cities.length > 0 && <p class="places">{cities.join(data.locale === 'zh' ? '、' : ', ')}</p>}

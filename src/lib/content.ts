@@ -12,11 +12,10 @@ export async function publishedPosts() {
 const tripDays = ({ data }: Post) => data.trip ?? [data.stops[0]!.date, data.stops.at(-1)!.date] as const;
 /** The day a reader sees and lists are sorted by: a trip shows when it was made, never when it was written up (that date is only for RSS). */
 export const shownDate = (post: Post) => post.data.category === 'travel' ? tripDays(post)[0] : post.data.date;
-/** 「2026-10-29 – 11-02」 in parts: `end` is missing for a single day and other posts, and has its year when the trip crosses into it. */
-export function shownDays(post: Post): { start: string; end?: string; crossesYear: boolean } {
+/** 「2026-10-29 – 11-02」 in parts: `end` is missing for a single day and other posts, and has its year when the trip crosses into it. Lists show only the month. */
+export function shownDays(post: Post): { start: string; end?: string } {
   const start = isoDate(shownDate(post)), end = post.data.category === 'travel' ? isoDate(tripDays(post)[1]) : start;
-  const crossesYear = end.slice(0, 4) !== start.slice(0, 4);
-  return { start, end: end === start ? undefined : crossesYear ? end : end.slice(5), crossesYear };
+  return { start, end: end === start ? undefined : end.slice(0, 4) === start.slice(0, 4) ? end.slice(5) : end };
 }
 /** One post per translationKey, in the page's language when it exists, else the original; latest first. */
 export function forLocale(posts: Post[], locale: Locale) {
