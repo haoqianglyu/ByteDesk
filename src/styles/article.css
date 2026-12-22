@@ -70,12 +70,14 @@
 /* Contents, right of the column where there is room */
 .toc{display:none}
 @media (min-width:1180px){
+ /* The empty comment form's height, held before it loads: the contents list judges the end of the page by its length. */
+ .article-comments{min-height:24.5rem}
  .toc{display:block;position:absolute;left:calc(100% + 4rem);top:0;bottom:0;width:12.5rem;line-height:1.25rem}
  /* The room on the left is for the tick; the list clips what sticks out of it. */
  .toc nav{position:sticky;top:1.5rem;max-height:calc(100vh - 3rem);overflow-y:auto;margin-left:-1.5rem;padding-left:1.5rem}
  .toc p{line-height:2.5rem;color:var(--text-3)}
  .toc ul{margin-top:-.3125rem}
- .toc a{display:block;position:relative;padding:.3125rem 0;color:var(--text-2)}
+ .toc a{display:block;position:relative;padding:.3125rem 0;color:var(--text-2);overflow-wrap:anywhere}
  .toc a::before{content:"";position:absolute;left:-1.5rem;top:.9375rem;width:var(--tick);height:1px;background:var(--text-1);transform:scaleX(0);transform-origin:left}
  /* Thickened with an outline, not a heavier font: that is wider, so words would shift and wrap at other places. */
  .toc a[aria-current]{color:var(--text-1);-webkit-text-stroke:.035em currentColor}
